@@ -116,7 +116,18 @@ summary{font-weight:700;cursor:pointer}
 footer{padding:2rem 1rem 3rem;text-align:center;color:var(--muted)}
 @media print{nav,.series,.controls,.reveal,.no-print{display:none!important}body{background:#fff}main{max-width:none;padding:0}.panel,.card,.activity,.quiz,.sourcebox{box-shadow:none;break-inside:avoid}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-</style></head><body>
+
+/* ALG #786 shared navigation and contrast layer */
+.alg-course-nav{background:#183243;border-bottom:4px solid #d7a326;color:#fff}
+.alg-course-nav-inner{max-width:1240px;margin:auto;padding:.62rem 1rem;display:flex;gap:.45rem;flex-wrap:wrap;align-items:center}
+.alg-course-nav a{color:#fff!important;border:1px solid #b7c7d3;border-radius:8px;padding:.48rem .68rem;text-decoration:none;font-weight:700}
+.alg-course-nav a:hover{background:#006d77}
+body{color:#1d2733}
+a{color:#005b63}
+main h2,main h3{color:#183243}
+button.primary,.primary{background:#006d77!important;border-color:#006d77!important;color:#fff!important}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #0b3d91!important;outline-offset:3px!important;box-shadow:0 0 0 6px #ffbf47!important}
+</style></head><body><div class="alg-course-nav" role="navigation" aria-label="Course navigation"><div class="alg-course-nav-inner"><a href="/DL-786/">Course Home</a><a href="/DL-786/M3/">← Previous Module: M3</a><a href="/DL-786/M5/" aria-current="page">Module Home: M5</a><a href="/DL-786/M6/">Next Module: M6 →</a></div></div>
 <a class="skip" href="#main">Skip to main content</a>
 <header><div class="eyebrow">Deep Learning • CNN Architecture Evolution • Interactive Case Study</div><h1>CNN Case Study — Part 5: ConvNets for the 2020s</h1><p class="lead">Finish the progression with RepVGG, ConvNeXt and ConvNeXt V2: structural reparameterization, systematic ResNet modernization, large-kernel depthwise convolution, inverted bottlenecks, LayerNorm, and self-supervised ConvNet co-design.</p><div class="series"><a href="cnn_case_index.html">Index</a><a href="cnn_case_part1.html">Part 1</a><a href="cnn_case_part2.html">Part 2</a><a href="cnn_case_part3.html">Part 3</a><a href="cnn_case_part4.html">Part 4</a><span class="current">Part 5</span></div></header>
 <nav><div class="inner"><a href="#arc">Progression</a><a href="#repvgg">RepVGG</a><a href="#convnext">ConvNeXt</a><a href="#convnextv2">ConvNeXt V2</a><a href="#bigpicture">Full timeline</a><a href="#synthesis">Synthesis</a><a href="#sources">Sources</a></div></nav>
