@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Deep Learning MHE practice hub for DL-786."><title>MHE Practice Hub | DL-786</title>
+<style>
+:root{--navy:#123a75;--blue:#174ea6;--bg:#f7f9fc;--text:#172033;--muted:#526078;--border:#cbd5e1;--focus:#ffbf47}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;line-height:1.6;color:var(--text);background:var(--bg)}header,main,footer{max-width:1100px;margin:auto;padding:1rem}
+header{padding-top:2rem}.eyebrow{text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--navy)}h1{font-size:clamp(2rem,5vw,3.2rem);margin:.2rem 0}.lead{color:var(--muted);max-width:850px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:1rem}.card h2,.card h3{color:var(--navy);margin-top:.1rem}
+.stage{font-size:.86rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}a{color:var(--blue);text-underline-offset:2px}.btn{display:inline-block;padding:.5rem .7rem;border:1px solid #9fb2cf;border-radius:8px;background:#fff;font-weight:700;text-decoration:none;margin:.2rem .25rem .2rem 0}
+a:focus-visible{outline:3px solid var(--navy);outline-offset:3px;box-shadow:0 0 0 6px var(--focus)}.flow{background:#eef4fb;border-left:5px solid var(--blue);padding:.8rem 1rem;border-radius:8px}.skip{position:absolute;left:-9999px}.skip:focus{left:1rem;top:1rem;background:#fff;padding:.6rem}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}</style></head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<header><div class="eyebrow">Deep Learning · MHE Practice Series</div><h1>Model–Hypothesis–Experiment Practice Hub</h1>
+<p class="lead">Six scaffolded practice investigations designed to teach how to formulate a deep-learning hypothesis, build fair comparisons, analyze learning behavior, diagnose failures, and defend conclusions with evidence before completing the graded MHEs.</p>
+<p><a class="btn" href="../../">Course Home</a><a class="btn" href="../MHE_1_FFNN_vs_CNN_Starter.ipynb">MHE-1 Starter Notebook</a><a class="btn" href="../MHE_2_LSTM_vs_Transformer_Starter.ipynb">MHE-2 Starter Notebook</a></p></header>
+<main id="main">
+<section class="flow" aria-label="Practice progression"><strong>Recommended progression:</strong> Guided practice → partially guided comparison → investigation-style practice → independent graded MHE.</section>
+<div class="grid">
+<section class="card"><div class="stage">MHE-1 · Practice 1 · Guided</div><h2>Build and Diagnose a Feedforward Neural Network</h2><p>Fashion-MNIST, parameter counting, learning curves, underfitting/overfitting, dropout, and failure analysis.</p><a class="btn" href="MHE1_P1_FFNN_Diagnosis.html">Open Practice 1</a></section>
+<section class="card"><div class="stage">MHE-1 · Practice 2 · Partially Guided</div><h2>MLP vs. CNN: Why Architecture Matters</h2><p>Spatial inductive bias, convolution calculations, fair architecture comparison, and pooling ablation.</p><a class="btn" href="MHE1_P2_MLP_vs_CNN.html">Open Practice 2</a></section>
+<section class="card"><div class="stage">MHE-1 · Practice 3 · Investigation</div><h2>Batch Normalization and Transfer Learning</h2><p>Optimization stability, learning-rate behavior, pretrained representations, limited-data generalization, and fine-tuning choices.</p><a class="btn" href="MHE1_P3_BN_Transfer_Learning.html">Open Practice 3</a></section>
+<section class="card"><div class="stage">MHE-2 · Practice 1 · Guided Investigation</div><h2>RNN vs. GRU vs. LSTM</h2><p>Sequence memory, dependency length, gradient norms, clipping, and architecture tradeoffs.</p><a class="btn" href="MHE2_P1_RNN_GRU_LSTM.html">Open Practice 1</a></section>
+<section class="card"><div class="stage">MHE-2 · Practice 2 · Partially Guided</div><h2>Attention vs. Recurrence</h2><p>Scaled dot-product attention, LSTM+attention, Transformers, sequence-length stress tests, and attention validation.</p><a class="btn" href="MHE2_P2_Attention_vs_Recurrence.html">Open Practice 2</a></section>
+<section class="card"><div class="stage">MHE-2 · Practice 3 · Investigation</div><h2>Autoencoder vs. Variational Autoencoder</h2><p>Reconstruction, latent structure, KL regularization, β tradeoffs, generation, and interpolation.</p><a class="btn" href="MHE2_P3_AE_VAE.html">Open Practice 3</a></section>
+</div>
+<section class="card"><h2>How these practices should be used</h2><ol><li>Read the conceptual explanation before coding.</li><li>Write the hypothesis before running the experiment.</li><li>Keep non-targeted variables controlled.</li><li>Record metrics and learning behavior, not only final accuracy.</li><li>Inspect representative failures.</li><li>Explain whether the evidence supports the hypothesis.</li><li>Use the starter notebooks only after understanding the experiment design.</li></ol></section>
+</main><footer>DL-786 · Deep Learning Open Educational Resources · Affordable Learning Georgia Grant #786</footer></body></html>
