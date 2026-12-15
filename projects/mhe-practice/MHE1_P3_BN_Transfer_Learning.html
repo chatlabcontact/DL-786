@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="MHE-1 Practice 3 — Batch Normalization and Transfer Learning — Deep Learning MHE practice tutorial."><title>MHE-1 Practice 3 — Batch Normalization and Transfer Learning | DL-786</title>
+<meta name="description" content="MHE-1 Practice 3 — Batch Normalization and Transfer Learning — Deep Learning Mini Hands-On Exercise (MHE) project practice tutorial."><title>MHE-1 Practice 3 — Batch Normalization and Transfer Learning | DL-786</title>
 <style>
 :root{--navy:#123a75;--blue:#174ea6;--bg:#f7f9fc;--text:#172033;--muted:#526078;--border:#cbd5e1;--focus:#ffbf47}
 *{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;line-height:1.65;color:var(--text);background:var(--bg)}
@@ -19,7 +19,7 @@ footer{padding:1rem;border-top:1px solid var(--border);color:var(--muted)}.skip{
 </style></head><body>
 <a class="skip" href="#main">Skip to main content</a>
 <header><div class="eyebrow">MHE-1 · Investigation Practice</div><h1>MHE-1 Practice 3 — Batch Normalization and Transfer Learning</h1><p class="lead">Move from architecture comparison to a deeper experiment: analyze optimization behavior, generalization, and the value of pretrained representations under limited data.</p></header>
-<nav aria-label="Tutorial navigation"><div class="inner"><a class="btn" href="./">MHE Practice Hub</a><a class="btn" href="../">Project Folder</a><a class="btn" href="../../">Course Home</a></div></nav>
+<nav aria-label="Tutorial navigation"><div class="inner"><a class="btn" href="./">MHE Project Practice Hub</a><a class="btn" href="../">Project Folder</a><a class="btn" href="../../">Course Home</a></div></nav>
 <main id="main"><section class="card"><h2>1. Research questions</h2><ol><li>How does Batch Normalization change optimization and generalization?</li><li>When data are limited, does transfer learning outperform training a small CNN from scratch?</li></ol></section>
 <section class="card"><h2>2. Three systems</h2><table><tr><th>System</th><th>Architecture</th><th>Training strategy</th></tr><tr><td>A</td><td>Small CNN</td><td>Train from scratch</td></tr><tr><td>B</td><td>Same CNN + BatchNorm</td><td>Train from scratch</td></tr><tr><td>C</td><td>Pretrained ResNet-18</td><td>Freeze feature extractor; train new classifier first</td></tr></table></section>
 <section class="card"><h2>3. Why Batch Normalization is an optimization experiment</h2><p>Compare more than final accuracy. Plot loss curves and examine convergence speed and stability. A useful experiment also tests whether the BN model tolerates a somewhat larger learning rate better than the non-BN model.</p><div class="formula">BN(x) = γ · (x − μ_B) / √(σ_B² + ε) + β</div></section>
@@ -30,4 +30,4 @@ footer{padding:1rem;border-top:1px solid var(--border);color:var(--muted)}.skip{
 <section class="card"><h2>Try it yourself</h2><p>Repeat the same investigation while changing exactly one meaningful factor. State your hypothesis first, keep the remaining conditions fixed, and explain whether the evidence supports your hypothesis.</p>
 <details><summary>Self-check before you finish</summary><ul><li>Did I change only the intended factor?</li><li>Did I compare validation/test behavior rather than training accuracy alone?</li><li>Did I explain at least one failure?</li><li>Could another student reproduce my experiment from my notes?</li></ul></details></section>
 <p><a class="btn" href="MHE2_P1_RNN_GRU_LSTM.html">Continue to MHE-2 Practice 1 →</a></p>
-</main><footer>DL-786 · Deep Learning Open Educational Resources · MHE Practice Series</footer></body></html>
+</main><footer>DL-786 · Deep Learning Open Educational Resources · Mini Hands-On Exercise (MHE) Project Practice Series</footer></body></html>
