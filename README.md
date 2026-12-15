@@ -189,6 +189,17 @@ The Mini Hands-On Exercise (MHE) project practice sequence is designed to move f
 - **MHE-2 Practice 2:** [Attention vs. Recurrence](https://chatlabcontact.github.io/DL-786/projects/mhe-practice/MHE2_P2_Attention_vs_Recurrence.html)
 - **MHE-2 Practice 3:** [Autoencoder vs. Variational Autoencoder](https://chatlabcontact.github.io/DL-786/projects/mhe-practice/MHE2_P3_AE_VAE.html)
 
+### Runnable MHE Practice Notebooks / Colab
+
+Each Mini Hands-On Exercise practice project now has a matching executable notebook.
+
+- **MHE-1 Practice 1 — FFNN Diagnosis:** [View Notebook](https://github.com/chatlabcontact/DL-786/blob/main/projects/mhe-practice/notebooks/MHE1_P1_FFNN_Diagnosis.ipynb) · [Open in Colab](https://colab.research.google.com/github/chatlabcontact/DL-786/blob/main/projects/mhe-practice/notebooks/MHE1_P1_FFNN_Diagnosis.ipynb)
+- **MHE-1 Practice 2 — MLP vs. CNN:** [View Notebook](https://github.com/chatlabcontact/DL-786/blob/main/projects/mhe-practice/notebooks/MHE1_P2_MLP_vs_CNN.ipynb) · [Open in Colab](https://colab.research.google.com/github/chatlabcontact/DL-786/blob/main/projects/mhe-practice/notebooks/MHE1_P2_MLP_vs_CNN.ipynb)
+- **MHE-1 Practice 3 — BatchNorm & Transfer Learning:** [View Notebook](https://github.com/chatlabcontact/DL-786/blob/main/projects/mhe-practice/notebooks/MHE1_P3_BN_Transfer_Learning.ipynb) · [Open in Colab](https://colab.research.google.com/github/chatlabcontact/DL-786/blob/main/projects/mhe-practice/notebooks/MHE1_P3_BN_Transfer_Learning.ipynb)
+- **MHE-2 Practice 1 — RNN vs. GRU vs. LSTM:** [View Notebook](https://github.com/chatlabcontact/DL-786/blob/main/projects/mhe-practice/notebooks/MHE2_P1_RNN_GRU_LSTM.ipynb) · [Open in Colab](https://colab.research.google.com/github/chatlabcontact/DL-786/blob/main/projects/mhe-practice/notebooks/MHE2_P1_RNN_GRU_LSTM.ipynb)
+- **MHE-2 Practice 2 — Attention vs. Recurrence:** [View Notebook](https://github.com/chatlabcontact/DL-786/blob/main/projects/mhe-practice/notebooks/MHE2_P2_Attention_vs_Recurrence.ipynb) · [Open in Colab](https://colab.research.google.com/github/chatlabcontact/DL-786/blob/main/projects/mhe-practice/notebooks/MHE2_P2_Attention_vs_Recurrence.ipynb)
+- **MHE-2 Practice 3 — Autoencoder vs. VAE:** [View Notebook](https://github.com/chatlabcontact/DL-786/blob/main/projects/mhe-practice/notebooks/MHE2_P3_AE_VAE.ipynb) · [Open in Colab](https://colab.research.google.com/github/chatlabcontact/DL-786/blob/main/projects/mhe-practice/notebooks/MHE2_P3_AE_VAE.ipynb)
+
 ### Starter Notebooks and Support Files
 
 - [Exam 1 Review / Self-Check Notebook](https://github.com/chatlabcontact/DL-786/blob/main/review/Exam1_Review_Self_Check.ipynb) · [Open in Colab](https://colab.research.google.com/github/chatlabcontact/DL-786/blob/main/review/Exam1_Review_Self_Check.ipynb)
