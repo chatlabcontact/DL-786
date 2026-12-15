@@ -177,6 +177,20 @@ M4 is a consolidation/review module only; it introduces no CNN material.
 
 ## Review, Projects, and Reproducibility
 
+### Model–Hypothesis–Experiment (MHE) Practice Series
+
+The MHE practice sequence is designed to move from guided experiments to independent investigation. Each practice page includes conceptual explanations, mathematical reasoning, controlled-comparison guidance, interpretation prompts, failure analysis, reproducibility checks, and a follow-up extension.
+
+- **[Open the MHE Practice Hub](https://chatlabcontact.github.io/DL-786/projects/mhe-practice/)**
+- **MHE-1 Practice 1:** [Build and Diagnose a Feedforward Neural Network](https://chatlabcontact.github.io/DL-786/projects/mhe-practice/MHE1_P1_FFNN_Diagnosis.html)
+- **MHE-1 Practice 2:** [MLP vs. CNN — Why Architecture Matters](https://chatlabcontact.github.io/DL-786/projects/mhe-practice/MHE1_P2_MLP_vs_CNN.html)
+- **MHE-1 Practice 3:** [Batch Normalization and Transfer Learning](https://chatlabcontact.github.io/DL-786/projects/mhe-practice/MHE1_P3_BN_Transfer_Learning.html)
+- **MHE-2 Practice 1:** [RNN vs. GRU vs. LSTM](https://chatlabcontact.github.io/DL-786/projects/mhe-practice/MHE2_P1_RNN_GRU_LSTM.html)
+- **MHE-2 Practice 2:** [Attention vs. Recurrence](https://chatlabcontact.github.io/DL-786/projects/mhe-practice/MHE2_P2_Attention_vs_Recurrence.html)
+- **MHE-2 Practice 3:** [Autoencoder vs. Variational Autoencoder](https://chatlabcontact.github.io/DL-786/projects/mhe-practice/MHE2_P3_AE_VAE.html)
+
+### Starter Notebooks and Support Files
+
 - [Exam 1 Review / Self-Check Notebook](https://github.com/chatlabcontact/DL-786/blob/main/review/Exam1_Review_Self_Check.ipynb) · [Open in Colab](https://colab.research.google.com/github/chatlabcontact/DL-786/blob/main/review/Exam1_Review_Self_Check.ipynb)
 - [MHE-1: FFNN vs. CNN Starter](https://github.com/chatlabcontact/DL-786/blob/main/projects/MHE_1_FFNN_vs_CNN_Starter.ipynb) · [Open in Colab](https://colab.research.google.com/github/chatlabcontact/DL-786/blob/main/projects/MHE_1_FFNN_vs_CNN_Starter.ipynb)
 - [MHE-2: LSTM vs. Transformer Starter](https://github.com/chatlabcontact/DL-786/blob/main/projects/MHE_2_LSTM_vs_Transformer_Starter.ipynb) · [Open in Colab](https://colab.research.google.com/github/chatlabcontact/DL-786/blob/main/projects/MHE_2_LSTM_vs_Transformer_Starter.ipynb)
