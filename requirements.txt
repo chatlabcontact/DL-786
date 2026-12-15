@@ -1,0 +1,8 @@
+# Common dependencies for DL-786 practice notebooks
+numpy
+pandas
+matplotlib
+scikit-learn
+torch
+torchvision
+transformers
