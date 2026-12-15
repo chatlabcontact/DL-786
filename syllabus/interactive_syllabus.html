@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Interactive syllabus for CS 7357 — Neural Networks and Deep Learning.">
+<title>CS 7357 Interactive Syllabus | Neural Networks and Deep Learning</title>
+<style>
+:root{--bg:#f7f9fc;--surface:#fff;--text:#172033;--muted:#526078;--border:#cbd5e1;--brand:#123a75;--accent:#174ea6;--soft:#eef4fb;--focus:#ffbf47}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Arial,Helvetica,sans-serif;line-height:1.65;color:var(--text);background:var(--bg)}
+a{color:var(--accent);text-underline-offset:2px}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--brand);outline-offset:3px;box-shadow:0 0 0 5px var(--focus)}
+.skip{position:absolute;left:-9999px}.skip:focus{left:1rem;top:1rem;background:#fff;padding:.6rem;z-index:20}
+header{background:linear-gradient(135deg,#123a75,#175a9b);color:#fff}.wrap{max-width:1120px;margin:auto;padding:1rem}.hero{padding:2.2rem 1rem 1.7rem}
+.eyebrow{text-transform:uppercase;letter-spacing:.08em;font-weight:700;font-size:.9rem}h1{font-size:clamp(2rem,5vw,3.3rem);line-height:1.08;margin:.25rem 0}.lead{max-width:850px}
+nav{background:#fff;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:5}.nav{display:flex;gap:.45rem;flex-wrap:wrap}.nav a{padding:.45rem .6rem;border-radius:8px;text-decoration:none;font-weight:700}.nav a:hover{background:var(--soft)}
+main{max-width:1120px;margin:auto;padding:1rem}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1rem;margin:1rem 0}
+.card h2,.card h3{color:var(--brand);margin-top:.1rem}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem}.stat{background:#fbfdff;border:1px solid var(--border);border-radius:10px;padding:.75rem}.stat strong{display:block;color:var(--brand)}
+table{width:100%;border-collapse:collapse;margin:.6rem 0;font-size:.94rem}th,td{border:1px solid var(--border);padding:.5rem;vertical-align:top}th{background:var(--soft);text-align:left}
+details{border:1px solid var(--border);border-radius:10px;padding:.7rem .8rem;margin:.6rem 0;background:#fff}summary{font-weight:700;cursor:pointer;color:var(--brand)}
+.week-controls{display:flex;gap:.45rem;flex-wrap:wrap;margin:.5rem 0}.week-controls button{border:1px solid #9fb2cf;background:#fff;border-radius:8px;padding:.45rem .65rem;font-weight:700;cursor:pointer}.week-controls button[aria-pressed="true"]{background:var(--brand);color:#fff}
+.week-row.hidden{display:none}.callout{background:var(--soft);border-left:5px solid var(--accent);padding:.8rem 1rem;border-radius:8px}.links{display:flex;gap:.45rem;flex-wrap:wrap}.btn{display:inline-block;border:1px solid #9fb2cf;background:#fff;border-radius:8px;padding:.5rem .7rem;font-weight:700;text-decoration:none}
+footer{border-top:1px solid var(--border);background:#fff;margin-top:2rem}.small{color:var(--muted);font-size:.9rem}
+@media(max-width:800px){.grid,.stats{grid-template-columns:1fr}nav{position:static}table{font-size:.86rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header>
+  <div class="wrap hero">
+    <div class="eyebrow">CS 7357 · Interactive Syllabus</div>
+    <h1>Neural Networks and Deep Learning</h1>
+    <p class="lead">14-week interactive syllabus for the DL-786 Open Educational Resources course. Use the sections below to review outcomes, assessments, Mini Hands-On Exercises, notebooks, and the weekly schedule.</p>
+    <div class="links">
+      <a class="btn" href="../">Course Home</a>
+      <a class="btn" href="https://github.com/chatlabcontact/DL-786/blob/main/Syllabus_OER_DL.docx">Word Syllabus</a>
+    </div>
+  </div>
+</header>
+<nav aria-label="Syllabus navigation"><div class="wrap nav">
+  <a href="#overview">Overview</a><a href="#outcomes">Learning Outcomes</a><a href="#assessment">Assessment</a><a href="#mhe">MHE Projects</a><a href="#labs">Labs</a><a href="#schedule">14-Week Schedule</a><a href="#resources">Resources</a>
+</div></nav>
+
+<main id="main">
+<section class="card" id="overview">
+<h2>Course Overview</h2>
+<div class="stats">
+  <div class="stat"><strong>Course</strong>CS 7357</div>
+  <div class="stat"><strong>Credits</strong>3-0-3</div>
+  <div class="stat"><strong>Duration</strong>14 Weeks</div>
+  <div class="stat"><strong>Materials Cost</strong>$0</div>
+</div>
+<p>This course introduces deep learning and the methodologies for designing and applying artificial neural networks, including representation learning, model architectures, learning algorithms, optimization, generalization, CNNs, RNNs, Transformers, and generative models.</p>
+</section>
+
+<section class="card" id="outcomes">
+<h2>Learning Outcomes</h2>
+<ul>
+<li><strong>LO1:</strong> Explain core mathematical principles of neural networks and representation learning.</li>
+<li><strong>LO2:</strong> Implement efficient neural networks using backpropagation.</li>
+<li><strong>LO3:</strong> Analyze hierarchical representations learned by deep neural networks.</li>
+<li><strong>LO4:</strong> Design and train modern deep learning architectures.</li>
+<li><strong>LO5:</strong> Apply and evaluate deep learning models on real-world data.</li>
+</ul>
+</section>
+
+<section class="card" id="assessment">
+<h2>Assessment & Grading</h2>
+<table>
+<thead><tr><th>Component</th><th>Weight</th><th>Main LOs</th></tr></thead>
+<tbody>
+<tr><td>Attendance & Class Participation</td><td>1%</td><td>All</td></tr>
+<tr><td>HW1: Math Preliminaries & Linear Neural Networks</td><td>7.5%</td><td>LO1</td></tr>
+<tr><td>HW2: Optimization & Regularization</td><td>7.5%</td><td>LO2</td></tr>
+<tr><td>HW3: Convolutional & Sequence Models</td><td>7.5%</td><td>LO3, LO4</td></tr>
+<tr><td>HW4: Transformers & Generative Models</td><td>7.5%</td><td>LO4</td></tr>
+<tr><td>MHE-1</td><td>10%</td><td>LO2, LO3, LO5</td></tr>
+<tr><td>MHE-2</td><td>10%</td><td>LO3, LO4, LO5</td></tr>
+<tr><td>Exam 1</td><td>2%</td><td>LO1, LO2, LO3</td></tr>
+<tr><td>Exam 2</td><td>25%</td><td>LO4, LO5</td></tr>
+</tbody>
+</table>
+
+<h3>Learning Outcome × Assessment Matrix</h3>
+<table>
+<thead><tr><th>LO</th><th>HW1</th><th>HW2</th><th>HW3</th><th>HW4</th><th>MHE-1</th><th>MHE-2</th><th>Exam 1</th><th>Exam 2</th></tr></thead>
+<tbody>
+<tr><td>LO1</td><td>✔</td><td>✔</td><td></td><td></td><td></td><td></td><td>✔</td><td></td></tr>
+<tr><td>LO2</td><td></td><td>✔</td><td>✔</td><td></td><td>✔</td><td></td><td></td><td></td></tr>
+<tr><td>LO3</td><td></td><td>✔</td><td>✔</td><td></td><td>✔</td><td>✔</td><td>✔</td><td></td></tr>
+<tr><td>LO4</td><td></td><td></td><td>✔</td><td>✔</td><td></td><td>✔</td><td></td><td>✔</td></tr>
+<tr><td>LO5</td><td></td><td></td><td></td><td></td><td>✔</td><td>✔</td><td></td><td>✔</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="card" id="mhe">
+<h2>Mini Hands-On Exercise (MHE) Projects</h2>
+<p class="callout">Practice MHE projects are guided or partially guided learning activities. MHE-1 and MHE-2 are the graded Mini Hands-On Exercise projects.</p>
+<details><summary>MHE-1 Practice Projects</summary>
+<ul><li>FFNN Diagnosis</li><li>MLP vs. CNN</li><li>Batch Normalization and Transfer Learning</li></ul>
+<p><a href="../projects/mhe-practice/">Open MHE Practice Hub</a></p>
+</details>
+<details><summary>MHE-2 Practice Projects</summary>
+<ul><li>RNN vs. GRU vs. LSTM</li><li>Attention vs. Recurrence</li><li>Autoencoder vs. Variational Autoencoder</li></ul>
+<p><a href="../projects/mhe-practice/">Open MHE Practice Hub</a></p>
+</details>
+<details><summary>Graded MHE-1</summary><p>Compare FFNN/CNN architectures using an instructor-approved dataset and report model performance, parameter count, training behavior, and interpretation.</p></details>
+<details><summary>Graded MHE-2</summary><p>Compare instructor-specified advanced sequence/attention models and analyze performance and model behavior.</p></details>
+</section>
+
+<section class="card" id="labs">
+<h2>Practice Notebooks / Labs</h2>
+<div class="grid">
+<div><h3>M1</h3><p>Tensors, preprocessing, linear algebra, calculus, and autograd.</p></div>
+<div><h3>M2</h3><p>Linear regression, softmax classification, and binary logistic regression.</p></div>
+<div><h3>M3</h3><p>MLP, backpropagation, optimization, and regularization.</p></div>
+<div><h3>M5</h3><p>CNNs from scratch, modern CNNs, and transfer learning.</p></div>
+<div><h3>M6</h3><p>RNNs, LSTM, GRU, and Seq2Seq.</p></div>
+<div><h3>M7</h3><p>Attention, Transformers/LLMs, and generative models.</p></div>
+</div>
+</section>
+
+<section class="card" id="schedule">
+<h2>14-Week Schedule</h2>
+<div class="week-controls" role="group" aria-label="Schedule filters">
+<button type="button" data-filter="all" aria-pressed="true">All Weeks</button>
+<button type="button" data-filter="M1-M4" aria-pressed="false">Weeks 1–7</button>
+<button type="button" data-filter="M5-M7" aria-pressed="false">Weeks 8–14</button>
+</div>
+<table>
+<thead><tr><th>Week</th><th>Module</th><th>Topic</th><th>Assessment</th></tr></thead>
+<tbody id="schedule-body">
+<tr class="week-row" data-group="M1-M4"><td>1</td><td>M1</td><td>Introduction to course topics and Deep Learning</td><td></td></tr>
+<tr class="week-row" data-group="M1-M4"><td>2</td><td>M1</td><td>Mathematical Preliminaries: data processing, linear algebra, calculus</td><td></td></tr>
+<tr class="week-row" data-group="M1-M4"><td>3</td><td>M2</td><td>Linear Neural Networks and Logistic Regression</td><td>HW1 Assigned</td></tr>
+<tr class="week-row" data-group="M1-M4"><td>4</td><td>M3</td><td>Multilayer Perceptrons & Backpropagation</td><td>HW1 Due</td></tr>
+<tr class="week-row" data-group="M1-M4"><td>5</td><td>M3</td><td>Optimization Algorithms, Layers and Blocks</td><td>HW2 Assigned</td></tr>
+<tr class="week-row" data-group="M1-M4"><td>6</td><td>M3</td><td>Regularization and Generalization</td><td>HW2 Due; MHE-1 Assigned</td></tr>
+<tr class="week-row" data-group="M1-M4"><td>7</td><td>M4</td><td>Midterm Review and Exam 1</td><td>Exam 1</td></tr>
+<tr class="week-row" data-group="M5-M7"><td>8</td><td>M5</td><td>Convolutional Neural Networks</td><td></td></tr>
+<tr class="week-row" data-group="M5-M7"><td>9</td><td>M5</td><td>CNN Architecture Case Studies</td><td>MHE-1 Due; HW3 Assigned</td></tr>
+<tr class="week-row" data-group="M5-M7"><td>10</td><td>M6</td><td>Sequence Modeling I: Recurrent Neural Networks</td><td></td></tr>
+<tr class="week-row" data-group="M5-M7"><td>11</td><td>M6</td><td>Sequence Modeling II: LSTM, GRU, Seq2Seq</td><td>HW3 Due; MHE-2 Assigned</td></tr>
+<tr class="week-row" data-group="M5-M7"><td>12</td><td>M7</td><td>Attention Mechanisms</td><td>HW4 Assigned</td></tr>
+<tr class="week-row" data-group="M5-M7"><td>13</td><td>M7</td><td>Transformers, LLM Fundamentals, and Generative Models</td><td>HW4 Due; MHE-2 Project Work</td></tr>
+<tr class="week-row" data-group="M5-M7"><td>14</td><td>M7</td><td>Final Integration, Discussion, and Course Review</td><td>MHE-2 Due; Exam 2</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="card" id="resources">
+<h2>Course Resources</h2>
+<div class="links">
+<a class="btn" href="../">DL-786 Course Home</a>
+<a class="btn" href="https://github.com/chatlabcontact/DL-786">GitHub Repository</a>
+<a class="btn" href="../projects/">MHE Projects</a>
+<a class="btn" href="../projects/mhe-practice/">MHE Practice Hub</a>
+<a class="btn" href="https://d2l.ai/">Dive into Deep Learning</a>
+</div>
+</section>
+</main>
+
+<footer><div class="wrap"><strong>CS 7357 — Neural Networks and Deep Learning</strong><div class="small">DL-786 Open Educational Resources · 14-week interactive syllabus</div></div></footer>
+
+<script>
+(function(){
+  const buttons=[...document.querySelectorAll('.week-controls button')];
+  const rows=[...document.querySelectorAll('.week-row')];
+  buttons.forEach(btn=>btn.addEventListener('click',()=>{
+    const f=btn.dataset.filter;
+    buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+    rows.forEach(r=>r.classList.toggle('hidden',f!=='all' && r.dataset.group!==f));
+  }));
+})();
+</script>
+</body>
+</html>
