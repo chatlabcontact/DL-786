@@ -19,7 +19,18 @@ button{border:1px solid #9fb2cf;border-radius:9px;padding:.58rem .8rem;backgroun
 .progress{height:14px;background:#dbe4f2;border-radius:99px;overflow:hidden}.progress>div{height:100%;background:var(--accent);width:0}.question[hidden]{display:none!important}
 @media(max-width:980px){.toolbar,.stats,.type-summary{grid-template-columns:1fr 1fr}}@media(max-width:560px){.toolbar,.stats,.type-summary{grid-template-columns:1fr}}
 @media print{header,.toolbar,.button-row,.stats,.progress,.notice,.feedback,.type-summary{display:none!important}body{background:#fff}main{max-width:none;padding:0}.panel,.question{box-shadow:none;break-inside:avoid}details.answerbox{display:none!important}body.print-answers details.answerbox{display:block!important}body.print-answers summary{display:none!important}body.print-answers .answer-content{display:block!important}}
-</style></head><body>
+
+/* ALG #786 shared navigation and contrast layer */
+.alg-course-nav{background:#183243;border-bottom:4px solid #d7a326;color:#fff}
+.alg-course-nav-inner{max-width:1310px;margin:auto;padding:.62rem 1rem;display:flex;gap:.45rem;flex-wrap:wrap;align-items:center}
+.alg-course-nav a{color:#fff!important;border:1px solid #b7c7d3;border-radius:8px;padding:.48rem .68rem;text-decoration:none;font-weight:700}
+.alg-course-nav a:hover{background:#006d77}
+body{color:#1d2733}
+a{color:#005b63}
+main h2,main h3{color:#183243}
+button.primary,.primary{background:#006d77!important;border-color:#006d77!important;color:#fff!important}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #0b3d91!important;outline-offset:3px!important;box-shadow:0 0 0 6px #ffbf47!important}
+</style></head><body><div class="alg-course-nav" role="navigation" aria-label="Course navigation"><div class="alg-course-nav-inner"><a href="/DL-786/">Course Home</a><a href="/DL-786/M2/">← Previous Module: M2</a><a href="/DL-786/M3/" aria-current="page">Module Home: M3</a><a href="/DL-786/M5/">Next Module: M5 →</a></div></div>
 <header><h1>Regularization and Generalization — Interactive Question Bank</h1><p><strong>120 properly structured questions</strong> covering train/validation/test, cross-validation, bias/variance, model capacity, dropout, batch normalization, early stopping, L1/L2/Elastic Net, and evidence-based regularization design.</p></header>
 <main>
 <section class="panel"><h2>Question-bank structure</h2>
