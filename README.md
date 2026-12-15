@@ -37,6 +37,8 @@ Topics include foundations of artificial intelligence and machine learning, data
 
 ## Course Syllabus
 
+- **[Interactive Syllabus](https://chatlabcontact.github.io/DL-786/syllabus/interactive_syllabus.html)** — easy-to-browse 14-week syllabus with schedule filters, learning outcomes, assessment matrix, MHE details, and course-resource links.
+
 - **[CS 7357 — Neural Networks and Deep Learning Syllabus](https://github.com/chatlabcontact/DL-786/blob/main/Syllabus_OER_DL.docx)**
 - [Download / View the syllabus from the repository](https://github.com/chatlabcontact/DL-786/raw/main/Syllabus_OER_DL.docx)
 
