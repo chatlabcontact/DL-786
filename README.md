@@ -51,6 +51,12 @@ Topics include foundations of artificial intelligence and machine learning, data
 - [Interactive Exercise Bank — 70 Questions](https://chatlabcontact.github.io/DL-786/M1/exercise/Preliminaries_Data_Manipulation_Interactive_Exercise_Bank_70.html)
 - [Lecture Slides](https://github.com/chatlabcontact/DL-786/blob/main/M1/preliminary_data_manipulation.pptx)
 
+### Colab / Jupyter Practice Notebooks
+
+- **Tensors & Data Preprocessing:** [View Notebook](https://github.com/chatlabcontact/DL-786/blob/main/M1/practice_notebooks/M1_01_Tensors_Data_Preprocessing.ipynb) · [Open in Colab](https://colab.research.google.com/github/chatlabcontact/DL-786/blob/main/M1/practice_notebooks/M1_01_Tensors_Data_Preprocessing.ipynb)
+- **Linear Algebra, Calculus & Autograd:** [View Notebook](https://github.com/chatlabcontact/DL-786/blob/main/M1/practice_notebooks/M1_02_Linear_Algebra_Calculus_Autograd.ipynb) · [Open in Colab](https://colab.research.google.com/github/chatlabcontact/DL-786/blob/main/M1/practice_notebooks/M1_02_Linear_Algebra_Calculus_Autograd.ipynb)
+
+
 ### Module 2 — Linear and Logistic Regression
 
 #### Logistic Regression
@@ -112,6 +118,12 @@ Topics include foundations of artificial intelligence and machine learning, data
 - [Lecture Slides](https://github.com/chatlabcontact/DL-786/blob/main/M7/attension_transformer.pptx)
 
 ## Interactive Materials
+
+### Practice Notebook Environment
+
+The module practice notebooks are designed for **Google Colab CPU** and local **Jupyter/JupyterLab** use. Standard datasets are generated locally or downloaded programmatically to keep required student cost at $0 and avoid redistributing third-party datasets. D2L references inside the notebooks use current canonical links where available.
+
+
 
 Interactive HTML tutorials and exercise banks are designed to be self-contained and can generally be opened directly in a modern web browser.
 
