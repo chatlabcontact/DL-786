@@ -302,9 +302,21 @@ nav .nav-row a{flex:1 1 auto}
   .training-loop,.correction-flow{grid-template-columns:1fr}
   .training-arrow{transform:rotate(90deg)}
 }
+
+/* ALG #786 shared navigation and contrast layer */
+.alg-course-nav{background:#183243;border-bottom:4px solid #d7a326;color:#fff}
+.alg-course-nav-inner{max-width:1240px;margin:auto;padding:.62rem 1rem;display:flex;gap:.45rem;flex-wrap:wrap;align-items:center}
+.alg-course-nav a,.alg-course-nav span{color:#fff!important;border:1px solid #b7c7d3;border-radius:8px;padding:.48rem .68rem;text-decoration:none;font-weight:700}
+.alg-course-nav a:hover{background:#006d77}
+.alg-course-nav span{opacity:.72}
+body{color:#1d2733}
+a{color:#005b63}
+main h2,main h3{color:#183243}
+button.primary,.primary{background:#006d77!important;border-color:#006d77!important;color:#fff!important}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #0b3d91!important;outline-offset:3px!important;box-shadow:0 0 0 6px #ffbf47!important}
 </style>
 </head>
-<body>
+<body><div class="alg-course-nav" role="navigation" aria-label="Course navigation"><div class="alg-course-nav-inner"><a href="/DL-786/">Course Home</a><a href="/DL-786/M1/">← Previous Module: M1</a><a href="/DL-786/M2/" aria-current="page">Module Home: M2</a><a href="/DL-786/M3/">Next Module: M3 →</a></div></div>
 <a class="skip-link" href="#main">Skip to tutorial</a>
 <header>
 <h1>Logistic Regression → Softmax → Neural Networks</h1>
