@@ -45,7 +45,19 @@ kbd{font:inherit;font-size:.88rem;border:1px solid #aeb7c2;border-bottom-width:2
 .loss-bad{background:#fff2f1;border-color:#b3261e}
 .cross-grid{display:grid;gap:3px;overflow:auto}
 .cross-cell{min-width:34px;min-height:30px;border-radius:5px;border:1px solid #cbd5e1;display:flex;align-items:center;justify-content:center;font-size:.8rem}
-</style></head><body>
+
+/* ALG #786 shared navigation and contrast layer */
+.alg-course-nav{background:#183243;border-bottom:4px solid #d7a326;color:#fff}
+.alg-course-nav-inner{max-width:1240px;margin:auto;padding:.62rem 1rem;display:flex;gap:.45rem;flex-wrap:wrap;align-items:center}
+.alg-course-nav a,.alg-course-nav span{color:#fff!important;border:1px solid #b7c7d3;border-radius:8px;padding:.48rem .68rem;text-decoration:none;font-weight:700}
+.alg-course-nav a:hover{background:#006d77}
+.alg-course-nav span{opacity:.72}
+body{color:#1d2733}
+a{color:#005b63}
+main h2,main h3{color:#183243}
+button.primary,.primary{background:#006d77!important;border-color:#006d77!important;color:#fff!important}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #0b3d91!important;outline-offset:3px!important;box-shadow:0 0 0 6px #ffbf47!important}
+</style></head><body><div class="alg-course-nav" role="navigation" aria-label="Course navigation"><div class="alg-course-nav-inner"><a href="/DL-786/">Course Home</a><a href="/DL-786/M6/">← Previous Module: M6</a><a href="/DL-786/M7/" aria-current="page">Module Home: M7</a><span aria-disabled="true">Next Module →</span></div></div>
 <header class="hero"><div class="wrap"><h1>Attention and Transformers</h1><p>A self-contained path from the encoder–decoder bottleneck to attention, Q–K–V retrieval, self-attention, positional information, causal masking, multi-head attention, complete Transformer blocks, modern inference, and recent efficiency advances.</p><div class="badges"><span class="badge">embedded source visuals</span><span class="badge">real MathML equations</span><span class="badge">interactive Q–K–V</span><span class="badge">causal masks + heads</span><span class="badge">modern LLM engineering</span><span class="badge">case studies</span></div></div></header>
 <div class="bar"><div class="wrap"><button id="txt">Text size</button><button id="expand">Expand explanations</button><button onclick="window.print()">Print / Save PDF</button><span class="small">Progress</span><div class="prog"><div id="pbar"></div></div><span class="small" id="pct">0%</span></div></div>
 <main aria-label="Attention and Transformer tutorial content">
