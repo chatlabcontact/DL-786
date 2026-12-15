@@ -177,11 +177,11 @@ M4 is a consolidation/review module only; it introduces no CNN material.
 
 ## Review, Projects, and Reproducibility
 
-### Model–Hypothesis–Experiment (MHE) Practice Series
+### Mini Hands-On Exercise (MHE) Project Practice Series
 
-The MHE practice sequence is designed to move from guided experiments to independent investigation. Each practice page includes conceptual explanations, mathematical reasoning, controlled-comparison guidance, interpretation prompts, failure analysis, reproducibility checks, and a follow-up extension.
+The Mini Hands-On Exercise (MHE) project practice sequence is designed to move from guided experiments to independent investigation. Each practice page includes conceptual explanations, mathematical reasoning, controlled-comparison guidance, interpretation prompts, failure analysis, reproducibility checks, and a follow-up extension.
 
-- **[Open the MHE Practice Hub](https://chatlabcontact.github.io/DL-786/projects/mhe-practice/)**
+- **[Open the MHE Project Practice Hub](https://chatlabcontact.github.io/DL-786/projects/mhe-practice/)**
 - **MHE-1 Practice 1:** [Build and Diagnose a Feedforward Neural Network](https://chatlabcontact.github.io/DL-786/projects/mhe-practice/MHE1_P1_FFNN_Diagnosis.html)
 - **MHE-1 Practice 2:** [MLP vs. CNN — Why Architecture Matters](https://chatlabcontact.github.io/DL-786/projects/mhe-practice/MHE1_P2_MLP_vs_CNN.html)
 - **MHE-1 Practice 3:** [Batch Normalization and Transfer Learning](https://chatlabcontact.github.io/DL-786/projects/mhe-practice/MHE1_P3_BN_Transfer_Learning.html)
