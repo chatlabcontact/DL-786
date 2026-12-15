@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="MHE-1 Practice 2 — MLP vs. CNN: Why Architecture Matters — Deep Learning MHE practice tutorial."><title>MHE-1 Practice 2 — MLP vs. CNN: Why Architecture Matters | DL-786</title>
+<meta name="description" content="MHE-1 Practice 2 — MLP vs. CNN: Why Architecture Matters — Deep Learning Mini Hands-On Exercise (MHE) project practice tutorial."><title>MHE-1 Practice 2 — MLP vs. CNN: Why Architecture Matters | DL-786</title>
 <style>
 :root{--navy:#123a75;--blue:#174ea6;--bg:#f7f9fc;--text:#172033;--muted:#526078;--border:#cbd5e1;--focus:#ffbf47}
 *{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;line-height:1.65;color:var(--text);background:var(--bg)}
@@ -19,7 +19,7 @@ footer{padding:1rem;border-top:1px solid var(--border);color:var(--muted)}.skip{
 </style></head><body>
 <a class="skip" href="#main">Skip to main content</a>
 <header><div class="eyebrow">MHE-1 · Partially Guided</div><h1>MHE-1 Practice 2 — MLP vs. CNN: Why Architecture Matters</h1><p class="lead">Investigate whether exploiting spatial structure changes image-classification performance, parameter efficiency, and failure behavior.</p></header>
-<nav aria-label="Tutorial navigation"><div class="inner"><a class="btn" href="./">MHE Practice Hub</a><a class="btn" href="../">Project Folder</a><a class="btn" href="../../">Course Home</a></div></nav>
+<nav aria-label="Tutorial navigation"><div class="inner"><a class="btn" href="./">MHE Project Practice Hub</a><a class="btn" href="../">Project Folder</a><a class="btn" href="../../">Course Home</a></div></nav>
 <main id="main"><section class="card"><h2>1. Research question</h2><p><strong>Does an architecture with local connectivity and weight sharing generalize better on images than an MLP that flattens the pixels?</strong></p><div class="flow"><span>Image</span><span>→</span><span>MLP baseline</span><span>vs.</span><span>CNN</span><span>→</span><span>Compare evidence</span></div></section>
 <section class="card"><h2>2. Models to compare</h2><table><tr><th>Model</th><th>Design</th><th>Main inductive bias</th></tr><tr><td>MLP</td><td>Flatten → Dense → ReLU → Dense</td><td>No explicit spatial locality</td></tr><tr><td>CNN</td><td>Conv → ReLU → Pool → Conv → ReLU → Pool → classifier</td><td>Local receptive fields + shared filters</td></tr></table><p>Use Fashion-MNIST for a fast run or CIFAR-10 for a more realistic color-image comparison.</p></section>
 <section class="card"><h2>3. Worked convolution calculation</h2><p>Input 32×32×3, 32 filters, kernel 3×3, stride 1, padding 1:</p><div class="formula">Output width = (32 − 3 + 2×1)/1 + 1 = 32<br>Output tensor = 32×32×32<br>Parameters = (3×3×3)×32 + 32 = 896</div><p>This demonstrates parameter sharing: one filter is reused across many spatial locations.</p></section>
@@ -30,4 +30,4 @@ footer{padding:1rem;border-top:1px solid var(--border);color:var(--muted)}.skip{
 <section class="card"><h2>Try it yourself</h2><p>Repeat the same investigation while changing exactly one meaningful factor. State your hypothesis first, keep the remaining conditions fixed, and explain whether the evidence supports your hypothesis.</p>
 <details><summary>Self-check before you finish</summary><ul><li>Did I change only the intended factor?</li><li>Did I compare validation/test behavior rather than training accuracy alone?</li><li>Did I explain at least one failure?</li><li>Could another student reproduce my experiment from my notes?</li></ul></details></section>
 <p><a class="btn" href="MHE1_P3_BN_Transfer_Learning.html">Continue to MHE-1 Practice 3 →</a></p>
-</main><footer>DL-786 · Deep Learning Open Educational Resources · MHE Practice Series</footer></body></html>
+</main><footer>DL-786 · Deep Learning Open Educational Resources · Mini Hands-On Exercise (MHE) Project Practice Series</footer></body></html>
