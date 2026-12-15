@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="MHE-2 Practice 1 — RNN vs. GRU vs. LSTM — Deep Learning MHE practice tutorial."><title>MHE-2 Practice 1 — RNN vs. GRU vs. LSTM | DL-786</title>
+<style>
+:root{--navy:#123a75;--blue:#174ea6;--bg:#f7f9fc;--text:#172033;--muted:#526078;--border:#cbd5e1;--focus:#ffbf47}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;line-height:1.65;color:var(--text);background:var(--bg)}
+header,main,footer{max-width:1050px;margin:auto}header{padding:2rem 1rem 1rem}main{padding:0 1rem 2rem}.eyebrow{font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--navy)}
+h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:.25rem 0}.lead{font-size:1.08rem;max-width:850px;color:var(--muted)}
+nav{background:#fff;border-block:1px solid var(--border);padding:.65rem 1rem;position:sticky;top:0;z-index:2}nav .inner{max-width:1050px;margin:auto;display:flex;gap:.55rem;flex-wrap:wrap}
+a{color:var(--blue);text-underline-offset:2px}a:focus-visible,summary:focus-visible{outline:3px solid var(--navy);outline-offset:3px;box-shadow:0 0 0 6px var(--focus)}
+.btn{display:inline-block;padding:.5rem .7rem;border:1px solid #9fb2cf;border-radius:8px;background:#fff;font-weight:700;text-decoration:none}.card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:1rem 1.15rem;margin:1rem 0}
+h2{color:var(--navy);margin-top:.15rem}h3{color:#244a78}.formula{font-family:"Courier New",monospace;background:#eef4fb;border-left:5px solid var(--blue);padding:.75rem;overflow:auto}
+.callout{background:#eef4fb;border-left:5px solid var(--blue);padding:.8rem 1rem;border-radius:8px}.warn{background:#fff7e6;border-left-color:#8a5a00}
+table{width:100%;border-collapse:collapse;margin:.8rem 0}th,td{border:1px solid var(--border);padding:.55rem;text-align:left}th{background:#eef4fb}
+details{border:1px solid var(--border);border-radius:10px;padding:.65rem .8rem;margin:.7rem 0}summary{font-weight:700;cursor:pointer}
+.check li{margin:.35rem 0}.flow{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}.flow span{background:#fff;border:1px solid var(--border);border-radius:999px;padding:.35rem .6rem;font-weight:700}
+footer{padding:1rem;border-top:1px solid var(--border);color:var(--muted)}.skip{position:absolute;left:-9999px}.skip:focus{left:1rem;top:1rem;background:#fff;padding:.6rem;z-index:10}
+@media(max-width:700px){table{font-size:.92rem}nav{position:static}}
+</style></head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<header><div class="eyebrow">MHE-2 · Guided Investigation</div><h1>MHE-2 Practice 1 — RNN vs. GRU vs. LSTM</h1><p class="lead">Study sequence memory and gradient behavior by comparing recurrent architectures under controlled sequence-length changes.</p></header>
+<nav aria-label="Tutorial navigation"><div class="inner"><a class="btn" href="./">MHE Practice Hub</a><a class="btn" href="../">Project Folder</a><a class="btn" href="../../">Course Home</a></div></nav>
+<main id="main"><section class="card"><h2>1. Research question</h2><p><strong>How does recurrent architecture affect learning as the dependency length of a sequence increases?</strong></p></section>
+<section class="card"><h2>2. Core recurrence</h2><div class="formula">h_t = f(x_t, h_{t−1})</div><p>A vanilla RNN repeatedly transforms the hidden state. GRU and LSTM introduce gates that regulate information flow and can help preserve useful signals across longer spans.</p></section>
+<section class="card"><h2>3. Compare architectures fairly</h2><table><tr><th>Architecture</th><th>Parameters</th><th>Train metric</th><th>Validation metric</th><th>Test metric</th><th>Time/epoch</th></tr><tr><td>RNN</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>GRU</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>LSTM</td><td></td><td></td><td></td><td></td><td></td></tr></table><p>Use matched hidden size where appropriate, but also report parameter counts because GRU/LSTM cells contain more gates.</p></section>
+<section class="card"><h2>4. Sequence-length experiment</h2><p>Evaluate at sequence lengths <strong>25, 50, 100, 200</strong>. Plot performance versus length.</p><p>Ask whether the gap between vanilla RNN and gated models grows as the useful dependency becomes more distant.</p></section>
+<section class="card"><h2>5. Gradient behavior</h2><div class="formula">Track ||∇θ L|| during training</div><p>Very small norms over long chains can indicate vanishing gradients; very large norms can indicate exploding gradients. If you use gradient clipping, report the threshold and compare behavior before/after clipping.</p></section>
+<section class="card"><h2>6. Failure analysis</h2><p>Group failures by where the critical evidence appears in the sequence: early, middle, late, or distributed. This makes the analysis about memory behavior rather than a generic list of wrong predictions.</p></section>
+<section class="card"><h2>What to submit for practice</h2><ul class="check"><li>One results table with all compared systems or conditions.</li><li>At least one learning/behavior plot.</li><li>A short interpretation that uses evidence rather than only reporting scores.</li><li>At least three representative failures or surprising cases.</li><li>A reproducibility note: seed, split, epochs, batch size, optimizer, learning rate, and hardware/runtime.</li></ul></section>
+<section class="card"><h2>Try it yourself</h2><p>Repeat the same investigation while changing exactly one meaningful factor. State your hypothesis first, keep the remaining conditions fixed, and explain whether the evidence supports your hypothesis.</p>
+<details><summary>Self-check before you finish</summary><ul><li>Did I change only the intended factor?</li><li>Did I compare validation/test behavior rather than training accuracy alone?</li><li>Did I explain at least one failure?</li><li>Could another student reproduce my experiment from my notes?</li></ul></details></section>
+<p><a class="btn" href="MHE2_P2_Attention_vs_Recurrence.html">Continue to MHE-2 Practice 2 →</a></p>
+</main><footer>DL-786 · Deep Learning Open Educational Resources · MHE Practice Series</footer></body></html>
