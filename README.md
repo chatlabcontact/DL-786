@@ -59,7 +59,7 @@ Topics include foundations of artificial intelligence and machine learning, data
 - **Linear Algebra, Calculus & Autograd:** [View Notebook](https://github.com/chatlabcontact/DL-786/blob/main/M1/practice_notebooks/M1_02_Linear_Algebra_Calculus_Autograd.ipynb) · [Open in Colab](https://colab.research.google.com/github/chatlabcontact/DL-786/blob/main/M1/practice_notebooks/M1_02_Linear_Algebra_Calculus_Autograd.ipynb)
 
 
-### Module 2 — Linear and Logistic Regression
+## Module 2 — Linear and Logistic Regression
 
 - **[Open M2 Module Home](https://chatlabcontact.github.io/DL-786/M2/)**
 
@@ -75,7 +75,13 @@ Topics include foundations of artificial intelligence and machine learning, data
 - [Lecture Slides](https://github.com/chatlabcontact/DL-786/blob/main/M2/linear-regression_long%20copy.pptx)
 - [Exercise Slides](https://github.com/chatlabcontact/DL-786/blob/main/M2/linear-regression_exercise.pptx)
 
-### Module 3 — Feedforward Neural Networks, Regularization, and Optimization
+### Colab / Jupyter Practice Notebooks
+
+- **Linear Regression & Softmax Classification:** [View Notebook](https://github.com/chatlabcontact/DL-786/blob/main/M2/practice_notebooks/M2_01_Linear_Regression_Softmax.ipynb) · [Open in Colab](https://colab.research.google.com/github/chatlabcontact/DL-786/blob/main/M2/practice_notebooks/M2_01_Linear_Regression_Softmax.ipynb)
+- **Binary Logistic Regression:** [View Notebook](https://github.com/chatlabcontact/DL-786/blob/main/M2/practice_notebooks/M2_02_Binary_Logistic_Regression_Practice.ipynb) · [Open in Colab](https://colab.research.google.com/github/chatlabcontact/DL-786/blob/main/M2/practice_notebooks/M2_02_Binary_Logistic_Regression_Practice.ipynb)
+
+
+## Module 3 — Feedforward Neural Networks, Regularization, and Optimization
 
 - **[Open M3 Module Home](https://chatlabcontact.github.io/DL-786/M3/)**
 
@@ -97,7 +103,26 @@ Topics include foundations of artificial intelligence and machine learning, data
 - [Interactive Question Bank — 120 Questions](https://chatlabcontact.github.io/DL-786/M3/interactive_tutorial/exercise/Optimization_Algorithms_Interactive_Exam_Assignment_Question_Bank_120.html)
 - [Lecture Slides](https://github.com/chatlabcontact/DL-786/blob/main/M3/optimization_algorithm.pptx)
 
-### Module 5 — Convolutional Neural Networks
+### Colab / Jupyter Practice Notebooks
+
+- **MLP, Backpropagation & Initialization:** [View Notebook](https://github.com/chatlabcontact/DL-786/blob/main/M3/practice_notebooks/M3_01_MLP_Backprop_Initialization.ipynb) · [Open in Colab](https://colab.research.google.com/github/chatlabcontact/DL-786/blob/main/M3/practice_notebooks/M3_01_MLP_Backprop_Initialization.ipynb)
+- **Optimization, Layers & Blocks:** [View Notebook](https://github.com/chatlabcontact/DL-786/blob/main/M3/practice_notebooks/M3_02_Optimization_Layers_Blocks.ipynb) · [Open in Colab](https://colab.research.google.com/github/chatlabcontact/DL-786/blob/main/M3/practice_notebooks/M3_02_Optimization_Layers_Blocks.ipynb)
+- **Regularization & Generalization:** [View Notebook](https://github.com/chatlabcontact/DL-786/blob/main/M3/practice_notebooks/M3_03_Regularization_Generalization.ipynb) · [Open in Colab](https://colab.research.google.com/github/chatlabcontact/DL-786/blob/main/M3/practice_notebooks/M3_03_Regularization_Generalization.ipynb)
+
+## Module 4 — Midterm Review (Modules M1–M3)
+
+- **[Open M4 Module Home](https://chatlabcontact.github.io/DL-786/M4/)**
+- [Interactive Midterm Review Guide](https://chatlabcontact.github.io/DL-786/M4/interactive_review/M4_Midterm_Review_M1_M3.html)
+- [Midterm Review Question Bank — 40 Questions](https://chatlabcontact.github.io/DL-786/M4/exercise/M4_Midterm_Review_Question_Bank_40.html)
+
+### Colab / Jupyter Practice Notebook
+
+- **Midterm Review Self-Check:** [View Notebook](https://github.com/chatlabcontact/DL-786/blob/main/M4/practice_notebooks/M4_01_Midterm_Review_M1_M3.ipynb) · [Open in Colab](https://colab.research.google.com/github/chatlabcontact/DL-786/blob/main/M4/practice_notebooks/M4_01_Midterm_Review_M1_M3.ipynb)
+
+M4 is a consolidation/review module only; it introduces no CNN material.
+
+
+## Module 5 — Convolutional Neural Networks
 
 - **[Open M5 Module Home](https://chatlabcontact.github.io/DL-786/M5/)**
 
@@ -113,7 +138,13 @@ Topics include foundations of artificial intelligence and machine learning, data
 - [Interactive Case Study Exercises](https://chatlabcontact.github.io/DL-786/M5/exercise/cnn_case_study_exercises_interactive.html)
 - [Lecture Slides](https://github.com/chatlabcontact/DL-786/blob/main/M5/cnn_case_study.pptx)
 
-### Module 6 — Recurrent Neural Networks and Sequence Models
+### Colab / Jupyter Practice Notebooks
+
+- **CNNs from Scratch:** [View Notebook](https://github.com/chatlabcontact/DL-786/blob/main/M5/practice_notebooks/M5_01_CNN_From_Scratch.ipynb) · [Open in Colab](https://colab.research.google.com/github/chatlabcontact/DL-786/blob/main/M5/practice_notebooks/M5_01_CNN_From_Scratch.ipynb)
+- **Modern CNNs & Transfer Learning:** [View Notebook](https://github.com/chatlabcontact/DL-786/blob/main/M5/practice_notebooks/M5_02_Modern_CNNs_Transfer_Learning.ipynb) · [Open in Colab](https://colab.research.google.com/github/chatlabcontact/DL-786/blob/main/M5/practice_notebooks/M5_02_Modern_CNNs_Transfer_Learning.ipynb)
+
+
+## Module 6 — Recurrent Neural Networks and Sequence Models
 
 - **[Open M6 Module Home](https://chatlabcontact.github.io/DL-786/M6/)**
 
@@ -123,13 +154,26 @@ Topics include foundations of artificial intelligence and machine learning, data
 - [RNN Part 1 Lecture Slides](https://github.com/chatlabcontact/DL-786/blob/main/M6/RNN_part1.pptx)
 - [RNN Part 2 Lecture Slides](https://github.com/chatlabcontact/DL-786/blob/main/M6/RNN_part2.pptx)
 
-### Module 7 — Attention and Transformers
+### Colab / Jupyter Practice Notebooks
+
+- **RNNs from Scratch:** [View Notebook](https://github.com/chatlabcontact/DL-786/blob/main/M6/practice_notebooks/M6_01_RNN_From_Scratch.ipynb) · [Open in Colab](https://colab.research.google.com/github/chatlabcontact/DL-786/blob/main/M6/practice_notebooks/M6_01_RNN_From_Scratch.ipynb)
+- **LSTM, GRU & Seq2Seq:** [View Notebook](https://github.com/chatlabcontact/DL-786/blob/main/M6/practice_notebooks/M6_02_LSTM_GRU_Seq2Seq.ipynb) · [Open in Colab](https://colab.research.google.com/github/chatlabcontact/DL-786/blob/main/M6/practice_notebooks/M6_02_LSTM_GRU_Seq2Seq.ipynb)
+
+
+## Module 7 — Attention and Transformers
 
 - **[Open M7 Module Home](https://chatlabcontact.github.io/DL-786/M7/)**
 
 - [Attention and Transformer Interactive Tutorial](https://chatlabcontact.github.io/DL-786/M7/interactive_tutorial/attention_transformer_interactive_tutorial_v3_deep_interactive.html)
 - [Comprehensive Assignment/Exam Question Bank — 120 Questions](https://chatlabcontact.github.io/DL-786/M7/exercise/M7_Attention_Transformers_Interactive_Exam_Assignment_Question_Bank_120.html)
 - [Lecture Slides](https://github.com/chatlabcontact/DL-786/blob/main/M7/attension_transformer.pptx)
+
+### Colab / Jupyter Practice Notebooks
+
+- **Attention Mechanisms:** [View Notebook](https://github.com/chatlabcontact/DL-786/blob/main/M7/practice_notebooks/M7_01_Attention_Mechanisms.ipynb) · [Open in Colab](https://colab.research.google.com/github/chatlabcontact/DL-786/blob/main/M7/practice_notebooks/M7_01_Attention_Mechanisms.ipynb)
+- **Transformers & LLM Fundamentals:** [View Notebook](https://github.com/chatlabcontact/DL-786/blob/main/M7/practice_notebooks/M7_02_Transformers_LLM_Fundamentals.ipynb) · [Open in Colab](https://colab.research.google.com/github/chatlabcontact/DL-786/blob/main/M7/practice_notebooks/M7_02_Transformers_LLM_Fundamentals.ipynb)
+- **Generative Models:** [View Notebook](https://github.com/chatlabcontact/DL-786/blob/main/M7/practice_notebooks/M7_03_Generative_Models.ipynb) · [Open in Colab](https://colab.research.google.com/github/chatlabcontact/DL-786/blob/main/M7/practice_notebooks/M7_03_Generative_Models.ipynb)
+
 
 ## Review, Projects, and Reproducibility
 
