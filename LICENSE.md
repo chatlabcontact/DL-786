@@ -3,7 +3,9 @@
 ## Deep Learning Course — Open Educational Resources
 **Affordable Learning Georgia (ALG) Grant #786**
 
-Except where otherwise indicated, **original materials created for this project are licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0).**
+Except where otherwise indicated, **original instructional prose, original figures/diagrams, assignment text, and other original educational content are licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0).**
+
+**Original instructor-created code is licensed under the MIT License.** See [LICENSE-CODE.md](LICENSE-CODE.md).
 
 License information and legal terms are available at:
 
@@ -17,7 +19,7 @@ Under CC BY 4.0, users may share and adapt the licensed material for any purpose
 
 ## Scope of This License
 
-The CC BY 4.0 license applies to **original project content** unless a resource or component is marked otherwise.
+The CC BY 4.0 license applies to **original educational content** unless a resource or component is marked otherwise. Original instructor-created code is covered separately by the MIT License in `LICENSE-CODE.md`.
 
 This license does **not automatically apply** to third-party materials incorporated into or linked from the project, including third-party:
 

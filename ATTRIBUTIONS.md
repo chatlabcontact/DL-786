@@ -11,7 +11,7 @@ Unless otherwise indicated, original materials created for this project are attr
 
 > *Deep Learning Course Open Educational Resources*, Md Abdullah Al Hafiz Khan, developed with support from Affordable Learning Georgia, ALG Grant #786.
 
-Original project materials are licensed under **Creative Commons Attribution 4.0 International (CC BY 4.0)** unless a specific resource states otherwise.
+Original instructional prose, original figures/diagrams, assignment text, and other original educational content are licensed under **Creative Commons Attribution 4.0 International (CC BY 4.0)** unless a specific resource states otherwise. Original instructor-created code is licensed under the **MIT License**; see [LICENSE-CODE.md](LICENSE-CODE.md).
 
 License information:
 

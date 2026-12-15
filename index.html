@@ -283,6 +283,15 @@ footer{
   .topnav,.hero-actions{display:none}
   .panel,.module,.resource{break-inside:avoid}
 }
+
+/* ALG #786 resource-type color system: contrast plus non-color labels */
+.linkbtn.module-link{background:#183243;color:#fff;border-color:#183243}
+.linkbtn[href*="interactive_tutorial"],.linkbtn[href*="Interactive_tutorial"]{background:#006d77;color:#fff;border-color:#006d77}
+.linkbtn[href*="/exercise/"],.linkbtn.exercise-link{background:#7a4b00;color:#fff;border-color:#7a4b00}
+.linkbtn[href*="practice_notebooks"],.linkbtn.practice-link{background:#5d3f87;color:#fff;border-color:#5d3f87}
+.linkbtn[href*="colab.research.google.com"],.linkbtn.colab-link{background:#765800;color:#fff;border-color:#765800}
+.linkbtn[href$=".pptx"],.linkbtn[href$=".docx"],.linkbtn.support-link{background:#425466;color:#fff;border-color:#425466}
+.linkbtn:hover{filter:brightness(.9)}
 </style>
 </head>
 <body>
@@ -351,6 +360,7 @@ footer{
       <article class="module">
         <div class="module-number">Module 1</div>
         <h3>Introduction and Preliminaries</h3>
+        <p><a class="linkbtn module-link" href="M1/">Open M1 Module Home</a></p>
         <p>Foundations of AI, machine learning, deep learning, data manipulation, linear algebra, calculus, and automatic differentiation.</p>
 
         <div class="resource">
@@ -388,6 +398,7 @@ footer{
       <article class="module">
         <div class="module-number">Module 2</div>
         <h3>Linear and Logistic Regression</h3>
+        <p><a class="linkbtn module-link" href="M2/">Open M2 Module Home</a></p>
         <p>Linear predictive models, regression objectives, sigmoid classification, and the transition toward neural models.</p>
 
         <div class="resource">
@@ -418,11 +429,18 @@ footer{
             <a class="linkbtn" href="https://colab.research.google.com/github/chatlabcontact/DL-786/blob/main/M2/practice_notebooks/M2_02_Binary_Logistic_Regression_Practice.ipynb">Colab: Binary Logistic Regression</a>
           </div>
         </div>
+
+        <div class="resource">
+          <h4>Comprehensive Assignment / Exam Question Bank</h4>
+          <p>Assignment- and exam-oriented practice with hidden answers and mixed question types.</p>
+          <div class="links"><a class="linkbtn exercise-link" href="M2/exercise/M2_Linear_Logistic_Regression_Interactive_Exam_Assignment_Question_Bank_120.html">Open 120-Question Bank</a></div>
+        </div>
 </article>
 
       <article class="module">
         <div class="module-number">Module 3</div>
         <h3>Feedforward Neural Networks, Regularization, and Optimization</h3>
+        <p><a class="linkbtn module-link" href="M3/">Open M3 Module Home</a></p>
         <p>Multilayer networks, backpropagation, generalization, regularization methods, and modern optimization algorithms.</p>
 
         <div class="resource">
@@ -469,6 +487,7 @@ footer{
       <article class="module">
         <div class="module-number">Module 5</div>
         <h3>Convolutional Neural Networks</h3>
+        <p><a class="linkbtn module-link" href="M5/">Open M5 Module Home</a></p>
         <p>Convolution, kernels, padding, stride, pooling, receptive fields, channels, and major CNN architectures.</p>
 
         <div class="resource">
@@ -504,6 +523,7 @@ footer{
       <article class="module">
         <div class="module-number">Module 6</div>
         <h3>Recurrent Neural Networks and Sequence Models</h3>
+        <p><a class="linkbtn module-link" href="M6/">Open M6 Module Home</a></p>
         <p>RNNs, hidden states, Backpropagation Through Time, GRU, LSTM, bidirectional models, and encoder–decoder architectures.</p>
 
         <div class="resource">
@@ -532,11 +552,18 @@ footer{
             <a class="linkbtn" href="https://colab.research.google.com/github/chatlabcontact/DL-786/blob/main/M6/practice_notebooks/M6_02_LSTM_GRU_Seq2Seq.ipynb">Colab: LSTM, GRU &amp; Seq2Seq</a>
           </div>
         </div>
+
+        <div class="resource">
+          <h4>Comprehensive Assignment / Exam Question Bank</h4>
+          <p>Assignment- and exam-oriented practice with hidden answers and mixed question types.</p>
+          <div class="links"><a class="linkbtn exercise-link" href="M6/exercise/M6_RNN_Sequence_Models_Interactive_Exam_Assignment_Question_Bank_120.html">Open 120-Question Bank</a></div>
+        </div>
 </article>
 
       <article class="module">
         <div class="module-number">Module 7</div>
         <h3>Attention and Transformers</h3>
+        <p><a class="linkbtn module-link" href="M7/">Open M7 Module Home</a></p>
         <p>Attention scoring, query/key/value representations, self-attention, multi-head attention, positional encoding, and Transformer architecture.</p>
 
         <div class="resource">
@@ -559,6 +586,12 @@ footer{
             <a class="linkbtn" href="https://colab.research.google.com/github/chatlabcontact/DL-786/blob/main/M7/practice_notebooks/M7_03_Generative_Models.ipynb">Colab: Generative Models</a>
           </div>
         </div>
+
+        <div class="resource">
+          <h4>Comprehensive Assignment / Exam Question Bank</h4>
+          <p>Assignment- and exam-oriented practice with hidden answers and mixed question types.</p>
+          <div class="links"><a class="linkbtn exercise-link" href="M7/exercise/M7_Attention_Transformers_Interactive_Exam_Assignment_Question_Bank_120.html">Open 120-Question Bank</a></div>
+        </div>
 </article>
 
     </div>
@@ -578,6 +611,17 @@ footer{
       <span>CNNs</span><span class="arrow" aria-hidden="true">→</span>
       <span>RNNs</span><span class="arrow" aria-hidden="true">→</span>
       <span>Attention & Transformers</span>
+    </div>
+  </section>
+
+  
+  <section class="panel" id="practice-support">
+    <h2>Project Practice, Review, and Reproducibility</h2>
+    <div class="resource-grid">
+      <div class="resource"><h3>Exam 1 Review</h3><p>Optional cross-module self-check notebook.</p><div class="links"><a class="linkbtn practice-link" href="review/Exam1_Review_Self_Check.ipynb">View Notebook</a><a class="linkbtn colab-link" href="https://colab.research.google.com/github/chatlabcontact/DL-786/blob/main/review/Exam1_Review_Self_Check.ipynb">Open in Colab</a></div></div>
+      <div class="resource"><h3>MHE-1</h3><p>FFNN vs. CNN cross-module starter.</p><div class="links"><a class="linkbtn practice-link" href="projects/MHE_1_FFNN_vs_CNN_Starter.ipynb">View Notebook</a><a class="linkbtn colab-link" href="https://colab.research.google.com/github/chatlabcontact/DL-786/blob/main/projects/MHE_1_FFNN_vs_CNN_Starter.ipynb">Open in Colab</a></div></div>
+      <div class="resource"><h3>MHE-2</h3><p>LSTM vs. Transformer cross-module starter.</p><div class="links"><a class="linkbtn practice-link" href="projects/MHE_2_LSTM_vs_Transformer_Starter.ipynb">View Notebook</a><a class="linkbtn colab-link" href="https://colab.research.google.com/github/chatlabcontact/DL-786/blob/main/projects/MHE_2_LSTM_vs_Transformer_Starter.ipynb">Open in Colab</a></div></div>
+      <div class="resource"><h3>Support Files</h3><div class="links"><a class="linkbtn support-link" href="https://github.com/chatlabcontact/DL-786/blob/main/DATASETS.md">Datasets</a><a class="linkbtn support-link" href="https://github.com/chatlabcontact/DL-786/blob/main/REPRODUCIBILITY_CHECKLIST.md">Reproducibility</a><a class="linkbtn support-link" href="https://github.com/chatlabcontact/DL-786/blob/main/requirements.txt">Requirements</a></div></div>
     </div>
   </section>
 

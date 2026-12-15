@@ -39,6 +39,8 @@ Topics include foundations of artificial intelligence and machine learning, data
 
 ### Module 1 — Introduction and Preliminaries
 
+- **[Open M1 Module Home](https://chatlabcontact.github.io/DL-786/M1/)**
+
 #### Introduction to AI, Machine Learning, and Deep Learning
 
 - [Interactive Tutorial](https://chatlabcontact.github.io/DL-786/M1/Interactive_tutorial/Introduction_to_AI_ML_Deep_Learning_Interactive_Tutorial_WCAG_Aligned.html)
@@ -59,6 +61,8 @@ Topics include foundations of artificial intelligence and machine learning, data
 
 ### Module 2 — Linear and Logistic Regression
 
+- **[Open M2 Module Home](https://chatlabcontact.github.io/DL-786/M2/)**
+
 #### Logistic Regression
 
 - [Interactive Tutorial](https://chatlabcontact.github.io/DL-786/M2/interactive_tutorial/Interactive_Logistic_Regression_Tutorial.html)
@@ -72,6 +76,8 @@ Topics include foundations of artificial intelligence and machine learning, data
 - [Exercise Slides](https://github.com/chatlabcontact/DL-786/blob/main/M2/linear-regression_exercise.pptx)
 
 ### Module 3 — Feedforward Neural Networks, Regularization, and Optimization
+
+- **[Open M3 Module Home](https://chatlabcontact.github.io/DL-786/M3/)**
 
 #### Feedforward Neural Networks
 
@@ -93,6 +99,8 @@ Topics include foundations of artificial intelligence and machine learning, data
 
 ### Module 5 — Convolutional Neural Networks
 
+- **[Open M5 Module Home](https://chatlabcontact.github.io/DL-786/M5/)**
+
 #### CNN Fundamentals
 
 - [Interactive Tutorial](https://chatlabcontact.github.io/DL-786/M5/interactive_tutorial/CNN_Basic/cnn_rich_index.html)
@@ -107,15 +115,30 @@ Topics include foundations of artificial intelligence and machine learning, data
 
 ### Module 6 — Recurrent Neural Networks and Sequence Models
 
+- **[Open M6 Module Home](https://chatlabcontact.github.io/DL-786/M6/)**
+
 - [RNN Interactive Tutorial — Part 1](https://chatlabcontact.github.io/DL-786/M6/interactive_tutorial/rnn_interactive_self_contained_tutorial.html)
 - [Modern Recurrent Networks Interactive Tutorial — Part 2](https://chatlabcontact.github.io/DL-786/M6/interactive_tutorial/rnn_part2_modern_recurrent_networks_interactive_tutorial.html)
+- [Comprehensive Assignment/Exam Question Bank — 120 Questions](https://chatlabcontact.github.io/DL-786/M6/exercise/M6_RNN_Sequence_Models_Interactive_Exam_Assignment_Question_Bank_120.html)
 - [RNN Part 1 Lecture Slides](https://github.com/chatlabcontact/DL-786/blob/main/M6/RNN_part1.pptx)
 - [RNN Part 2 Lecture Slides](https://github.com/chatlabcontact/DL-786/blob/main/M6/RNN_part2.pptx)
 
 ### Module 7 — Attention and Transformers
 
+- **[Open M7 Module Home](https://chatlabcontact.github.io/DL-786/M7/)**
+
 - [Attention and Transformer Interactive Tutorial](https://chatlabcontact.github.io/DL-786/M7/interactive_tutorial/attention_transformer_interactive_tutorial_v3_deep_interactive.html)
+- [Comprehensive Assignment/Exam Question Bank — 120 Questions](https://chatlabcontact.github.io/DL-786/M7/exercise/M7_Attention_Transformers_Interactive_Exam_Assignment_Question_Bank_120.html)
 - [Lecture Slides](https://github.com/chatlabcontact/DL-786/blob/main/M7/attension_transformer.pptx)
+
+## Review, Projects, and Reproducibility
+
+- [Exam 1 Review / Self-Check Notebook](https://github.com/chatlabcontact/DL-786/blob/main/review/Exam1_Review_Self_Check.ipynb) · [Open in Colab](https://colab.research.google.com/github/chatlabcontact/DL-786/blob/main/review/Exam1_Review_Self_Check.ipynb)
+- [MHE-1: FFNN vs. CNN Starter](https://github.com/chatlabcontact/DL-786/blob/main/projects/MHE_1_FFNN_vs_CNN_Starter.ipynb) · [Open in Colab](https://colab.research.google.com/github/chatlabcontact/DL-786/blob/main/projects/MHE_1_FFNN_vs_CNN_Starter.ipynb)
+- [MHE-2: LSTM vs. Transformer Starter](https://github.com/chatlabcontact/DL-786/blob/main/projects/MHE_2_LSTM_vs_Transformer_Starter.ipynb) · [Open in Colab](https://colab.research.google.com/github/chatlabcontact/DL-786/blob/main/projects/MHE_2_LSTM_vs_Transformer_Starter.ipynb)
+- [Dataset and Model Resource Notes](DATASETS.md)
+- [Reproducibility Checklist](REPRODUCIBILITY_CHECKLIST.md)
+- [Common Notebook Requirements](requirements.txt)
 
 ## Interactive Materials
 
@@ -181,7 +204,7 @@ The resources were designed to support accessible learning practices. See [ACCES
 
 Except where otherwise indicated, original materials in this collection are licensed under the **Creative Commons Attribution 4.0 International License (CC BY 4.0)**.
 
-See [LICENSE.md](LICENSE.md) for licensing details and [ATTRIBUTIONS.md](ATTRIBUTIONS.md) for attribution and third-party-material guidance.
+See [LICENSE.md](LICENSE.md) for original educational-content licensing, [LICENSE-CODE.md](LICENSE-CODE.md) for original instructor-created code, and [ATTRIBUTIONS.md](ATTRIBUTIONS.md) for attribution and third-party-material guidance.
 
 ### Suggested Attribution
 
