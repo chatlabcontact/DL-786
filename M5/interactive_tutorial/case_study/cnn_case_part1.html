@@ -1,0 +1,382 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CNN Case Study — Part 1: From LeNet to the ImageNet Breakthrough</title><style>
+:root{
+ --bg:#f6f8fb;--surface:#fff;--text:#172033;--muted:#374151;--line:#cbd5e1;
+ --accent:#174ea6;--green:#0b6b4b;--red:#a61b1b;--purple:#65419a;--amber:#7a4308;
+ --blueSoft:#eef4ff;--greenSoft:#eefaf5;--purpleSoft:#faf7ff;--amberSoft:#fff7e8;--redSoft:#fff2f2;
+ --focus:#ffbf47;--header1:#123a75;--header2:#175a9b;--teal:#176b72;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;line-height:1.62}
+button,input,select{font:inherit}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{
+ outline:3px solid #0b3d91;outline-offset:2px;box-shadow:0 0 0 5px var(--focus)
+}
+.skip{position:absolute;left:-9999px;top:0;background:#fff;padding:.7rem 1rem;z-index:999}
+.skip:focus{left:1rem;top:1rem}
+header{background:linear-gradient(135deg,var(--header1),var(--header2));color:#fff;padding:2.15rem max(1rem,calc((100vw - 1260px)/2))}
+header h1{margin:.12rem 0 .55rem;font-size:clamp(2rem,4vw,3.15rem);line-height:1.08}
+header .lead{max-width:1100px;font-size:1.04rem;margin:.25rem 0}
+.eyebrow{font-size:.82rem;text-transform:uppercase;letter-spacing:.1em;font-weight:700;opacity:.9}
+.series{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:1rem}
+.series a,.series span{border:1px solid rgba(255,255,255,.48);border-radius:999px;padding:.28rem .65rem;color:#fff;text-decoration:none;background:rgba(255,255,255,.08);font-size:.88rem}
+.series .current{background:#fff;color:var(--header1);font-weight:700}
+nav{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.97);border-bottom:1px solid var(--line)}
+nav .inner{max-width:1260px;margin:auto;padding:.58rem 1rem;display:flex;gap:.32rem;overflow-x:auto}
+nav a{white-space:nowrap;text-decoration:none;color:#17345e;font-weight:700;font-size:.86rem;padding:.42rem .63rem;border-radius:8px}
+nav a:hover{background:var(--blueSoft)}
+main{max-width:1260px;margin:auto;padding:1.2rem}
+.panel,.card,.activity,.quiz,.sourcebox{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:clamp(1rem,2.2vw,1.55rem);margin:1rem 0;box-shadow:0 4px 16px rgba(23,32,51,.06)}
+h2{font-size:clamp(1.45rem,3vw,2.05rem);margin:.2rem 0 .75rem}
+h3{margin:1.25rem 0 .45rem}
+h4{margin:.75rem 0 .35rem}
+p{margin:.5rem 0 .88rem}
+ul,ol{padding-left:1.35rem}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem}
+@media(max-width:900px){.grid2,.grid3,.grid4{grid-template-columns:1fr}}
+.pill,.src,.year{display:inline-block;border:1px solid #b9c5d5;border-radius:999px;padding:.14rem .48rem;background:#f8fafc;font-size:.78rem;font-weight:700;color:#17345e;margin-right:.28rem}
+.src.lecture{background:var(--blueSoft);border-color:#b4c9ea}
+.src.modern{background:var(--greenSoft);border-color:#b9ddce;color:var(--green)}
+.year{background:var(--purpleSoft);color:var(--purple)}
+.notice,.key,.purple,.danger,.insight{padding:.82rem .95rem;border-radius:10px;margin:.75rem 0}
+.notice{border-left:5px solid var(--amber);background:var(--amberSoft)}
+.key{border-left:5px solid var(--green);background:var(--greenSoft)}
+.purple{border-left:5px solid var(--purple);background:var(--purpleSoft)}
+.danger{border-left:5px solid var(--red);background:var(--redSoft)}
+.insight{border-left:5px solid var(--teal);background:#effafb}
+.eq{overflow:auto;background:#f8fafc;border:1px solid var(--line);border-left:5px solid var(--accent);padding:.9rem 1rem;border-radius:10px;font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:.93rem;line-height:1.58;white-space:pre-wrap}
+code{background:#eef2f7;padding:.08rem .3rem;border-radius:5px}
+.metric{border:1px solid var(--line);border-radius:10px;padding:.72rem;background:#fbfdff}
+.metric strong,.metric b{display:block;font-size:1.25rem;color:var(--header1)}
+.small{font-size:.9rem;color:var(--muted)}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.65rem}
+@media(max-width:850px){.kpi{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.kpi{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;margin:.8rem 0}
+th,td{border:1px solid var(--line);padding:.62rem;text-align:left;vertical-align:top}
+th{background:#f2f6fb}
+button,.btn{border:1px solid #9fb2cf;border-radius:9px;padding:.54rem .78rem;background:#fff;color:#17345e;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+button.primary,.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+button:hover,.btn:hover{background:#eef4ff}
+button.primary:hover,.btn.primary:hover{background:#123f87}
+.controls{display:flex;flex-wrap:wrap;align-items:end;gap:.68rem;margin:.75rem 0}
+.control{display:flex;flex-direction:column;gap:.22rem}
+label{font-weight:700;font-size:.9rem}
+select,input[type=number],input[type=text]{padding:.5rem;border:1px solid #657084;border-radius:8px;background:#fff;color:var(--text)}
+input[type=range]{min-width:145px}
+.diagram{background:#fbfdff;border:1px solid var(--line);border-radius:12px;padding:.9rem;overflow:auto;margin:.65rem 0}
+svg{max-width:100%;height:auto}
+.quiz{background:#fbfdff}
+.answer{display:none;border-top:1px solid var(--line);margin-top:.65rem;padding-top:.65rem}
+.answer.show{display:block}
+.timeline{display:flex;gap:.55rem;overflow-x:auto;padding:.6rem .1rem}
+.milestone{min-width:175px;border:1px solid var(--line);border-top:5px solid var(--accent);border-radius:10px;padding:.7rem;background:#fff}
+.milestone h4{margin:.1rem 0}
+.barwrap{display:grid;gap:.42rem;margin:.7rem 0}
+.barrow{display:grid;grid-template-columns:135px 1fr 70px;gap:.55rem;align-items:center}
+.barbg{height:18px;background:#e7edf5;border-radius:99px;overflow:hidden}
+.bar{height:100%;background:var(--accent);border-radius:99px}
+.archflow{display:flex;align-items:center;gap:.35rem;overflow-x:auto;padding:.75rem .1rem}
+.block{min-width:112px;text-align:center;border:2px solid var(--accent);background:var(--blueSoft);border-radius:9px;padding:.55rem}
+.block.pool{border-color:var(--amber);background:var(--amberSoft)}
+.block.fc{border-color:var(--green);background:var(--greenSoft)}
+.block.branch{border-color:var(--purple);background:var(--purpleSoft)}
+.arrow{font-size:1.7rem;color:var(--muted)}
+.branchgrid{display:grid;grid-template-columns:repeat(4,minmax(135px,1fr));gap:.6rem}
+@media(max-width:850px){.branchgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.branchgrid{grid-template-columns:1fr}}
+.branchcard{border:2px solid #b5c5dc;border-radius:10px;padding:.65rem;background:#fff;text-align:center}
+.fullnet{display:flex;gap:.75rem;align-items:stretch;overflow-x:auto;padding:.8rem .2rem}
+.netstage{min-width:180px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:.65rem;box-shadow:0 3px 10px rgba(23,32,51,.04)}
+.netstage h4{margin:.05rem 0 .5rem;color:var(--header1)}
+.netlayer{border:1px solid #b9c8db;border-radius:7px;padding:.38rem .45rem;margin:.32rem 0;background:var(--blueSoft);font-size:.84rem;text-align:center}
+.netlayer.pool{background:var(--amberSoft);border-color:#d8b77f}
+.netlayer.fc{background:var(--greenSoft);border-color:#9fceb9}
+.netlayer.head{background:var(--purpleSoft);border-color:#c4addf}
+.netlayer.input{background:#f8fafc;border-color:#9aa7ba}
+.netsub{font-size:.76rem;color:var(--muted);display:block;margin-top:.1rem}
+.netarrow{display:flex;align-items:center;font-size:1.8rem;color:var(--muted);font-weight:700}
+@media(max-width:850px){.fullnet{align-items:flex-start}.netstage{min-width:165px}}
+.compare{display:grid;grid-template-columns:1fr auto 1fr;gap:.8rem;align-items:center}
+@media(max-width:800px){.compare{grid-template-columns:1fr}.compare .vs{display:none}}
+.vs{font-size:1.5rem;font-weight:800;color:var(--muted)}
+.step{display:grid;grid-template-columns:34px 1fr;gap:.68rem;margin:.68rem 0}
+.stepnum{width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}
+.progressbar{height:12px;background:#dbe4f2;border-radius:99px;overflow:hidden}
+.progressbar>div{height:100%;background:var(--accent);width:0}
+details{border:1px solid var(--line);border-radius:10px;padding:.63rem .8rem;margin:.65rem 0;background:#fff}
+summary{font-weight:700;cursor:pointer}
+.sourcebox{background:#fbfdff}
+.sourcebox h3{margin-top:.1rem}
+.sourcebox a{word-break:break-word}
+footer{padding:2rem 1rem 3rem;text-align:center;color:var(--muted)}
+@media print{nav,.series,.controls,.reveal,.no-print{display:none!important}body{background:#fff}main{max-width:none;padding:0}.panel,.card,.activity,.quiz,.sourcebox{box-shadow:none;break-inside:avoid}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<header><div class="eyebrow">Deep Learning • CNN Architecture Evolution • Interactive Case Study</div><h1>CNN Case Study — Part 1: From LeNet to the ImageNet Breakthrough</h1><p class="lead">Start with the lecture’s historical backbone: LeNet as the classical baseline, AlexNet as the ImageNet breakthrough, ZFNet as a refinement, and an interactive ILSVRC timeline that turns architecture history into a sequence of design problems.</p><div class="series"><a href="cnn_case_index.html">Index</a><span class="current">Part 1</span><a href="cnn_case_part2.html">Part 2</a><a href="cnn_case_part3.html">Part 3</a><a href="cnn_case_part4.html">Part 4</a><a href="cnn_case_part5.html">Part 5</a></div></header>
+<nav><div class="inner"><a href="#arc">Progression</a><a href="#lenet">LeNet</a><a href="#imagenet">ILSVRC</a><a href="#alexnet">AlexNet</a><a href="#training">Training system</a><a href="#zfnet">ZFNet</a><a href="#checks">Checks</a><a href="#sources">Sources</a></div></nav>
+<main id="main">
+<section id="arc" class="panel">
+ <span class="src lecture">Core lecture path</span><span class="year">1998–2013</span>
+ <h2>The case-study question: what bottleneck did each CNN generation solve?</h2>
+ <p>This tutorial uses the lecture’s historical progression rather than treating architectures as isolated model names. The organizing idea is simple: <strong>each successful architecture removes a bottleneck exposed by the previous generation.</strong></p>
+ <div class="grid4">
+  <div class="metric"><strong>LeNet-5</strong><span>Can local shared filters learn useful vision features?</span></div>
+  <div class="metric"><strong>AlexNet</strong><span>Can CNNs scale to ImageNet-sized recognition?</span></div>
+  <div class="metric"><strong>ZFNet</strong><span>Can better hyperparameters improve AlexNet?</span></div>
+  <div class="metric"><strong>Next</strong><span>Can depth and efficiency improve further?</span></div>
+ </div>
+ <div class="insight"><strong>Progression lens:</strong> later parts continue this chain: VGG → depth, GoogLeNet → efficient multi-scale processing, ResNet → optimization through skip connections, Mobile/Efficient CNNs → deployment efficiency, ConvNeXt → modernized pure convolution.</div>
+</section>
+
+<section id="lenet" class="card">
+ <span class="src lecture">Core lecture path</span><span class="year">1998</span>
+ <h2>1. LeNet-5: the baseline before the ImageNet era</h2>
+ <p>The lecture begins with LeNet-5 as the classical CNN baseline: convolution, subsampling/pooling, another convolution, another pooling stage, and fully connected classification. The architecture is shallow by modern standards, but it established the key pattern of learning spatial filters instead of flattening images immediately.</p>
+ <div class="diagram">
+  <svg viewBox="0 0 1040 270" role="img" aria-label="LeNet style architecture pipeline">
+   <g font-family="Arial" text-anchor="middle">
+    <rect x="20" y="80" width="120" height="95" rx="12" fill="#eef4ff" stroke="#174ea6" stroke-width="3"/><text x="80" y="120" font-size="18" font-weight="700">Input</text><text x="80" y="148" font-size="15">32×32</text>
+    <rect x="180" y="80" width="135" height="95" rx="12" fill="#eefaf5" stroke="#0b6b4b" stroke-width="3"/><text x="247" y="116" font-size="18" font-weight="700">5×5 Conv</text><text x="247" y="145" font-size="15">6 maps</text>
+    <rect x="355" y="80" width="120" height="95" rx="12" fill="#fff7e8" stroke="#7a4308" stroke-width="3"/><text x="415" y="116" font-size="18" font-weight="700">AvgPool</text><text x="415" y="145" font-size="15">2×2 / 2</text>
+    <rect x="515" y="80" width="135" height="95" rx="12" fill="#eefaf5" stroke="#0b6b4b" stroke-width="3"/><text x="582" y="116" font-size="18" font-weight="700">5×5 Conv</text><text x="582" y="145" font-size="15">16 maps</text>
+    <rect x="690" y="80" width="120" height="95" rx="12" fill="#fff7e8" stroke="#7a4308" stroke-width="3"/><text x="750" y="116" font-size="18" font-weight="700">AvgPool</text><text x="750" y="145" font-size="15">2×2 / 2</text>
+    <rect x="850" y="80" width="165" height="95" rx="12" fill="#faf7ff" stroke="#65419a" stroke-width="3"/><text x="932" y="116" font-size="18" font-weight="700">FC → Softmax</text><text x="932" y="145" font-size="15">digit class</text>
+    <g fill="#556176" font-size="28"><text x="160" y="135">→</text><text x="335" y="135">→</text><text x="495" y="135">→</text><text x="670" y="135">→</text><text x="830" y="135">→</text></g>
+   </g>
+  </svg>
+ </div>
+ <div class="grid2">
+  <div class="key"><strong>What LeNet established:</strong> learned local filters + spatial downsampling + hierarchical features.</div>
+  <div class="notice"><strong>Why it was not enough:</strong> the lecture notes poor scalability, shallow depth, and optimization limitations for much more complex datasets.</div>
+ </div>
+</section>
+
+<section id="imagenet" class="card">
+ <span class="src lecture">Core lecture path</span><span class="year">2010–2015</span>
+ <h2>2. ImageNet turns architecture design into a measurable race</h2>
+ <p>The lecture repeatedly returns to the ImageNet Large Scale Visual Recognition Challenge (ILSVRC) as the narrative backbone. The chart is useful because architecture changes are tied to a visible reduction in top-5 classification error.</p>
+ <div class="barwrap" id="ilsvrcBars" aria-label="Historical ILSVRC top-5 error chart"></div>
+ <p class="small">Values reproduce the historical progression shown in the core lecture sequence. The 2014 row includes both VGG and GoogLeNet.</p>
+
+ <h3>Interactive timeline</h3>
+ <div class="controls">
+  <div class="control"><label for="timeYear">Move through the competition years</label><input id="timeYear" type="range" min="2010" max="2015" value="2012"><output aria-live="polite" id="timeYearOut">2012</output></div>
+ </div>
+ <div class="metric"><span class="small">Milestone</span><b id="timeModel"></b><span id="timeWhy"></span></div>
+</section>
+
+<section id="alexnet" class="card">
+ <span class="src lecture">Core lecture path</span><span class="year">2012</span>
+ <h2>3. AlexNet: CNNs scale to ImageNet</h2>
+ <p>AlexNet marks the lecture’s first major ImageNet breakthrough. The lecture emphasizes five convolutional layers, three fully connected layers, ReLU, max pooling, dropout, heavy augmentation, GPU training, and roughly 60 million parameters.</p>
+
+ <h3>Full static network: AlexNet layer by layer</h3>
+ <p>This version shows the complete forward path rather than grouping several layers together. Read left to right: spatial resolution shrinks through pooling, channel depth grows through convolution, and the final 6×6×256 tensor is flattened into the dense classifier.</p>
+ <div class="fullnet" aria-label="Full AlexNet layer-by-layer architecture">
+  <div class="netstage"><h4>Input + Stage 1</h4>
+   <div class="netlayer input">Input<span class="netsub">227×227×3</span></div>
+   <div class="netlayer">Conv1: 11×11, 96, s=4<span class="netsub">55×55×96</span></div>
+   <div class="netlayer head">ReLU</div>
+   <div class="netlayer head">LRN</div>
+   <div class="netlayer pool">MaxPool: 3×3, s=2<span class="netsub">27×27×96</span></div>
+  </div><div class="netarrow">→</div>
+  <div class="netstage"><h4>Stage 2</h4>
+   <div class="netlayer">Conv2: 5×5, 256, p=2<span class="netsub">27×27×256</span></div>
+   <div class="netlayer head">ReLU</div>
+   <div class="netlayer head">LRN</div>
+   <div class="netlayer pool">MaxPool: 3×3, s=2<span class="netsub">13×13×256</span></div>
+  </div><div class="netarrow">→</div>
+  <div class="netstage"><h4>Stage 3</h4>
+   <div class="netlayer">Conv3: 3×3, 384, p=1<span class="netsub">13×13×384</span></div>
+   <div class="netlayer head">ReLU</div>
+   <div class="netlayer">Conv4: 3×3, 384, p=1<span class="netsub">13×13×384</span></div>
+   <div class="netlayer head">ReLU</div>
+   <div class="netlayer">Conv5: 3×3, 256, p=1<span class="netsub">13×13×256</span></div>
+   <div class="netlayer head">ReLU</div>
+   <div class="netlayer pool">MaxPool: 3×3, s=2<span class="netsub">6×6×256</span></div>
+  </div><div class="netarrow">→</div>
+  <div class="netstage"><h4>Classifier</h4>
+   <div class="netlayer fc">FC6: 4096</div>
+   <div class="netlayer head">ReLU + Dropout</div>
+   <div class="netlayer fc">FC7: 4096</div>
+   <div class="netlayer head">ReLU + Dropout</div>
+   <div class="netlayer fc">FC8: 1000</div>
+   <div class="netlayer head">Softmax</div>
+  </div>
+ </div>
+
+ <h3>Interactive AlexNet shape tracer</h3>
+ <p>Select a stage to see how width, height, and depth evolve. This deliberately mirrors the step-by-step questioning in the core lecture walkthrough.</p>
+ <div class="controls"><div class="control"><label for="alexStage">Architecture stage</label><input id="alexStage" type="range" min="0" max="10" value="1"><output aria-live="polite" id="alexStageOut"></output></div></div>
+ <div class="kpi">
+  <div class="metric"><span class="small">Stage</span><b id="alexName"></b></div>
+  <div class="metric"><span class="small">Tensor shape</span><b id="alexShape"></b></div>
+  <div class="metric"><span class="small">Kernel / operation</span><b id="alexOp"></b></div>
+  <div class="metric"><span class="small">Concept</span><b id="alexConcept"></b></div>
+ </div>
+
+ <h3>Conv1 calculation lab</h3>
+ <div class="controls">
+  <div class="control"><label for="aN">Input N</label><input id="aN" type="number" value="227"></div>
+  <div class="control"><label for="aF">Filter F</label><input id="aF" type="number" value="11"></div>
+  <div class="control"><label for="aS">Stride S</label><input id="aS" type="number" value="4"></div>
+  <div class="control"><label for="aP">Padding P</label><input id="aP" type="number" value="0"></div>
+  <div class="control"><label for="aCin">Input channels</label><input id="aCin" type="number" value="3"></div>
+  <div class="control"><label for="aK">Filters</label><input id="aK" type="number" value="96"></div>
+ </div>
+ <div class="kpi">
+  <div class="metric"><span class="small">Output width</span><b id="aOut"></b></div>
+  <div class="metric"><span class="small">Output tensor</span><b id="aTensor"></b></div>
+  <div class="metric"><span class="small">Weights (no bias)</span><b id="aParams"></b></div>
+  <div class="metric"><span class="small">Approx. MACs</span><b id="aMac"></b></div>
+ </div>
+ <div id="aExplain" class="eq"></div>
+</section>
+
+<section id="training" class="card">
+ <span class="src lecture">Core lecture path</span>
+ <h2>4. AlexNet was not just an architecture—it was a training + hardware system</h2>
+ <div class="grid3">
+  <div class="metric"><strong>ReLU</strong><span>faster optimization than the older saturating activations used in early CNNs.</span></div>
+  <div class="metric"><strong>Dropout 0.5</strong><span>regularization for the very large fully connected layers.</span></div>
+  <div class="metric"><strong>Data augmentation</strong><span>expanded effective training diversity.</span></div>
+  <div class="metric"><strong>SGD + momentum</strong><span>the lecture gives momentum 0.9 and stepwise learning-rate reduction.</span></div>
+  <div class="metric"><strong>GPU parallelism</strong><span>the original model was split across two GTX 580 GPUs with 3 GB memory each.</span></div>
+  <div class="metric"><strong>Ensembling</strong><span>the lecture notes an ensemble reducing error further.</span></div>
+ </div>
+ <div class="insight"><strong>Design lesson:</strong> architecture wins are usually co-design wins. Data pipeline, optimization, regularization, and hardware all matter.</div>
+</section>
+
+<section id="zfnet" class="card">
+ <span class="src lecture">Core lecture path</span><span class="year">2013</span>
+ <h2>5. ZFNet: a refinement rather than a completely new paradigm</h2>
+ <p>The lecture frames ZFNet as “AlexNet but better tuned”: the first convolution changes from 11×11 stride 4 to 7×7 stride 2, while later channel counts are expanded. The reported ImageNet top-5 error improves from AlexNet’s 16.4% to 11.7%.</p>
+ <h3>Full static network: ZFNet layer by layer</h3>
+ <p>ZFNet is best viewed as a refined AlexNet-style network. The main change is at the front: a smaller first filter and a gentler stride preserve more spatial detail. The remaining layers follow the same broad pattern of learned features → pooling → dense classification.</p>
+ <div class="fullnet" aria-label="Full ZFNet layer-by-layer architecture">
+  <div class="netstage"><h4>Input + Stage 1</h4>
+   <div class="netlayer input">Input<span class="netsub">224×224×3</span></div>
+   <div class="netlayer">Conv1: 7×7, 96, s=2<span class="netsub">110×110×96</span></div>
+   <div class="netlayer head">ReLU</div>
+   <div class="netlayer pool">MaxPool: 3×3, s=2<span class="netsub">55×55×96</span></div>
+  </div><div class="netarrow">→</div>
+  <div class="netstage"><h4>Stage 2</h4>
+   <div class="netlayer">Conv2: 5×5, 256, s=2<span class="netsub">26×26×256</span></div>
+   <div class="netlayer head">ReLU</div>
+   <div class="netlayer pool">MaxPool: 3×3, s=2<span class="netsub">13×13×256</span></div>
+  </div><div class="netarrow">→</div>
+  <div class="netstage"><h4>Stage 3</h4>
+   <div class="netlayer">Conv3: 3×3, 384<span class="netsub">13×13×384</span></div>
+   <div class="netlayer head">ReLU</div>
+   <div class="netlayer">Conv4: 3×3, 384<span class="netsub">13×13×384</span></div>
+   <div class="netlayer head">ReLU</div>
+   <div class="netlayer">Conv5: 3×3, 256<span class="netsub">13×13×256</span></div>
+   <div class="netlayer head">ReLU</div>
+   <div class="netlayer pool">MaxPool: 3×3, s=2<span class="netsub">6×6×256</span></div>
+  </div><div class="netarrow">→</div>
+  <div class="netstage"><h4>Classifier</h4>
+   <div class="netlayer fc">FC6: 4096</div>
+   <div class="netlayer head">ReLU + Dropout</div>
+   <div class="netlayer fc">FC7: 4096</div>
+   <div class="netlayer head">ReLU + Dropout</div>
+   <div class="netlayer fc">FC8: 1000</div>
+   <div class="netlayer head">Softmax</div>
+  </div>
+ </div>
+
+ <div class="compare">
+  <div class="card" style="margin:0"><h3>AlexNet Conv1</h3><div class="eq">11×11 kernel
+stride 4
+96 filters</div><p>Very aggressive early subsampling.</p></div>
+  <div class="vs">VS</div>
+  <div class="card" style="margin:0"><h3>ZFNet Conv1</h3><div class="eq">7×7 kernel
+stride 2
+96 filters</div><p>Denser early sampling and smaller local window.</p></div>
+ </div>
+
+ <h3>Interactive first-layer comparison</h3>
+ <div class="controls"><div class="control"><label for="zfInput">Input size</label><input id="zfInput" type="range" min="128" max="256" value="224"><output aria-live="polite" id="zfInputOut">224</output></div></div>
+ <div class="kpi">
+  <div class="metric"><span class="small">AlexNet-style output</span><b id="zfAlex"></b></div>
+  <div class="metric"><span class="small">ZFNet-style output</span><b id="zfZ"></b></div>
+  <div class="metric"><span class="small">Alex positions</span><b id="zfAlexPos"></b></div>
+  <div class="metric"><span class="small">ZF positions</span><b id="zfZPos"></b></div>
+ </div>
+ <div class="key"><strong>Lesson:</strong> sometimes a major accuracy gain comes from better architectural hyperparameters and better preservation of spatial information—not necessarily from inventing a totally new layer type.</div>
+</section>
+
+<section id="checks" class="card">
+ <h2>6. Predict before revealing</h2>
+ <div class="quiz"><strong>Q1.</strong> Why does Pool1 in AlexNet have zero trainable parameters even though it changes the tensor shape?
+  <button class="reveal">Show answer</button><div class="answer">Pooling applies a fixed maximum operation to each local window. It changes the representation but does not learn weights.</div></div>
+ <div class="quiz"><strong>Q2.</strong> Why was AlexNet historically important even though later architectures are much better?
+  <button class="reveal">Show answer</button><div class="answer">It demonstrated that large CNNs trained with modern nonlinearities, regularization, augmentation, and GPUs could dramatically outperform previous approaches on ImageNet, triggering the modern deep-CNN era.</div></div>
+ <div class="quiz"><strong>Q3.</strong> What is the architectural message of ZFNet in this progression?
+  <button class="reveal">Show answer</button><div class="answer">Better sampling and tuned channel configurations can materially improve a strong baseline. Architecture progress does not always require a completely new paradigm.</div></div>
+ <p><a class="btn primary" href="cnn_case_part2.html">Continue: VGG & GoogLeNet →</a></p>
+</section>
+
+<section id="sources" class="sourcebox">
+ <h3>Sources used in this part</h3>
+ <p><strong>Lecture-derived:</strong> LeNet, AlexNet, ZFNet, and the ILSVRC progression are taken from the course CNN case-study lecture.</p>
+ <p><strong>Modern extension:</strong> none yet—Part 1 intentionally stays within the historical lecture sequence.</p>
+</section>
+</main>
+<footer>CNN Architecture Evolution Case Study • lecture-grounded historical core + clearly labeled modern extensions</footer>
+<script>
+const fmt=n=>Math.round(n).toLocaleString();
+document.querySelectorAll('.reveal').forEach(btn=>btn.addEventListener('click',()=>{
+ const ans=btn.nextElementSibling,shown=ans.classList.toggle('show');
+ btn.textContent=shown?'Hide answer':'Show answer';btn.setAttribute('aria-expanded',shown?'true':'false');ans.setAttribute('aria-hidden',shown?'false':'true');
+}));
+
+const errors=[
+ {label:'ILSVRC 2010',v:28.2},{label:'ILSVRC 2011',v:25.8},{label:'AlexNet 2012',v:16.4},
+ {label:'ZFNet 2013',v:11.7},{label:'VGG 2014',v:7.3},{label:'GoogLeNet 2014',v:6.7},{label:'ResNet 2015',v:3.57}
+];
+const bars=document.getElementById('ilsvrcBars');
+errors.forEach(e=>{const row=document.createElement('div');row.className='barrow';row.innerHTML=`<strong>${e.label}</strong><div class="barbg"><div class="bar" style="width:${e.v/30*100}%"></div></div><span>${e.v}%</span>`;bars.appendChild(row)});
+const milestones={
+ 2010:['Shallow systems','ImageNet challenge establishes a large-scale benchmark.'],
+ 2011:['Shallow systems','Error remains high; deep CNN revolution has not yet arrived.'],
+ 2012:['AlexNet','First CNN-based ILSVRC winner in the lecture timeline; ReLU + dropout + GPUs + augmentation.'],
+ 2013:['ZFNet','AlexNet-like model with improved hyperparameters, especially the first convolution.'],
+ 2014:['VGG / GoogLeNet','Two directions emerge: deeper regular stacks and efficient multi-branch modules.'],
+ 2015:['ResNet','Residual learning makes very deep networks practical.']
+};
+function updTimeline(){const y=+document.getElementById('timeYear').value;document.getElementById('timeYearOut').textContent=y;document.getElementById('timeModel').textContent=milestones[y][0];document.getElementById('timeWhy').textContent=milestones[y][1]}
+document.getElementById('timeYear').addEventListener('input',updTimeline);updTimeline();
+
+const alex=[
+ ['Input','227×227×3','image','raw pixels'],
+ ['CONV1','55×55×96','11×11, s4, p0','large first-layer receptive field'],
+ ['POOL1','27×27×96','3×3, s2','downsample; no learned weights'],
+ ['NORM1','27×27×96','LRN','historical normalization'],
+ ['CONV2','27×27×256','5×5, s1, p2','increase channel depth'],
+ ['POOL2','13×13×256','3×3, s2','spatial reduction'],
+ ['CONV3','13×13×384','3×3, p1','deeper features'],
+ ['CONV4','13×13×384','3×3, p1','deeper features'],
+ ['CONV5','13×13×256','3×3, p1','deeper features'],
+ ['POOL3','6×6×256','3×3, s2','final spatial reduction'],
+ ['FC6→FC8','4096→4096→1000','dense classifier','large parameter-heavy head']
+];
+function updAlex(){const i=+document.getElementById('alexStage').value,d=alex[i];document.getElementById('alexStageOut').textContent=`${i+1}/${alex.length}`;document.getElementById('alexName').textContent=d[0];document.getElementById('alexShape').textContent=d[1];document.getElementById('alexOp').textContent=d[2];document.getElementById('alexConcept').textContent=d[3]}
+document.getElementById('alexStage').addEventListener('input',updAlex);updAlex();
+
+function updConv1(){
+ const N=+aN.value,F=+aF.value,S=+aS.value,P=+aP.value,C=+aCin.value,K=+aK.value,O=Math.floor((N+2*P-F)/S)+1;
+ const par=F*F*C*K,mac=O*O*K*F*F*C;
+ aOut.textContent=O;aTensor.textContent=`${O}×${O}×${K}`;aParams.textContent=fmt(par);aMac.textContent=fmt(mac);
+ aExplain.textContent=`Output = floor((${N}+2×${P}−${F})/${S})+1 = ${O}\nWeights = ${F}×${F}×${C}×${K} = ${par.toLocaleString()}\nMACs ≈ ${O}×${O}×${K}×${F}×${F}×${C} = ${mac.toLocaleString()}`;
+}
+['aN','aF','aS','aP','aCin','aK'].forEach(id=>document.getElementById(id).addEventListener('input',updConv1));updConv1();
+
+function updZF(){const N=+zfInput.value,A=Math.floor((N-11)/4)+1,Z=Math.floor((N-7)/2)+1;zfInputOut.textContent=N;zfAlex.textContent=`${A}×${A}×96`;zfZ.textContent=`${Z}×${Z}×96`;zfAlexPos.textContent=fmt(A*A);zfZPos.textContent=fmt(Z*Z)}
+zfInput.addEventListener('input',updZF);updZF();
+</script></body></html>

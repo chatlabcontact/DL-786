@@ -1,0 +1,400 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Convolutional Neural Networks — Part 3: Spatial Geometry, Padding, Stride and Parameters</title><style>
+:root{
+ --bg:#f6f8fb;--surface:#fff;--text:#172033;--muted:#556176;--line:#cbd5e1;
+ --accent:#174ea6;--green:#0b6b4b;--red:#a61b1b;--purple:#65419a;--amber:#7a4308;
+ --blueSoft:#eef4ff;--greenSoft:#eefaf5;--purpleSoft:#faf7ff;--amberSoft:#fff7e8;--redSoft:#fff2f2;
+ --focus:#ffbf47;--header1:#123a75;--header2:#175a9b;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;line-height:1.62}
+button,input,select,textarea{font:inherit}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{
+ outline:3px solid #0b3d91;outline-offset:2px;box-shadow:0 0 0 5px var(--focus)
+}
+.skip{position:absolute;left:-9999px;top:0;background:#fff;padding:.7rem 1rem;z-index:999}
+.skip:focus{left:1rem;top:1rem}
+header{background:linear-gradient(135deg,var(--header1),var(--header2));color:#fff;padding:2.15rem max(1rem,calc((100vw - 1240px)/2))}
+header h1{margin:.12rem 0 .55rem;font-size:clamp(2rem,4vw,3.15rem);line-height:1.08}
+header .lead{max-width:1030px;font-size:1.04rem;margin:.25rem 0}
+.eyebrow{font-size:.82rem;text-transform:uppercase;letter-spacing:.1em;font-weight:700;opacity:.9}
+.series{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:1rem}
+.series a,.series span{border:1px solid rgba(255,255,255,.48);border-radius:999px;padding:.28rem .65rem;color:#fff;text-decoration:none;background:rgba(255,255,255,.08);font-size:.88rem}
+.series .current{background:#fff;color:var(--header1);font-weight:700}
+nav{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.97);border-bottom:1px solid var(--line)}
+nav .inner{max-width:1240px;margin:auto;padding:.58rem 1rem;display:flex;gap:.32rem;overflow-x:auto}
+nav a{white-space:nowrap;text-decoration:none;color:#17345e;font-weight:700;font-size:.86rem;padding:.42rem .63rem;border-radius:8px}
+nav a:hover{background:var(--blueSoft)}
+main{max-width:1240px;margin:auto;padding:1.2rem}
+.panel,.card,.activity,.quiz{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:clamp(1rem,2.2vw,1.6rem);margin:1rem 0;box-shadow:0 4px 16px rgba(23,32,51,.06)}
+.card h2,.panel h2,.activity h2{font-size:clamp(1.45rem,3vw,2.05rem);margin:.2rem 0 .75rem}
+h3{margin:1.25rem 0 .45rem}
+h4{margin:.75rem 0 .35rem}
+p{margin:.5rem 0 .88rem}
+ul,ol{padding-left:1.35rem}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem}
+@media(max-width:900px){.grid2,.grid3,.grid4{grid-template-columns:1fr}}
+.pill,.slidebadge{display:inline-block;border:1px solid #b9c5d5;border-radius:999px;padding:.14rem .48rem;background:#f8fafc;font-size:.78rem;font-weight:700;color:#17345e;margin-right:.28rem}
+.slidebadge{background:var(--blueSoft);border-color:#b4c9ea}
+.notice,.key,.purple,.danger{padding:.82rem .95rem;border-radius:10px;margin:.75rem 0}
+.notice{border-left:5px solid var(--amber);background:var(--amberSoft)}
+.key{border-left:5px solid var(--green);background:var(--greenSoft)}
+.purple{border-left:5px solid var(--purple);background:var(--purpleSoft)}
+.danger{border-left:5px solid var(--red);background:var(--redSoft)}
+.guidance{padding:.65rem .8rem;background:var(--blueSoft);border-left:4px solid var(--accent);border-radius:8px;margin:.65rem 0}
+.eq{overflow:auto;background:#f8fafc;border:1px solid var(--line);border-left:5px solid var(--accent);padding:.9rem 1rem;border-radius:10px;font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:.93rem;line-height:1.58;white-space:pre-wrap}
+code{background:#eef2f7;padding:.08rem .3rem;border-radius:5px}
+.metric{border:1px solid var(--line);border-radius:10px;padding:.72rem;background:#fbfdff}
+.metric strong,.metric b{display:block;font-size:1.28rem;color:var(--header1)}
+.small{font-size:.9rem;color:var(--muted)}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem}
+@media(max-width:800px){.kpi{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;margin:.8rem 0}
+th,td{border:1px solid var(--line);padding:.65rem;text-align:left;vertical-align:top}
+th{background:#f2f6fb}
+button,.btn{border:1px solid #9fb2cf;border-radius:9px;padding:.55rem .78rem;background:#fff;color:#17345e;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+button.primary,.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+button:hover,.btn:hover{background:#eef4ff}
+button.primary:hover,.btn.primary:hover{background:#123f87}
+.controls{display:flex;flex-wrap:wrap;align-items:end;gap:.68rem;margin:.75rem 0}
+.control{display:flex;flex-direction:column;gap:.22rem}
+label{font-weight:700;font-size:.91rem}
+select,input[type=number],input[type=text],textarea{padding:.5rem;border:1px solid #657084;border-radius:8px;background:#fff;color:var(--text)}
+input[type=range]{min-width:150px}
+.diagram{background:#fbfdff;border:1px solid var(--line);border-radius:12px;padding:.9rem;overflow:auto}
+svg{max-width:100%;height:auto}
+.matrix{display:grid;gap:3px;width:max-content;background:#cbd5e1;padding:3px;border-radius:7px}
+.cell{display:flex;align-items:center;justify-content:center;width:42px;height:42px;background:#fff;border-radius:3px;font-variant-numeric:tabular-nums;font-size:.88rem}
+.cell.patch{background:#fff3bf;border:2px solid var(--amber)}
+.cell.outsel{background:#dff4eb;border:2px solid var(--green);font-weight:700}
+.cell.pad{background:#edf1f6;color:#6b7280}
+.cell.kpos{background:#eef4ff;border:2px solid var(--accent)}
+.matrix.compact .cell{width:34px;height:34px;font-size:.8rem}
+.vizrow{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.arrow{font-size:1.9rem;font-weight:700;color:var(--muted)}
+details{border:1px solid var(--line);border-radius:10px;padding:.63rem .8rem;margin:.65rem 0;background:#fff}
+summary{font-weight:700;cursor:pointer}
+.quiz{background:#fbfdff}
+.answer{display:none;border-top:1px solid var(--line);margin-top:.65rem;padding-top:.65rem}
+.answer.show{display:block}
+.step{display:grid;grid-template-columns:36px 1fr;gap:.72rem;margin:.8rem 0}
+.stepnum{width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.progressbar{height:12px;background:#dbe4f2;border-radius:99px;overflow:hidden}
+.progressbar>div{height:100%;background:var(--accent);width:0}
+.rf-stage{display:flex;gap:.35rem;align-items:flex-end;flex-wrap:wrap}
+.rfbox{border:2px solid var(--accent);background:var(--blueSoft);padding:.5rem .65rem;border-radius:8px;text-align:center}
+.heat{display:grid;gap:2px;width:max-content;padding:3px;background:#cbd5e1;border-radius:8px}
+.heat div{width:30px;height:30px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:.68rem}
+.legend{display:flex;gap:.75rem;flex-wrap:wrap;font-size:.88rem;color:var(--muted)}
+.swatch{width:13px;height:13px;display:inline-block;border-radius:2px;vertical-align:-2px;margin-right:.3rem}
+.callout-title{font-size:.84rem;text-transform:uppercase;letter-spacing:.05em;font-weight:700;color:var(--muted)}
+footer{padding:2rem 1rem 3rem;text-align:center;color:var(--muted)}
+@media print{nav,.series,.controls,.reveal,.no-print{display:none!important}body{background:#fff}main{max-width:none;padding:0}.panel,.card,.activity,.quiz{box-shadow:none;break-inside:avoid}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<header><div class="eyebrow">Deep Learning • Convolutional Neural Networks • Interactive Tutorial</div>
+<h1>Convolutional Neural Networks — Part 3: Spatial Geometry, Padding, Stride and Parameters</h1><p class="lead">A detailed reconstruction of the lecture’s spatial-dimension sequence, with visual scanning, stride fit, padding, output-size equations, parameter/MAC calculations, 1×1 convolution, and API interpretation.</p><div class="series"><a href="cnn_rich_part1.html">Part 1</a><a href="cnn_rich_part2.html">Part 2</a><span class="current">Part 3</span><a href="cnn_rich_part4.html">Part 4</a></div></header>
+<nav><div class="inner"><a href="#map">Roadmap</a><a href="#valid">Valid conv</a><a href="#stride">Stride</a><a href="#padding">Padding</a><a href="#calculator">Calculator</a><a href="#onebyone">1×1 conv</a><a href="#api">APIs</a><a href="#practice">Practice</a></div></nav>
+<main id="main">
+<section id="map" class="panel">
+ <span class="pill">Part 3</span><span class="slidebadge">Lecture slides 22–46</span>
+ <h2>Spatial dimensions, stride, padding, parameters, and 1×1 convolution</h2>
+ <p>The middle of the lecture is a long visual derivation of convolution geometry. This part preserves that pacing with an interactive 7×7 grid, stride demonstrations, zero-padding, the general output-size formula, the lecture’s 32×32×3 worked example, and the 1×1 convolution insight.</p>
+</section>
+
+<section id="valid" class="activity">
+ <span class="slidebadge">Slides 22–27</span>
+ <h2>1. Why a 7×7 input with a 3×3 filter gives a 5×5 output</h2>
+ <p>With no padding and stride 1, the filter’s top-left corner can occupy rows 0 through 4 and columns 0 through 4. That gives 5 positions per dimension.</p>
+ <div class="eq">N = 7, F = 3, S = 1
+(N − F)/S + 1 = (7 − 3)/1 + 1 = 5</div>
+ <div class="controls">
+  <div class="control"><label for="geoStep1">Filter position</label><input id="geoStep1" type="range" min="0" max="24" value="0"><output id="geoStep1Out">1 / 25</output></div>
+  <button id="geoPlay1" class="primary">Play scan</button>
+ </div>
+ <h3>Static diagram: valid positions for a 3×3 filter on a 7×7 input</h3>
+ <div class="diagram">
+  <svg viewBox="0 0 980 260" role="img" aria-label="Filter positions on a 7 by 7 input">
+   <g font-family="Arial">
+    <rect x="30" y="35" width="250" height="180" rx="12" fill="#eef4ff" stroke="#174ea6" stroke-width="3"/>
+    <rect x="65" y="65" width="60" height="60" rx="8" fill="#fff7e8" stroke="#7a4308" stroke-width="3"/>
+    <rect x="150" y="65" width="60" height="60" rx="8" fill="#fff7e8" stroke="#7a4308" stroke-width="3" opacity=".7"/>
+    <rect x="150" y="130" width="60" height="60" rx="8" fill="#fff7e8" stroke="#7a4308" stroke-width="3" opacity=".45"/>
+    <text x="155" y="240" text-anchor="middle" font-size="18" font-weight="700">top-left corner can occupy 5×5 positions</text>
+    <text x="365" y="123" text-anchor="middle" font-size="40" fill="#556176">→</text>
+    <rect x="455" y="55" width="180" height="140" rx="12" fill="#eefaf5" stroke="#0b6b4b" stroke-width="3"/>
+    <text x="545" y="94" text-anchor="middle" font-size="19" font-weight="700">Output map</text>
+    <text x="545" y="124" text-anchor="middle" font-size="18">5 rows × 5 cols</text>
+    <text x="545" y="154" text-anchor="middle" font-size="18">one value per valid placement</text>
+    <rect x="710" y="55" width="220" height="140" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3"/>
+    <text x="820" y="95" text-anchor="middle" font-size="18" font-weight="700">Formula</text>
+    <text x="820" y="126" text-anchor="middle" font-size="18">(N − F)/S + 1</text>
+    <text x="820" y="156" text-anchor="middle" font-size="18">(7 − 3)/1 + 1 = 5</text>
+   </g>
+  </svg>
+ </div>
+
+ <div class="vizrow"><div><h4>7×7 input</h4><div id="geoGrid1" class="matrix compact"></div></div><div class="arrow">→</div><div><h4>5×5 output position</h4><div id="geoOut1" class="matrix compact"></div></div></div>
+</section>
+
+<section id="stride" class="activity">
+ <span class="slidebadge">Slides 28–33</span>
+ <h2>2. Stride: how far the window moves each time</h2>
+ <p>The slides compare stride 1, 2, and 3. With 7×7 input and 3×3 filter, stride 2 lands cleanly at three positions per dimension. Stride 3 does not produce an integer value under the lecture’s “must fit exactly” rule.</p>
+ <div class="controls">
+  <div class="control"><label for="geoStride">Stride</label><select id="geoStride"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option></select></div>
+  <div class="control"><label for="geoStepS">Landing position</label><input id="geoStepS" type="range" min="0" max="8" value="0"><output id="geoStepSOut"></output></div>
+ </div>
+ <div class="vizrow"><div><h4>7×7 input</h4><div id="geoGridS" class="matrix compact"></div></div><div><div class="metric"><span class="small">Lecture formula result</span><b id="geoFormulaS"></b></div><div class="metric"><span class="small">Exact fit?</span><b id="geoExactS"></b></div></div></div>
+ <div id="geoExplainS" class="eq"></div>
+ <div class="notice"><strong>Framework nuance:</strong> modern libraries generally use a floor-based formula for output shape, so stride 3 can still yield integer output dimensions by stopping before an incomplete final window. The lecture’s slide 32 is teaching the stricter “exact fit” intuition. Both viewpoints are shown here so students understand the slide and current implementations.</div>
+</section>
+
+<section id="padding" class="activity">
+ <span class="slidebadge">Slides 34–37</span>
+ <h2>3. Zero-padding preserves spatial size</h2>
+ <p>The lecture next pads a 7×7 input with a one-pixel zero border. The effective spatial input becomes 9×9, so a 3×3 stride-1 filter produces a 7×7 output.</p>
+ <div class="eq">N = 7, F = 3, S = 1, P = 1
+
+output = (N + 2P − F)/S + 1
+       = (7 + 2 − 3)/1 + 1
+       = 7</div>
+ <div class="controls"><div class="control"><label for="padToggle">Padding</label><select id="padToggle"><option value="0">P = 0</option><option value="1" selected>P = 1</option><option value="2">P = 2</option></select></div></div>
+ <div class="vizrow"><div><h4>Padded input</h4><div id="padGrid" class="matrix compact"></div></div><div class="metric"><span class="small">Output size</span><b id="padOut"></b></div></div>
+ <div class="key"><strong>Common same-size pattern:</strong> for stride 1 and odd F, choose P=(F−1)/2. Thus F=3→P=1, F=5→P=2, F=7→P=3.</div>
+
+ <h3>Why repeated unpadded convolutions shrink quickly</h3>
+ <h3>Static diagram: padding keeps border information alive</h3>
+ <div class="diagram">
+  <svg viewBox="0 0 980 275" role="img" aria-label="Zero padding around a 7 by 7 input">
+   <g font-family="Arial">
+    <rect x="45" y="40" width="160" height="160" rx="10" fill="#fff" stroke="#174ea6" stroke-width="3"/>
+    <text x="125" y="225" text-anchor="middle" font-size="18" font-weight="700">7×7 input</text>
+    <text x="280" y="120" text-anchor="middle" font-size="40" fill="#556176">+</text>
+    <rect x="340" y="28" width="220" height="185" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3"/>
+    <rect x="392" y="62" width="116" height="116" rx="8" fill="#eef4ff" stroke="#174ea6" stroke-width="3"/>
+    <text x="450" y="240" text-anchor="middle" font-size="18" font-weight="700">one-pixel zero border</text>
+    <text x="620" y="120" text-anchor="middle" font-size="40" fill="#556176">→</text>
+    <rect x="690" y="55" width="220" height="130" rx="12" fill="#eefaf5" stroke="#0b6b4b" stroke-width="3"/>
+    <text x="800" y="95" text-anchor="middle" font-size="18" font-weight="700">Effective size becomes 9×9</text>
+    <text x="800" y="126" text-anchor="middle" font-size="18">3×3 valid convolution now gives 7×7</text>
+    <text x="800" y="156" text-anchor="middle" font-size="18">same spatial size as the original input</text>
+   </g>
+  </svg>
+ </div>
+
+ <p>The lecture explicitly returns to 32→28→24 when repeatedly applying 5×5 valid convolutions. Use the button to extend the chain.</p>
+ <div class="controls"><button id="shrinkAdd" class="primary">Add 5×5 valid conv</button><button id="shrinkReset">Reset</button></div>
+ <div id="shrinkFlow" class="rf-stage"></div>
+</section>
+
+<section id="calculator" class="card">
+ <span class="slidebadge">Slides 33, 38–43</span>
+ <h2>4. General convolution geometry and the lecture’s worked example</h2>
+ <div class="eq">Input volume: W₁ × H₁ × D₁
+Number of filters: K
+Filter spatial extent: F
+Stride: S
+Padding: P
+
+W₂ = floor((W₁ − F + 2P)/S) + 1
+H₂ = floor((H₁ − F + 2P)/S) + 1
+D₂ = K</div>
+ <div class="controls">
+  <div class="control"><label for="calcN">Input N</label><input id="calcN" type="number" min="1" value="32"></div>
+  <div class="control"><label for="calcCin">Input depth D₁</label><input id="calcCin" type="number" min="1" value="3"></div>
+  <div class="control"><label for="calcF">Filter F</label><input id="calcF" type="number" min="1" value="5"></div>
+  <div class="control"><label for="calcK"># filters K</label><input id="calcK" type="number" min="1" value="10"></div>
+  <div class="control"><label for="calcS">Stride S</label><input id="calcS" type="number" min="1" value="1"></div>
+  <div class="control"><label for="calcP">Padding P</label><input id="calcP" type="number" min="0" value="2"></div>
+ </div>
+ <div class="kpi">
+  <div class="metric"><span class="small">Output volume</span><b id="calcOut"></b></div>
+  <div class="metric"><span class="small">Trainable parameters</span><b id="calcParams"></b></div>
+  <div class="metric"><span class="small">Approx. MACs</span><b id="calcMacs"></b></div>
+ </div>
+ <div id="calcExplain" class="eq"></div>
+
+ <h3>Lecture example</h3>
+ <h3>Static diagram: output shape and parameters are different questions</h3>
+ <div class="diagram">
+  <svg viewBox="0 0 980 280" role="img" aria-label="Output shape versus parameter count in a convolution layer">
+   <g font-family="Arial" text-anchor="middle">
+    <rect x="40" y="50" width="250" height="150" rx="12" fill="#eef4ff" stroke="#174ea6" stroke-width="3"/>
+    <text x="165" y="88" font-size="21" font-weight="700">Output geometry</text>
+    <text x="165" y="123" font-size="18">depends on N, F, S, P</text>
+    <text x="165" y="155" font-size="18">width/height of every feature map</text>
+    <rect x="365" y="50" width="250" height="150" rx="12" fill="#eefaf5" stroke="#0b6b4b" stroke-width="3"/>
+    <text x="490" y="88" font-size="21" font-weight="700">Parameter count</text>
+    <text x="490" y="123" font-size="18">depends on F, input depth, K</text>
+    <text x="490" y="155" font-size="18">(F×F×C + 1) × K</text>
+    <rect x="690" y="50" width="250" height="150" rx="12" fill="#fff7e8" stroke="#7a4308" stroke-width="3"/>
+    <text x="815" y="88" font-size="21" font-weight="700">Compute cost</text>
+    <text x="815" y="123" font-size="18">depends on output positions too</text>
+    <text x="815" y="155" font-size="18">MACs scale with spatial size</text>
+   </g>
+  </svg>
+ </div>
+
+ <div class="guidance"><strong>Input:</strong> 32×32×3, <strong>10 filters:</strong> 5×5×3, <strong>S=1, P=2</strong> → output 32×32×10. Each filter has 5×5×3 + 1 = 76 parameters, so the layer has 760 parameters.</div>
+
+ <h3>Common settings from the summary slide</h3>
+ <table><thead><tr><th>Filter F</th><th>Stride S</th><th>Padding P</th><th>Interpretation</th></tr></thead>
+ <tbody><tr><td>3</td><td>1</td><td>1</td><td>common same-size convolution</td></tr>
+ <tr><td>5</td><td>1</td><td>2</td><td>same-size larger receptive window</td></tr>
+ <tr><td>5</td><td>2</td><td>chosen to fit</td><td>convolution + downsampling</td></tr>
+ <tr><td>1</td><td>1</td><td>0</td><td>channel mixing without spatial neighborhood</td></tr></tbody></table>
+</section>
+
+<section id="onebyone" class="activity">
+ <span class="slidebadge">Slide 44</span>
+ <h2>5. Why 1×1 convolution makes perfect sense</h2>
+ <p>The slide’s example starts with 56×56×64 and applies 32 filters of size 1×1×64. A 1×1 filter still sees <strong>all 64 channels</strong> at one spatial location, so it performs a 64-dimensional dot product. Thirty-two such filters produce 56×56×32.</p>
+ <div class="eq">input vector at one pixel: x ∈ R⁶⁴
+one 1×1 filter: w ∈ R⁶⁴
+output scalar: z = wᵀx + b
+
+32 filters → 32 output channel values at that pixel</div>
+ <h3>Interactive channel mixer</h3>
+ <h3>Static diagram: what a 1×1 convolution really does</h3>
+ <div class="diagram">
+  <svg viewBox="0 0 980 270" role="img" aria-label="1 by 1 convolution mixes channels at one spatial location">
+   <g font-family="Arial">
+    <rect x="40" y="55" width="235" height="145" rx="12" fill="#eef4ff" stroke="#174ea6" stroke-width="3"/>
+    <rect x="80" y="80" width="36" height="90" rx="6" fill="#174ea6"/><rect x="124" y="80" width="36" height="90" rx="6" fill="#0b6b4b"/><rect x="168" y="80" width="36" height="90" rx="6" fill="#65419a"/><rect x="212" y="80" width="36" height="90" rx="6" fill="#7a4308"/>
+    <text x="158" y="232" text-anchor="middle" font-size="18" font-weight="700">channel vector at one pixel</text>
+    <text x="335" y="128" text-anchor="middle" font-size="40" fill="#556176">·</text>
+    <rect x="395" y="70" width="185" height="110" rx="12" fill="#fff7e8" stroke="#7a4308" stroke-width="3"/>
+    <text x="487" y="105" text-anchor="middle" font-size="19" font-weight="700">1×1×C filter</text>
+    <text x="487" y="136" text-anchor="middle" font-size="17">one weight per input channel</text>
+    <text x="645" y="128" text-anchor="middle" font-size="40" fill="#556176">=</text>
+    <circle cx="760" cy="126" r="28" fill="#eefaf5" stroke="#0b6b4b" stroke-width="3"/>
+    <text x="760" y="133" text-anchor="middle" font-size="16" font-weight="700">one</text>
+    <text x="760" y="234" text-anchor="middle" font-size="18" font-weight="700">one output channel value</text>
+   </g>
+  </svg>
+ </div>
+
+ <p>For visibility, this toy pixel has four channels. The controls are the 1×1 kernel weights.</p>
+ <div class="controls">
+  <div class="control"><label>w₁</label><input class="mixW" type="range" min="-2" max="2" step=".1" value="1"></div>
+  <div class="control"><label>w₂</label><input class="mixW" type="range" min="-2" max="2" step=".1" value=".5"></div>
+  <div class="control"><label>w₃</label><input class="mixW" type="range" min="-2" max="2" step=".1" value="-1"></div>
+  <div class="control"><label>w₄</label><input class="mixW" type="range" min="-2" max="2" step=".1" value=".25"></div>
+ </div>
+ <div class="eq" id="mixCalc"></div>
+</section>
+
+<section id="api" class="card">
+ <span class="slidebadge">Slides 45–46</span>
+ <h2>6. From lecture-era APIs to current conceptual parameters</h2>
+ <p>The Torch and Caffe slides reinforce that convolution libraries expose the same core choices: number of input/output channels, kernel size, stride, and padding. Framework syntax changes over time, but these conceptual hyperparameters remain.</p>
+ <table><thead><tr><th>Lecture concept</th><th>Meaning</th><th>Typical modern name</th></tr></thead>
+ <tbody>
+  <tr><td>nInputPlane</td><td>input depth/channels</td><td>in_channels</td></tr>
+  <tr><td>nOutputPlane / num_output</td><td>number of learned filters / output channels</td><td>out_channels</td></tr>
+  <tr><td>kW, kH / kernel_size</td><td>spatial filter size</td><td>kernel_size</td></tr>
+  <tr><td>dW, dH / stride</td><td>movement per application</td><td>stride</td></tr>
+  <tr><td>padW, padH</td><td>border padding</td><td>padding</td></tr>
+ </tbody></table>
+</section>
+
+<section id="practice" class="card">
+ <h2>7. Practice with worked answers</h2>
+ <div class="quiz"><strong>Q1.</strong> 11×11 input, 3×3 filter, S=2, P=1. What is the output width?
+  <button class="reveal">Show answer</button><div class="answer">floor((11+2−3)/2)+1 = floor(10/2)+1 = 6.</div></div>
+ <div class="quiz"><strong>Q2.</strong> Input 28×28×16, 32 filters of size 3×3, S=1, P=1. Output shape and parameters?
+  <button class="reveal">Show answer</button><div class="answer">Output 28×28×32. Parameters = (3×3×16+1)×32 = 4,640.</div></div>
+ <div class="quiz"><strong>Q3.</strong> A 1×1 convolution maps 56×56×64 to 56×56×32. How many parameters?
+  <button class="reveal">Show answer</button><div class="answer">(1×1×64 + 1)×32 = 2,080 parameters.</div></div>
+ <div class="quiz"><strong>Q4.</strong> Why might padding be important beyond simply keeping the tensor size convenient?
+  <button class="reveal">Show answer</button><div class="answer">Without padding, boundary pixels influence fewer output positions and information near edges is progressively discarded. Padding gives border information more opportunity to participate.</div></div>
+ <p><a class="btn" href="cnn_rich_part2.html">← Part 2</a> <a class="btn primary" href="cnn_rich_part4.html">Continue to Part 4 →</a></p>
+</section>
+</main>
+<footer>CNN Interactive Tutorial Series • visual theme aligned with the Feedforward Neural Network course materials</footer>
+<script>
+const fmt=n=>Math.round(n).toLocaleString();
+function renderMatrix(el,data,highlight=[],outSel=null,padMask=[]){
+ el.innerHTML=''; el.style.gridTemplateColumns=`repeat(${data[0].length},42px)`;
+ data.forEach((row,r)=>row.forEach((v,c)=>{
+   const d=document.createElement('div'); d.className='cell';
+   if(highlight.some(([a,b])=>a===r&&b===c))d.classList.add('patch');
+   if(outSel&&outSel[0]===r&&outSel[1]===c)d.classList.add('outsel');
+   if(padMask.some(([a,b])=>a===r&&b===c))d.classList.add('pad');
+   d.textContent=Number.isInteger(v)?v:(Math.round(v*100)/100);
+   el.appendChild(d);
+ }));
+}
+function renderHeat(el,data){
+ const flat=data.flat(); const max=Math.max(...flat.map(x=>Math.abs(x)),1);
+ el.innerHTML=''; el.style.gridTemplateColumns=`repeat(${data[0].length},30px)`;
+ data.forEach(row=>row.forEach(v=>{
+   const n=Math.max(-1,Math.min(1,v/max));
+   const a=Math.abs(n);
+   const bg=n>=0?`rgba(23,78,166,${0.12+0.78*a})`:`rgba(166,27,27,${0.12+0.78*a})`;
+   const d=document.createElement('div'); d.style.background=bg; d.style.color=a>.58?'#fff':'#172033';
+   d.textContent=Math.round(v*10)/10; el.appendChild(d);
+ }));
+}
+document.querySelectorAll('.reveal').forEach(btn=>btn.addEventListener('click',()=>{
+ const ans=btn.nextElementSibling,shown=ans.classList.toggle('show');
+ btn.textContent=shown?'Hide answer':'Show answer'; btn.setAttribute('aria-expanded',shown?'true':'false');
+}));
+
+function base7(){return Array.from({length:7},(_,r)=>Array.from({length:7},(_,c)=>r*7+c+1))}
+const G7=base7();let play1=null;
+function updValid(){
+ const st=+document.getElementById('geoStep1').value,r=Math.floor(st/5),c=st%5,hi=[];for(let u=0;u<3;u++)for(let v=0;v<3;v++)hi.push([r+u,c+v]);
+ renderMatrix(document.getElementById('geoGrid1'),G7,hi);
+ const O=Array.from({length:5},()=>Array(5).fill('•'));renderMatrix(document.getElementById('geoOut1'),O,[],[r,c]);
+ document.getElementById('geoStep1Out').textContent=`${st+1} / 25`;
+}
+document.getElementById('geoStep1').addEventListener('input',updValid);
+document.getElementById('geoPlay1').onclick=()=>{const b=document.getElementById('geoPlay1');if(play1){clearInterval(play1);play1=null;b.textContent='Play scan';return}b.textContent='Pause';play1=setInterval(()=>{let e=document.getElementById('geoStep1');e.value=(+e.value+1)%25;updValid()},450)};updValid();
+
+function updStride(){
+ const S=+document.getElementById('geoStride').value,num=7-3,raw=num/S+1,exact=num%S===0;
+ const starts=[];for(let r=0;r<=4;r+=S)for(let c=0;c<=4;c+=S)starts.push([r,c]);
+ let e=document.getElementById('geoStepS');e.max=Math.max(0,starts.length-1);if(+e.value>+e.max)e.value=e.max;
+ const [r,c]=starts[+e.value]||[0,0],hi=[];for(let u=0;u<3;u++)for(let v=0;v<3;v++)hi.push([r+u,c+v]);
+ renderMatrix(document.getElementById('geoGridS'),G7,hi);
+ document.getElementById('geoStepSOut').textContent=`${+e.value+1} / ${starts.length}`;
+ document.getElementById('geoFormulaS').textContent=raw.toFixed(raw%1?2:0);
+ document.getElementById('geoExactS').textContent=exact?'Yes':'No under lecture rule';
+ document.getElementById('geoExplainS').textContent=`Lecture expression: (7 − 3)/${S} + 1 = ${raw}. Modern floor-based output: floor((7−3)/${S})+1 = ${Math.floor(num/S)+1}.`;
+}
+['geoStride','geoStepS'].forEach(id=>document.getElementById(id).addEventListener('input',updStride));updStride();
+
+function updPad(){
+ const P=+document.getElementById('padToggle').value,n=7+2*P,A=Array.from({length:n},(_,r)=>Array.from({length:n},(_,c)=>(r<P||c<P||r>=n-P||c>=n-P)?0:(r-P)*7+(c-P)+1));
+ const mask=[];for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(r<P||c<P||r>=n-P||c>=n-P)mask.push([r,c]);
+ renderMatrix(document.getElementById('padGrid'),A,[],null,mask);document.getElementById('padOut').textContent=`${n-3+1}×${n-3+1}`;
+}
+document.getElementById('padToggle').addEventListener('input',updPad);updPad();
+
+let shrink=[32];
+function drawShrink(){const e=document.getElementById('shrinkFlow');e.innerHTML='';shrink.forEach((n,i)=>{const d=document.createElement('div');d.className='rfbox';d.innerHTML=`<strong>${n}×${n}</strong><br>${i===0?'input':'after conv '+i}`;e.appendChild(d)})}
+document.getElementById('shrinkAdd').onclick=()=>{const n=shrink.at(-1);if(n>=5)shrink.push(n-4);drawShrink()};document.getElementById('shrinkReset').onclick=()=>{shrink=[32];drawShrink()};drawShrink();
+
+function updCalc(){
+ const N=+document.getElementById('calcN').value,C=+document.getElementById('calcCin').value,F=+document.getElementById('calcF').value,K=+document.getElementById('calcK').value,S=+document.getElementById('calcS').value,P=+document.getElementById('calcP').value;
+ const O=Math.floor((N-F+2*P)/S)+1,par=(F*F*C+1)*K,mac=Math.max(0,O*O*K*F*F*C);
+ document.getElementById('calcOut').textContent=O>0?`${O}×${O}×${K}`:'invalid';
+ document.getElementById('calcParams').textContent=fmt(par);document.getElementById('calcMacs').textContent=fmt(mac);
+ document.getElementById('calcExplain').textContent=`Output = floor((${N} − ${F} + 2×${P})/${S}) + 1 = ${O}\nParameters = (${F}×${F}×${C} + 1)×${K} = ${par}`;
+}
+['calcN','calcCin','calcF','calcK','calcS','calcP'].forEach(id=>document.getElementById(id).addEventListener('input',updCalc));updCalc();
+
+const xmix=[2,-1,3,.5];
+function updMix(){
+ const ws=[...document.querySelectorAll('.mixW')].map(e=>+e.value),terms=ws.map((w,i)=>`${w.toFixed(1)}×${xmix[i]}`),z=ws.reduce((s,w,i)=>s+w*xmix[i],0);
+ document.getElementById('mixCalc').textContent=`x = [${xmix.join(', ')}]\nw = [${ws.map(x=>x.toFixed(1)).join(', ')}]\nz = ${terms.join(' + ')} = ${z.toFixed(2)}`;
+}
+document.querySelectorAll('.mixW').forEach(e=>e.addEventListener('input',updMix));updMix();
+</script></body></html>

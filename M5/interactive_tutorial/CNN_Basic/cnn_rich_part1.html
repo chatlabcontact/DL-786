@@ -1,0 +1,440 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Convolutional Neural Networks — Part 1: Why CNNs and the Convolutional Neuron</title><style>
+:root{
+ --bg:#f6f8fb;--surface:#fff;--text:#172033;--muted:#556176;--line:#cbd5e1;
+ --accent:#174ea6;--green:#0b6b4b;--red:#a61b1b;--purple:#65419a;--amber:#7a4308;
+ --blueSoft:#eef4ff;--greenSoft:#eefaf5;--purpleSoft:#faf7ff;--amberSoft:#fff7e8;--redSoft:#fff2f2;
+ --focus:#ffbf47;--header1:#123a75;--header2:#175a9b;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;line-height:1.62}
+button,input,select,textarea{font:inherit}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{
+ outline:3px solid #0b3d91;outline-offset:2px;box-shadow:0 0 0 5px var(--focus)
+}
+.skip{position:absolute;left:-9999px;top:0;background:#fff;padding:.7rem 1rem;z-index:999}
+.skip:focus{left:1rem;top:1rem}
+header{background:linear-gradient(135deg,var(--header1),var(--header2));color:#fff;padding:2.15rem max(1rem,calc((100vw - 1240px)/2))}
+header h1{margin:.12rem 0 .55rem;font-size:clamp(2rem,4vw,3.15rem);line-height:1.08}
+header .lead{max-width:1030px;font-size:1.04rem;margin:.25rem 0}
+.eyebrow{font-size:.82rem;text-transform:uppercase;letter-spacing:.1em;font-weight:700;opacity:.9}
+.series{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:1rem}
+.series a,.series span{border:1px solid rgba(255,255,255,.48);border-radius:999px;padding:.28rem .65rem;color:#fff;text-decoration:none;background:rgba(255,255,255,.08);font-size:.88rem}
+.series .current{background:#fff;color:var(--header1);font-weight:700}
+nav{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.97);border-bottom:1px solid var(--line)}
+nav .inner{max-width:1240px;margin:auto;padding:.58rem 1rem;display:flex;gap:.32rem;overflow-x:auto}
+nav a{white-space:nowrap;text-decoration:none;color:#17345e;font-weight:700;font-size:.86rem;padding:.42rem .63rem;border-radius:8px}
+nav a:hover{background:var(--blueSoft)}
+main{max-width:1240px;margin:auto;padding:1.2rem}
+.panel,.card,.activity,.quiz{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:clamp(1rem,2.2vw,1.6rem);margin:1rem 0;box-shadow:0 4px 16px rgba(23,32,51,.06)}
+.card h2,.panel h2,.activity h2{font-size:clamp(1.45rem,3vw,2.05rem);margin:.2rem 0 .75rem}
+h3{margin:1.25rem 0 .45rem}
+h4{margin:.75rem 0 .35rem}
+p{margin:.5rem 0 .88rem}
+ul,ol{padding-left:1.35rem}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem}
+@media(max-width:900px){.grid2,.grid3,.grid4{grid-template-columns:1fr}}
+.pill,.slidebadge{display:inline-block;border:1px solid #b9c5d5;border-radius:999px;padding:.14rem .48rem;background:#f8fafc;font-size:.78rem;font-weight:700;color:#17345e;margin-right:.28rem}
+.slidebadge{background:var(--blueSoft);border-color:#b4c9ea}
+.notice,.key,.purple,.danger{padding:.82rem .95rem;border-radius:10px;margin:.75rem 0}
+.notice{border-left:5px solid var(--amber);background:var(--amberSoft)}
+.key{border-left:5px solid var(--green);background:var(--greenSoft)}
+.purple{border-left:5px solid var(--purple);background:var(--purpleSoft)}
+.danger{border-left:5px solid var(--red);background:var(--redSoft)}
+.guidance{padding:.65rem .8rem;background:var(--blueSoft);border-left:4px solid var(--accent);border-radius:8px;margin:.65rem 0}
+.eq{overflow:auto;background:#f8fafc;border:1px solid var(--line);border-left:5px solid var(--accent);padding:.9rem 1rem;border-radius:10px;font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:.93rem;line-height:1.58;white-space:pre-wrap}
+code{background:#eef2f7;padding:.08rem .3rem;border-radius:5px}
+.metric{border:1px solid var(--line);border-radius:10px;padding:.72rem;background:#fbfdff}
+.metric strong,.metric b{display:block;font-size:1.28rem;color:var(--header1)}
+.small{font-size:.9rem;color:var(--muted)}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem}
+@media(max-width:800px){.kpi{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;margin:.8rem 0}
+th,td{border:1px solid var(--line);padding:.65rem;text-align:left;vertical-align:top}
+th{background:#f2f6fb}
+button,.btn{border:1px solid #9fb2cf;border-radius:9px;padding:.55rem .78rem;background:#fff;color:#17345e;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+button.primary,.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+button:hover,.btn:hover{background:#eef4ff}
+button.primary:hover,.btn.primary:hover{background:#123f87}
+.controls{display:flex;flex-wrap:wrap;align-items:end;gap:.68rem;margin:.75rem 0}
+.control{display:flex;flex-direction:column;gap:.22rem}
+label{font-weight:700;font-size:.91rem}
+select,input[type=number],input[type=text],textarea{padding:.5rem;border:1px solid #657084;border-radius:8px;background:#fff;color:var(--text)}
+input[type=range]{min-width:150px}
+.diagram{background:#fbfdff;border:1px solid var(--line);border-radius:12px;padding:.9rem;overflow:auto}
+svg{max-width:100%;height:auto}
+.matrix{display:grid;gap:3px;width:max-content;background:#cbd5e1;padding:3px;border-radius:7px}
+.cell{display:flex;align-items:center;justify-content:center;width:42px;height:42px;background:#fff;border-radius:3px;font-variant-numeric:tabular-nums;font-size:.88rem}
+.cell.patch{background:#fff3bf;border:2px solid var(--amber)}
+.cell.outsel{background:#dff4eb;border:2px solid var(--green);font-weight:700}
+.cell.pad{background:#edf1f6;color:#6b7280}
+.cell.kpos{background:#eef4ff;border:2px solid var(--accent)}
+.matrix.compact .cell{width:34px;height:34px;font-size:.8rem}
+.vizrow{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.arrow{font-size:1.9rem;font-weight:700;color:var(--muted)}
+details{border:1px solid var(--line);border-radius:10px;padding:.63rem .8rem;margin:.65rem 0;background:#fff}
+summary{font-weight:700;cursor:pointer}
+.quiz{background:#fbfdff}
+.answer{display:none;border-top:1px solid var(--line);margin-top:.65rem;padding-top:.65rem}
+.answer.show{display:block}
+.step{display:grid;grid-template-columns:36px 1fr;gap:.72rem;margin:.8rem 0}
+.stepnum{width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.progressbar{height:12px;background:#dbe4f2;border-radius:99px;overflow:hidden}
+.progressbar>div{height:100%;background:var(--accent);width:0}
+.rf-stage{display:flex;gap:.35rem;align-items:flex-end;flex-wrap:wrap}
+.rfbox{border:2px solid var(--accent);background:var(--blueSoft);padding:.5rem .65rem;border-radius:8px;text-align:center}
+.heat{display:grid;gap:2px;width:max-content;padding:3px;background:#cbd5e1;border-radius:8px}
+.heat div{width:30px;height:30px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:.68rem}
+.legend{display:flex;gap:.75rem;flex-wrap:wrap;font-size:.88rem;color:var(--muted)}
+.swatch{width:13px;height:13px;display:inline-block;border-radius:2px;vertical-align:-2px;margin-right:.3rem}
+.callout-title{font-size:.84rem;text-transform:uppercase;letter-spacing:.05em;font-weight:700;color:var(--muted)}
+footer{padding:2rem 1rem 3rem;text-align:center;color:var(--muted)}
+@media print{nav,.series,.controls,.reveal,.no-print{display:none!important}body{background:#fff}main{max-width:none;padding:0}.panel,.card,.activity,.quiz{box-shadow:none;break-inside:avoid}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<header><div class="eyebrow">Deep Learning • Convolutional Neural Networks • Interactive Tutorial</div>
+<h1>Convolutional Neural Networks — Part 1: Why CNNs and the Convolutional Neuron</h1><p class="lead">A source-grounded, concept-rich walkthrough of the lecture’s opening: image-classification challenges, local image structure, dense vs. convolutional connectivity, and the local dot-product computation.</p><div class="series"><span class="current">Part 1</span><a href="cnn_rich_part2.html">Part 2</a><a href="cnn_rich_part3.html">Part 3</a><a href="cnn_rich_part4.html">Part 4</a></div></header>
+<nav><div class="inner"><a href="#map">Roadmap</a><a href="#challenge">Image challenge</a><a href="#structure">Image structure</a><a href="#fcconv">FC vs CONV</a><a href="#dot">Local dot product</a><a href="#practice">Practice</a></div></nav>
+<main id="main">
+<section id="map" class="panel">
+ <span class="pill">Part 1</span><span class="slidebadge">Lecture slides 2–12</span>
+ <h2>From the image-classification problem to the convolutional neuron</h2>
+ <p>This part follows the lecture’s opening argument: ordinary fully connected networks scale poorly for images, images have spatial/local structure, and a convolutional layer preserves that structure by replacing global connectivity with local, shared connectivity.</p>
+ <div class="grid4">
+  <div class="metric"><strong>Problem</strong>Huge input dimension and dense connectivity</div>
+  <div class="metric"><strong>Prior</strong>Nearby pixels are more strongly related</div>
+  <div class="metric"><strong>Design</strong>Preserve height, width, depth</div>
+  <div class="metric"><strong>Mechanism</strong>Slide a learned filter and compute dot products</div>
+ </div>
+ <div class="guidance"><strong>D2L enrichment:</strong> this part also makes explicit the ideas of invariance/equivariance and local connectivity that motivate convolution from fully connected layers.</div>
+</section>
+
+<section id="challenge" class="card">
+ <span class="slidebadge">Slides 2–3</span>
+ <h2>1. Why ordinary neural networks struggle with raw images</h2>
+ <p>The lecture begins with a simple but important scaling calculation. A 256×256 RGB image contains 256×256×3 = <strong>196,608 input values</strong>. If the next dense layer has 500 neurons, every one of those 500 neurons receives all 196,608 inputs.</p>
+ <div class="eq">Dense weights = input width × input height × channels × hidden units
+              = 256 × 256 × 3 × 500
+              = 98,304,000 weights</div>
+ <div class="grid2">
+  <div>
+   <h3>Why this is a problem</h3>
+   <ul>
+    <li><strong>Storage:</strong> the first layer alone contains almost 100 million weights.</li>
+    <li><strong>Statistical burden:</strong> many parameters can make overfitting easier when training data are limited.</li>
+    <li><strong>Lost geometry:</strong> flattening 32×32×3 into 3072×1 hides which pixels were neighbors.</li>
+   </ul>
+  </div>
+  <div class="diagram">
+   <svg viewBox="0 0 620 300" role="img" aria-label="Flattened image into a fully connected layer">
+    <g font-family="Arial">
+     <rect x="28" y="65" width="155" height="155" rx="10" fill="#eef4ff" stroke="#174ea6" stroke-width="3"/>
+     <g stroke="#c4cede"><path d="M67 65v155M106 65v155M145 65v155"/><path d="M28 104h155M28 143h155M28 182h155"/></g>
+     <text x="105" y="247" text-anchor="middle" font-size="18" font-weight="700">32×32×3 image</text>
+     <text x="255" y="145" text-anchor="middle" font-size="36" fill="#556176">→</text>
+     <rect x="305" y="108" width="170" height="55" rx="9" fill="#fff7e8" stroke="#7a4308" stroke-width="3"/>
+     <text x="390" y="141" text-anchor="middle" font-size="18" font-weight="700">3072×1 vector</text>
+     <text x="520" y="145" text-anchor="middle" font-size="36" fill="#556176">→</text>
+     <circle cx="582" cy="135" r="28" fill="#faf7ff" stroke="#65419a" stroke-width="3"/>
+     <text x="582" y="141" text-anchor="middle" font-size="15" font-weight="700">neuron</text>
+    </g>
+   </svg>
+  </div>
+ </div>
+
+ <h3>Interactive dense-vs-convolution parameter experiment</h3>
+ <h3>Static diagram: what flattening destroys</h3>
+ <div class="diagram">
+  <svg viewBox="0 0 980 260" role="img" aria-label="Grid image compared with flattened vector">
+   <g font-family="Arial">
+    <rect x="30" y="40" width="180" height="180" rx="10" fill="#eef4ff" stroke="#174ea6" stroke-width="3"/>
+    <g stroke="#c0ccdc" stroke-width="2">
+      <path d="M75 40v180M120 40v180M165 40v180"/>
+      <path d="M30 85h180M30 130h180M30 175h180"/>
+    </g>
+    <circle cx="52" cy="63" r="8" fill="#0b6b4b"/><circle cx="97" cy="63" r="8" fill="#0b6b4b"/>
+    <circle cx="52" cy="108" r="8" fill="#65419a"/><circle cx="97" cy="108" r="8" fill="#65419a"/>
+    <line x1="52" y1="63" x2="97" y2="63" stroke="#0b6b4b" stroke-width="3"/>
+    <line x1="52" y1="63" x2="52" y2="108" stroke="#65419a" stroke-width="3"/>
+    <text x="120" y="240" text-anchor="middle" font-size="18" font-weight="700">2D neighborhood is explicit</text>
+    <text x="295" y="135" text-anchor="middle" font-size="40" fill="#556176">→</text>
+    <rect x="360" y="95" width="270" height="58" rx="10" fill="#fff7e8" stroke="#7a4308" stroke-width="3"/>
+    <g fill="#7a4308">
+      <circle cx="390" cy="124" r="6"/><circle cx="418" cy="124" r="6"/><circle cx="446" cy="124" r="6"/>
+      <circle cx="474" cy="124" r="6"/><circle cx="502" cy="124" r="6"/><circle cx="530" cy="124" r="6"/>
+      <circle cx="558" cy="124" r="6"/><circle cx="586" cy="124" r="6"/>
+    </g>
+    <text x="495" y="175" text-anchor="middle" font-size="18" font-weight="700">flattened vector hides 2D layout</text>
+    <text x="685" y="135" text-anchor="middle" font-size="40" fill="#556176">→</text>
+    <circle cx="790" cy="124" r="24" fill="#faf7ff" stroke="#65419a" stroke-width="3"/>
+    <text x="790" y="130" text-anchor="middle" font-size="14" font-weight="700">Dense</text>
+    <circle cx="870" cy="124" r="24" fill="#faf7ff" stroke="#65419a" stroke-width="3"/>
+    <text x="870" y="130" text-anchor="middle" font-size="14" font-weight="700">Dense</text>
+    <text x="830" y="175" text-anchor="middle" font-size="18" font-weight="700">neurons must rediscover locality</text>
+   </g>
+  </svg>
+ </div>
+
+ <p>Change image size and hidden width. The convolutional comparison uses 32 filters of size 5×5 and therefore does <em>not</em> grow with image width/height.</p>
+ <div class="controls">
+  <div class="control"><label for="p1N">Image size N×N</label><input id="p1N" type="range" min="16" max="512" step="16" value="256"><output id="p1Nout">256×256</output></div>
+  <div class="control"><label for="p1C">Channels</label><select id="p1C"><option>1</option><option selected>3</option><option>4</option></select></div>
+  <div class="control"><label for="p1H">Dense hidden units</label><input id="p1H" type="range" min="10" max="1000" step="10" value="500"><output id="p1Hout">500</output></div>
+ </div>
+ <div class="kpi">
+  <div class="metric"><span class="small">Dense weights</span><b id="p1Dense"></b></div>
+  <div class="metric"><span class="small">5×5 conv, 32 filters</span><b id="p1Conv"></b></div>
+  <div class="metric"><span class="small">Dense / conv ratio</span><b id="p1Ratio"></b></div>
+ </div>
+</section>
+
+<section id="structure" class="card">
+ <span class="slidebadge">Slides 3–4</span>
+ <h2>2. Images are not arbitrary vectors: they have local spatial structure</h2>
+ <p>The slides emphasize two observations: objects retain their semantic identity under transformations such as translation/scale/rotation, and pixel correlations are stronger locally than non-locally. The lecture’s correlation heatmap is brightest near zero displacement, illustrating that nearby pixels tend to be more related than far-away pixels.</p>
+ <div class="grid2">
+  <div>
+   <h3>Semantic stability</h3>
+   <p>A motorcycle is still a motorcycle if it appears slightly to the left, becomes somewhat larger, or rotates a little. A useful vision model should exploit this regularity rather than relearn the same visual pattern independently at every location.</p>
+   <div class="purple"><strong>Terminology:</strong> the slide uses “local invariance.” A more precise layer-level description is that convolution is strongly associated with <em>translation equivariance</em>: when the input shifts, the feature map tends to shift with it. The final classifier may then become approximately invariant to small changes.</div>
+  </div>
+  <div>
+   <h3>Local correlation prior</h3>
+   <p>Natural images usually change smoothly over short distances except at boundaries/edges. This gives CNNs a useful prior: small neighborhoods contain structured information.</p>
+   <div id="corrHeat" class="heat" aria-label="Synthetic correlation prior heatmap"></div>
+   <p class="small">Illustrative heatmap: correlation strength decreases with distance from the center. This recreates the concept of slide 4 rather than its exact measured dataset.</p>
+  </div>
+ </div>
+
+ <h3>Interactive transformation thought experiment</h3>
+ <h3>Static diagram: locality prior in natural images</h3>
+ <div class="diagram">
+  <svg viewBox="0 0 980 280" role="img" aria-label="Nearby pixels tend to be more correlated than distant pixels">
+   <g font-family="Arial">
+    <rect x="30" y="40" width="300" height="190" rx="12" fill="#eef4ff" stroke="#174ea6" stroke-width="3"/>
+    <g stroke="#cbd5e1" stroke-width="1.5">
+      <path d="M80 40v190M130 40v190M180 40v190M230 40v190M280 40v190"/>
+      <path d="M30 90h300M30 140h300M30 190h300"/>
+    </g>
+    <circle cx="180" cy="140" r="13" fill="#a61b1b"/>
+    <circle cx="130" cy="140" r="10" fill="#0b6b4b"/><circle cx="230" cy="140" r="10" fill="#0b6b4b"/>
+    <circle cx="180" cy="90" r="10" fill="#0b6b4b"/><circle cx="180" cy="190" r="10" fill="#0b6b4b"/>
+    <circle cx="80" cy="40" r="8" fill="#174ea6"/><circle cx="280" cy="230" r="8" fill="#174ea6"/>
+    <line x1="180" y1="140" x2="130" y2="140" stroke="#0b6b4b" stroke-width="4"/>
+    <line x1="180" y1="140" x2="80" y2="40" stroke="#174ea6" stroke-width="2" stroke-dasharray="6 5"/>
+    <text x="180" y="255" text-anchor="middle" font-size="18" font-weight="700">central pixel</text>
+    <text x="505" y="100" text-anchor="middle" font-size="22" font-weight="700">Key idea</text>
+    <text x="505" y="135" text-anchor="middle" font-size="18">nearby pixels often co-vary strongly</text>
+    <text x="505" y="165" text-anchor="middle" font-size="18">far-away pixels are usually less related</text>
+    <rect x="650" y="65" width="270" height="135" rx="12" fill="#eefaf5" stroke="#0b6b4b" stroke-width="3"/>
+    <text x="785" y="98" text-anchor="middle" font-size="18" font-weight="700">Why CNNs exploit this</text>
+    <text x="785" y="128" text-anchor="middle" font-size="16">learn from small neighborhoods first</text>
+    <text x="785" y="154" text-anchor="middle" font-size="16">reuse the same local detector everywhere</text>
+    <text x="785" y="180" text-anchor="middle" font-size="16">build larger patterns by stacking layers</text>
+   </g>
+  </svg>
+ </div>
+
+ <p>Move the object around the canvas. Its class label does not change, but its raw pixel positions do.</p>
+ <div class="controls">
+  <div class="control"><label for="objX">Horizontal position</label><input id="objX" type="range" min="10" max="250" value="70"></div>
+  <div class="control"><label for="objY">Vertical position</label><input id="objY" type="range" min="10" max="150" value="60"></div>
+  <div class="control"><label for="objScale">Scale</label><input id="objScale" type="range" min="50" max="150" value="100"><output id="objScaleOut">100%</output></div>
+  <div class="control"><label for="objRot">Rotation</label><input id="objRot" type="range" min="-40" max="40" value="0"><output id="objRotOut">0°</output></div>
+ </div>
+ <div class="diagram">
+  <svg id="objCanvas" viewBox="0 0 360 220" role="img" aria-label="Movable abstract object showing translation, scale and rotation">
+   <rect x="2" y="2" width="356" height="216" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+   <g id="objGroup">
+    <rect x="-28" y="-18" width="56" height="36" rx="8" fill="#174ea6"/>
+    <circle cx="15" cy="-2" r="11" fill="#ffbf47"/>
+    <polygon points="-28,-18 -10,-42 10,-18" fill="#65419a"/>
+   </g>
+   <text x="180" y="205" text-anchor="middle" font-family="Arial" font-size="15" fill="#556176">semantic label: “same object”</text>
+  </svg>
+ </div>
+</section>
+
+<section id="fcconv" class="card">
+ <span class="slidebadge">Slides 5–11</span>
+ <h2>3. From a fully connected neuron to a convolutional neuron</h2>
+ <p>The lecture deliberately shows that CNNs are still neural networks. A neuron receives numbers, forms a weighted sum plus bias, and applies a nonlinearity. The key change is <strong>which inputs each neuron can see</strong> and <strong>whether weights are reused across positions</strong>.</p>
+ <div class="grid2">
+  <div>
+   <h3>Fully connected neuron</h3>
+   <div class="eq">z = wᵀx + b
+
+x has all 32×32×3 = 3072 image values.
+Each output neuron gets its own full 3072-dimensional weight vector.</div>
+   <div class="notice"><strong>Connectivity:</strong> global — every neuron looks at the full input volume.</div>
+  </div>
+  <div>
+   <h3>Convolutional neuron</h3>
+   <div class="eq">z(i,j) = wᵀ x_patch(i,j) + b
+
+For a 5×5×3 filter:
+x_patch contains 5×5×3 = 75 values.</div>
+   <div class="key"><strong>Connectivity:</strong> local — a neuron looks only at a small spatial region, but across the full input depth.</div>
+  </div>
+ </div>
+
+ <div class="diagram">
+  <svg viewBox="0 0 960 340" role="img" aria-label="Fully connected versus convolutional neuron connectivity">
+   <g font-family="Arial">
+    <text x="215" y="30" text-anchor="middle" font-size="22" font-weight="700" fill="#123a75">Fully connected</text>
+    <rect x="35" y="58" width="280" height="210" rx="12" fill="#eef4ff" stroke="#174ea6" stroke-width="3"/>
+    <g fill="#174ea6"><circle cx="70" cy="90" r="6"/><circle cx="110" cy="90" r="6"/><circle cx="150" cy="90" r="6"/><circle cx="190" cy="90" r="6"/><circle cx="230" cy="90" r="6"/><circle cx="270" cy="90" r="6"/>
+      <circle cx="70" cy="140" r="6"/><circle cx="110" cy="140" r="6"/><circle cx="150" cy="140" r="6"/><circle cx="190" cy="140" r="6"/><circle cx="230" cy="140" r="6"/><circle cx="270" cy="140" r="6"/>
+      <circle cx="70" cy="190" r="6"/><circle cx="110" cy="190" r="6"/><circle cx="150" cy="190" r="6"/><circle cx="190" cy="190" r="6"/><circle cx="230" cy="190" r="6"/><circle cx="270" cy="190" r="6"/></g>
+    <circle cx="405" cy="162" r="26" fill="#fff" stroke="#172033" stroke-width="3"/>
+    <g stroke="#8892a6" stroke-width="1.5"><line x1="70" y1="90" x2="380" y2="155"/><line x1="110" y1="140" x2="380" y2="162"/><line x1="150" y1="190" x2="380" y2="169"/><line x1="230" y1="90" x2="380" y2="155"/><line x1="270" y1="190" x2="380" y2="169"/></g>
+    <text x="215" y="300" text-anchor="middle" font-size="16">full input volume → one neuron</text>
+
+    <text x="710" y="30" text-anchor="middle" font-size="22" font-weight="700" fill="#123a75">Convolutional</text>
+    <rect x="535" y="58" width="280" height="210" rx="12" fill="#eefaf5" stroke="#0b6b4b" stroke-width="3"/>
+    <rect x="620" y="110" width="95" height="95" rx="8" fill="#fff7e8" stroke="#7a4308" stroke-width="3"/>
+    <circle cx="900" cy="162" r="26" fill="#fff" stroke="#172033" stroke-width="3"/>
+    <g stroke="#0b6b4b" stroke-width="2"><line x1="620" y1="110" x2="875" y2="150"/><line x1="715" y1="110" x2="875" y2="150"/><line x1="620" y1="205" x2="875" y2="174"/><line x1="715" y1="205" x2="875" y2="174"/></g>
+    <text x="675" y="300" text-anchor="middle" font-size="16">small local patch → one neuron</text>
+   </g>
+  </svg>
+ </div>
+</section>
+
+<section id="dot" class="activity">
+ <span class="slidebadge">Slide 12</span>
+ <h2>4. The 75-dimensional dot product in a 5×5×3 filter</h2>
+ <p>The slide’s central computation is one scalar output: align a 5×5×3 filter with a 5×5×3 image patch, multiply element-by-element, add all 75 products, and add one bias.</p>
+ <div class="eq">z = Σ[c=1..3] Σ[u=1..5] Σ[v=1..5] W[c,u,v] X[c,u,v] + b</div>
+ <div class="step"><div class="stepnum">1</div><div><strong>Select a spatial location.</strong> This chooses a 5×5 window in height and width.</div></div>
+ <div class="step"><div class="stepnum">2</div><div><strong>Include all channels.</strong> For RGB, the patch depth is 3, so the patch contains 75 scalars.</div></div>
+ <div class="step"><div class="stepnum">3</div><div><strong>Compute one dot product.</strong> The result is one neuron pre-activation.</div></div>
+ <div class="step"><div class="stepnum">4</div><div><strong>Reuse the same filter at the next location.</strong> Repetition across positions creates a feature/activation map.</div></div>
+
+ <h3>Mini numeric simulator: one local neuron</h3>
+ <h3>Static diagram: one local receptive field</h3>
+ <div class="diagram">
+  <svg viewBox="0 0 980 300" role="img" aria-label="A convolutional neuron looks at a local receptive field">
+   <g font-family="Arial">
+    <rect x="40" y="35" width="250" height="210" rx="12" fill="#eef4ff" stroke="#174ea6" stroke-width="3"/>
+    <rect x="120" y="95" width="78" height="78" rx="8" fill="#fff7e8" stroke="#7a4308" stroke-width="3"/>
+    <text x="165" y="270" text-anchor="middle" font-size="18" font-weight="700">32×32×3 input volume</text>
+    <text x="385" y="142" text-anchor="middle" font-size="40" fill="#556176">→</text>
+    <circle cx="505" cy="140" r="30" fill="#faf7ff" stroke="#65419a" stroke-width="3"/>
+    <text x="505" y="146" text-anchor="middle" font-size="16" font-weight="700">z</text>
+    <line x1="120" y1="95" x2="478" y2="125" stroke="#172033" stroke-width="2.5"/>
+    <line x1="198" y1="95" x2="478" y2="125" stroke="#172033" stroke-width="2.5"/>
+    <line x1="120" y1="173" x2="478" y2="155" stroke="#172033" stroke-width="2.5"/>
+    <line x1="198" y1="173" x2="478" y2="155" stroke="#172033" stroke-width="2.5"/>
+    <rect x="610" y="55" width="300" height="165" rx="12" fill="#eefaf5" stroke="#0b6b4b" stroke-width="3"/>
+    <text x="760" y="92" text-anchor="middle" font-size="20" font-weight="700">Local neuron computation</text>
+    <text x="760" y="124" text-anchor="middle" font-size="18">input patch shape = 5×5×3</text>
+    <text x="760" y="152" text-anchor="middle" font-size="18">weights shape = 5×5×3</text>
+    <text x="760" y="180" text-anchor="middle" font-size="18">output = wᵀx_patch + b</text>
+   </g>
+  </svg>
+ </div>
+
+ <p>For visibility, this simulator uses a 3×3 single-channel patch. The arithmetic is identical to a 5×5×3 dot product, just with 9 terms instead of 75.</p>
+ <div class="controls">
+  <div class="control"><label for="p1Kernel">Kernel preset</label><select id="p1Kernel"><option value="vertical">Vertical edge</option><option value="horizontal">Horizontal edge</option><option value="blur">Blur</option><option value="sharp">Sharpen</option></select></div>
+  <div class="control"><label for="p1Bias">Bias</label><input id="p1Bias" type="number" step=".5" value="0"></div>
+ </div>
+ <div class="vizrow">
+  <div><h4>Patch</h4><div id="p1Patch" class="matrix"></div></div>
+  <div class="arrow">·</div>
+  <div><h4>Kernel</h4><div id="p1Kmat" class="matrix"></div></div>
+  <div class="arrow">+</div><div class="metric"><span class="small">bias</span><b id="p1Bshow">0</b></div>
+  <div class="arrow">=</div><div class="metric"><span class="small">output z</span><b id="p1Z"></b></div>
+ </div>
+ <div id="p1Calc" class="eq"></div>
+</section>
+
+<section id="practice" class="card">
+ <span class="pill">Practice</span>
+ <h2>5. Concept checks with explanations</h2>
+ <div class="quiz"><strong>Q1.</strong> Why does flattening lose an important inductive bias?
+  <button class="reveal">Show answer</button><div class="answer">Because the vector representation no longer explicitly preserves which pixels were spatial neighbors. A dense layer can still learn relationships, but it does not build in locality or weight sharing.</div></div>
+ <div class="quiz"><strong>Q2.</strong> A 5×5 filter is applied to a 32×32×3 RGB image. Why is the filter actually 5×5×3?
+  <button class="reveal">Show answer</button><div class="answer">A conventional convolution filter spans the full input depth. At each spatial position it combines the local 5×5 region from all 3 channels.</div></div>
+ <div class="quiz"><strong>Q3.</strong> What is shared when the filter moves from one image location to another?
+  <button class="reveal">Show answer</button><div class="answer">The same filter weights and bias are reused. Only the input patch changes.</div></div>
+ <div class="quiz"><strong>Q4.</strong> Why can local connectivity reduce parameters?
+  <button class="reveal">Show answer</button><div class="answer">Each neuron uses only K×K×C inputs rather than all H×W×C inputs, and the same K×K×C weights are shared across spatial locations.</div></div>
+ <div class="key"><strong>Ready for Part 2:</strong> now that one local dot product is clear, Part 2 shows how repeated dot products become activation maps, how multiple filters create depth, and how CNN features build hierarchically.</div>
+ <p><a class="btn primary" href="cnn_rich_part2.html">Continue to Part 2 →</a></p>
+</section>
+</main>
+<footer>CNN Interactive Tutorial Series • visual theme aligned with the Feedforward Neural Network course materials</footer>
+<script>
+const fmt=n=>Math.round(n).toLocaleString();
+function renderMatrix(el,data,highlight=[],outSel=null,padMask=[]){
+ el.innerHTML=''; el.style.gridTemplateColumns=`repeat(${data[0].length},42px)`;
+ data.forEach((row,r)=>row.forEach((v,c)=>{
+   const d=document.createElement('div'); d.className='cell';
+   if(highlight.some(([a,b])=>a===r&&b===c))d.classList.add('patch');
+   if(outSel&&outSel[0]===r&&outSel[1]===c)d.classList.add('outsel');
+   if(padMask.some(([a,b])=>a===r&&b===c))d.classList.add('pad');
+   d.textContent=Number.isInteger(v)?v:(Math.round(v*100)/100);
+   el.appendChild(d);
+ }));
+}
+function renderHeat(el,data){
+ const flat=data.flat(); const max=Math.max(...flat.map(x=>Math.abs(x)),1);
+ el.innerHTML=''; el.style.gridTemplateColumns=`repeat(${data[0].length},30px)`;
+ data.forEach(row=>row.forEach(v=>{
+   const n=Math.max(-1,Math.min(1,v/max));
+   const a=Math.abs(n);
+   const bg=n>=0?`rgba(23,78,166,${0.12+0.78*a})`:`rgba(166,27,27,${0.12+0.78*a})`;
+   const d=document.createElement('div'); d.style.background=bg; d.style.color=a>.58?'#fff':'#172033';
+   d.textContent=Math.round(v*10)/10; el.appendChild(d);
+ }));
+}
+document.querySelectorAll('.reveal').forEach(btn=>btn.addEventListener('click',()=>{
+ const ans=btn.nextElementSibling,shown=ans.classList.toggle('show');
+ btn.textContent=shown?'Hide answer':'Show answer'; btn.setAttribute('aria-expanded',shown?'true':'false');
+}));
+
+function updP1Params(){
+ const N=+document.getElementById('p1N').value,C=+document.getElementById('p1C').value,H=+document.getElementById('p1H').value;
+ const dense=N*N*C*H,conv=5*5*C*32+32;
+ document.getElementById('p1Nout').textContent=`${N}×${N}`;
+ document.getElementById('p1Hout').textContent=H;
+ document.getElementById('p1Dense').textContent=fmt(dense);
+ document.getElementById('p1Conv').textContent=fmt(conv);
+ document.getElementById('p1Ratio').textContent=(dense/conv).toLocaleString(undefined,{maximumFractionDigits:1})+'×';
+}
+['p1N','p1C','p1H'].forEach(id=>document.getElementById(id).addEventListener('input',updP1Params));updP1Params();
+
+(function(){const d=[];for(let r=-5;r<=5;r++){const row=[];for(let c=-5;c<=5;c++){const dist=Math.sqrt(r*r+c*c);row.push(Math.exp(-dist/2.6));}d.push(row)}renderHeat(document.getElementById('corrHeat'),d)})();
+
+function updObj(){
+ const x=+document.getElementById('objX').value,y=+document.getElementById('objY').value,s=+document.getElementById('objScale').value/100,r=+document.getElementById('objRot').value;
+ document.getElementById('objGroup').setAttribute('transform',`translate(${x+45} ${y+45}) scale(${s}) rotate(${r})`);
+ document.getElementById('objScaleOut').textContent=Math.round(s*100)+'%';
+ document.getElementById('objRotOut').textContent=r+'°';
+}
+['objX','objY','objScale','objRot'].forEach(id=>document.getElementById(id).addEventListener('input',updObj));updObj();
+
+const p1Patch=[[0,1,1],[0,1,1],[0,0,0]];
+const p1Ks={
+ vertical:[[-1,0,1],[-1,0,1],[-1,0,1]],
+ horizontal:[[-1,-1,-1],[0,0,0],[1,1,1]],
+ blur:[[1/9,1/9,1/9],[1/9,1/9,1/9],[1/9,1/9,1/9]],
+ sharp:[[0,-1,0],[-1,5,-1],[0,-1,0]]
+};
+function updP1Dot(){
+ const K=p1Ks[document.getElementById('p1Kernel').value],b=+document.getElementById('p1Bias').value;
+ renderMatrix(document.getElementById('p1Patch'),p1Patch);renderMatrix(document.getElementById('p1Kmat'),K);
+ let s=b,terms=[];
+ for(let i=0;i<3;i++)for(let j=0;j<3;j++){s+=p1Patch[i][j]*K[i][j];terms.push(`${p1Patch[i][j]}×${Math.round(K[i][j]*100)/100}`)}
+ document.getElementById('p1Bshow').textContent=b;document.getElementById('p1Z').textContent=Math.round(s*100)/100;
+ document.getElementById('p1Calc').textContent=`z = ${terms.join(' + ')} + ${b}\n  = ${Math.round(s*100)/100}`;
+}
+['p1Kernel','p1Bias'].forEach(id=>document.getElementById(id).addEventListener('input',updP1Dot));updP1Dot();
+</script></body></html>

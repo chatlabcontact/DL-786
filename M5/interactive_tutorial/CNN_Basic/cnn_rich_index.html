@@ -1,0 +1,110 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CNN Interactive Tutorial — Rich Four-Part Series</title><style>
+:root{
+ --bg:#f6f8fb;--surface:#fff;--text:#172033;--muted:#556176;--line:#cbd5e1;
+ --accent:#174ea6;--green:#0b6b4b;--red:#a61b1b;--purple:#65419a;--amber:#7a4308;
+ --blueSoft:#eef4ff;--greenSoft:#eefaf5;--purpleSoft:#faf7ff;--amberSoft:#fff7e8;--redSoft:#fff2f2;
+ --focus:#ffbf47;--header1:#123a75;--header2:#175a9b;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;line-height:1.62}
+button,input,select,textarea{font:inherit}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{
+ outline:3px solid #0b3d91;outline-offset:2px;box-shadow:0 0 0 5px var(--focus)
+}
+.skip{position:absolute;left:-9999px;top:0;background:#fff;padding:.7rem 1rem;z-index:999}
+.skip:focus{left:1rem;top:1rem}
+header{background:linear-gradient(135deg,var(--header1),var(--header2));color:#fff;padding:2.15rem max(1rem,calc((100vw - 1240px)/2))}
+header h1{margin:.12rem 0 .55rem;font-size:clamp(2rem,4vw,3.15rem);line-height:1.08}
+header .lead{max-width:1030px;font-size:1.04rem;margin:.25rem 0}
+.eyebrow{font-size:.82rem;text-transform:uppercase;letter-spacing:.1em;font-weight:700;opacity:.9}
+.series{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:1rem}
+.series a,.series span{border:1px solid rgba(255,255,255,.48);border-radius:999px;padding:.28rem .65rem;color:#fff;text-decoration:none;background:rgba(255,255,255,.08);font-size:.88rem}
+.series .current{background:#fff;color:var(--header1);font-weight:700}
+nav{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.97);border-bottom:1px solid var(--line)}
+nav .inner{max-width:1240px;margin:auto;padding:.58rem 1rem;display:flex;gap:.32rem;overflow-x:auto}
+nav a{white-space:nowrap;text-decoration:none;color:#17345e;font-weight:700;font-size:.86rem;padding:.42rem .63rem;border-radius:8px}
+nav a:hover{background:var(--blueSoft)}
+main{max-width:1240px;margin:auto;padding:1.2rem}
+.panel,.card,.activity,.quiz{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:clamp(1rem,2.2vw,1.6rem);margin:1rem 0;box-shadow:0 4px 16px rgba(23,32,51,.06)}
+.card h2,.panel h2,.activity h2{font-size:clamp(1.45rem,3vw,2.05rem);margin:.2rem 0 .75rem}
+h3{margin:1.25rem 0 .45rem}
+h4{margin:.75rem 0 .35rem}
+p{margin:.5rem 0 .88rem}
+ul,ol{padding-left:1.35rem}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem}
+@media(max-width:900px){.grid2,.grid3,.grid4{grid-template-columns:1fr}}
+.pill,.slidebadge{display:inline-block;border:1px solid #b9c5d5;border-radius:999px;padding:.14rem .48rem;background:#f8fafc;font-size:.78rem;font-weight:700;color:#17345e;margin-right:.28rem}
+.slidebadge{background:var(--blueSoft);border-color:#b4c9ea}
+.notice,.key,.purple,.danger{padding:.82rem .95rem;border-radius:10px;margin:.75rem 0}
+.notice{border-left:5px solid var(--amber);background:var(--amberSoft)}
+.key{border-left:5px solid var(--green);background:var(--greenSoft)}
+.purple{border-left:5px solid var(--purple);background:var(--purpleSoft)}
+.danger{border-left:5px solid var(--red);background:var(--redSoft)}
+.guidance{padding:.65rem .8rem;background:var(--blueSoft);border-left:4px solid var(--accent);border-radius:8px;margin:.65rem 0}
+.eq{overflow:auto;background:#f8fafc;border:1px solid var(--line);border-left:5px solid var(--accent);padding:.9rem 1rem;border-radius:10px;font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:.93rem;line-height:1.58;white-space:pre-wrap}
+code{background:#eef2f7;padding:.08rem .3rem;border-radius:5px}
+.metric{border:1px solid var(--line);border-radius:10px;padding:.72rem;background:#fbfdff}
+.metric strong,.metric b{display:block;font-size:1.28rem;color:var(--header1)}
+.small{font-size:.9rem;color:var(--muted)}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem}
+@media(max-width:800px){.kpi{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;margin:.8rem 0}
+th,td{border:1px solid var(--line);padding:.65rem;text-align:left;vertical-align:top}
+th{background:#f2f6fb}
+button,.btn{border:1px solid #9fb2cf;border-radius:9px;padding:.55rem .78rem;background:#fff;color:#17345e;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+button.primary,.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+button:hover,.btn:hover{background:#eef4ff}
+button.primary:hover,.btn.primary:hover{background:#123f87}
+.controls{display:flex;flex-wrap:wrap;align-items:end;gap:.68rem;margin:.75rem 0}
+.control{display:flex;flex-direction:column;gap:.22rem}
+label{font-weight:700;font-size:.91rem}
+select,input[type=number],input[type=text],textarea{padding:.5rem;border:1px solid #657084;border-radius:8px;background:#fff;color:var(--text)}
+input[type=range]{min-width:150px}
+.diagram{background:#fbfdff;border:1px solid var(--line);border-radius:12px;padding:.9rem;overflow:auto}
+svg{max-width:100%;height:auto}
+.matrix{display:grid;gap:3px;width:max-content;background:#cbd5e1;padding:3px;border-radius:7px}
+.cell{display:flex;align-items:center;justify-content:center;width:42px;height:42px;background:#fff;border-radius:3px;font-variant-numeric:tabular-nums;font-size:.88rem}
+.cell.patch{background:#fff3bf;border:2px solid var(--amber)}
+.cell.outsel{background:#dff4eb;border:2px solid var(--green);font-weight:700}
+.cell.pad{background:#edf1f6;color:#6b7280}
+.cell.kpos{background:#eef4ff;border:2px solid var(--accent)}
+.matrix.compact .cell{width:34px;height:34px;font-size:.8rem}
+.vizrow{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.arrow{font-size:1.9rem;font-weight:700;color:var(--muted)}
+details{border:1px solid var(--line);border-radius:10px;padding:.63rem .8rem;margin:.65rem 0;background:#fff}
+summary{font-weight:700;cursor:pointer}
+.quiz{background:#fbfdff}
+.answer{display:none;border-top:1px solid var(--line);margin-top:.65rem;padding-top:.65rem}
+.answer.show{display:block}
+.step{display:grid;grid-template-columns:36px 1fr;gap:.72rem;margin:.8rem 0}
+.stepnum{width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.progressbar{height:12px;background:#dbe4f2;border-radius:99px;overflow:hidden}
+.progressbar>div{height:100%;background:var(--accent);width:0}
+.rf-stage{display:flex;gap:.35rem;align-items:flex-end;flex-wrap:wrap}
+.rfbox{border:2px solid var(--accent);background:var(--blueSoft);padding:.5rem .65rem;border-radius:8px;text-align:center}
+.heat{display:grid;gap:2px;width:max-content;padding:3px;background:#cbd5e1;border-radius:8px}
+.heat div{width:30px;height:30px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:.68rem}
+.legend{display:flex;gap:.75rem;flex-wrap:wrap;font-size:.88rem;color:var(--muted)}
+.swatch{width:13px;height:13px;display:inline-block;border-radius:2px;vertical-align:-2px;margin-right:.3rem}
+.callout-title{font-size:.84rem;text-transform:uppercase;letter-spacing:.05em;font-weight:700;color:var(--muted)}
+footer{padding:2rem 1rem 3rem;text-align:center;color:var(--muted)}
+@media print{nav,.series,.controls,.reveal,.no-print{display:none!important}body{background:#fff}main{max-width:none;padding:0}.panel,.card,.activity,.quiz{box-shadow:none;break-inside:avoid}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<header><div class="eyebrow">Deep Learning • Convolutional Neural Networks</div><h1>CNN Interactive Tutorial — Rich Four-Part Series</h1>
+<p class="lead">Rebuilt directly around the 63-slide lecture, with the same visual theme as the Feedforward Neural Network materials and with D2L-based enrichment where it adds conceptual clarity. Each part now also includes extra static explanatory diagrams so key concepts are visually reinforced even before students interact with the widgets.</p></header>
+<main>
+<section class="panel"><h2>Why four parts?</h2><p>The lecture naturally contains four substantial learning arcs. Splitting them preserves the slide sequence while giving enough space for explanations, mathematics, diagrams, simulations, predictions, and worked practice rather than compressing everything into a thin overview.</p></section>
+<section class="grid2">
+ <div class="card"><span class="pill">Part 1</span><span class="slidebadge">Slides 2–12</span><h2>Why CNNs and the Convolutional Neuron</h2><p>Image dimensionality, local invariance/correlation, dense vs local connectivity, preserved spatial structure, and the 5×5×3 local dot product.</p><a class="btn primary" href="cnn_rich_part1.html">Open Part 1</a></div>
+ <div class="card"><span class="pill">Part 2</span><span class="slidebadge">Slides 10–21</span><h2>Filters, Activation Maps and Feature Hierarchies</h2><p>Animated filter scanning, activation maps, multiple filters, edge detection, cross-correlation, ReLU, and the low→mid→high-level feature story.</p><a class="btn primary" href="cnn_rich_part2.html">Open Part 2</a></div>
+ <div class="card"><span class="pill">Part 3</span><span class="slidebadge">Slides 22–46</span><h2>Spatial Geometry, Padding, Stride and Parameters</h2><p>The 7×7 sequence, stride fit, zero padding, repeated shrinkage, output equations, parameter/MAC calculators, 1×1 convolution, and API mapping.</p><a class="btn primary" href="cnn_rich_part3.html">Open Part 3</a></div>
+ <div class="card"><span class="pill">Part 4</span><span class="slidebadge">Slides 47–63</span><h2>Receptive Fields, Pooling and the Complete CNN</h2><p>Neuron view, local connectivity, receptive-field growth, pooling math/simulation, FC layer, full architecture tracing, trends, and mastery questions.</p><a class="btn primary" href="cnn_rich_part4.html">Open Part 4</a></div>
+</section>
+<section class="key"><strong>Design principle:</strong> each part is self-contained enough for one class meeting or independent study session, but navigation makes the four pages function as one continuous tutorial.</section>
+</main><footer>CNN Interactive Tutorial Series</footer></body></html>

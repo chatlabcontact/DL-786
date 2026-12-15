@@ -1,0 +1,2366 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Interactive Tutorial: Logistic Regression → Softmax → Neural Networks</title>
+<style>
+:root{
+  --bg:#f7f8fb; --surface:#ffffff; --text:#172033; --muted:#536176;
+  --border:#d8dfeb; --accent:#174ea6; --accent2:#0b6b4b; --warn:#8a4b08;
+  --good:#0b6b4b; --bad:#a61b1b; --soft:#eef4ff; --soft2:#eefaf5;
+  --shadow:0 6px 22px rgba(23,32,51,.08); --radius:14px;
+  --font:100%;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;font-size:var(--font)}
+body{
+  margin:0; font-family:Arial,Helvetica,sans-serif; font-size:1rem;
+  line-height:1.62; color:var(--text); background:var(--bg);
+}
+a{color:var(--accent)}
+a:focus,button:focus,input:focus,select:focus,summary:focus{
+  outline:3px solid #ffbf47; outline-offset:3px;
+}
+.skip-link{
+  position:absolute; left:-999px; top:0; background:#000; color:#fff;
+  padding:.7rem 1rem; z-index:9999;
+}
+.skip-link:focus{left:.5rem;top:.5rem}
+header{
+  background:linear-gradient(135deg,#123a75,#175a9b);
+  color:#fff; padding:2.2rem max(1rem,calc((100vw - 1200px)/2));
+}
+header h1{margin:0 0 .4rem;font-size:clamp(1.9rem,4vw,3.2rem);line-height:1.12}
+header p{max-width:900px;margin:.4rem 0}
+.topbar{
+  display:flex; gap:.6rem; flex-wrap:wrap; align-items:center; margin-top:1rem;
+}
+button,.button{
+  border:1px solid #9fb2cf; background:#fff; color:#17345e; padding:.62rem .85rem;
+  border-radius:10px; font-weight:700; cursor:pointer;
+}
+button:hover{background:#f1f5fb}
+button.primary{background:#174ea6;color:#fff;border-color:#174ea6}
+button.primary:hover{background:#123f88}
+.layout{display:grid;grid-template-columns:280px minmax(0,1fr);max-width:1250px;margin:0 auto}
+nav{
+  position:sticky;top:0;align-self:start;height:100vh;overflow:auto;background:#fff;
+  border-right:1px solid var(--border);padding:1rem;
+}
+nav h2{font-size:1rem;margin:.25rem 0 .6rem}
+nav a{
+  display:block;text-decoration:none;padding:.42rem .55rem;border-radius:8px;color:#26344b;
+}
+nav a:hover{background:#eef4ff}
+nav .mini{font-size:.88rem;color:var(--muted)}
+main{padding:1.4rem 2rem 4rem;max-width:900px;width:100%}
+section{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:1.4rem;margin:0 0 1.4rem;
+}
+h2{font-size:1.7rem;line-height:1.25;margin-top:0}
+h3{font-size:1.25rem;margin-top:1.5rem}
+h4{font-size:1.05rem}
+.objectives,.key,.warning,.example,.checkpoint,.note{
+  padding:1rem 1.05rem;border-radius:12px;margin:1rem 0;
+}
+.objectives{background:#f1f6ff;border-left:5px solid #174ea6}
+.key{background:#eefaf5;border-left:5px solid #0b6b4b}
+.warning{background:#fff7eb;border-left:5px solid #8a4b08}
+.example{background:#faf7ff;border-left:5px solid #6d43a6}
+.checkpoint{background:#f8fafc;border:1px solid var(--border)}
+.note{background:#f5f5f5;border-left:5px solid #667085}
+.math-inline{
+  font-family:"Courier New",monospace;background:#f8fafc;border:1px solid var(--border);
+  border-radius:5px;padding:.03rem .3rem;
+}
+.math{
+  font-family:"Courier New",monospace;background:#f8fafc;border:1px solid var(--border);
+  border-radius:10px;padding:.8rem 1rem;overflow:auto;margin:.8rem 0;font-size:1.02rem;
+}
+.flow{
+  display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin:1rem 0;
+}
+.flow span{
+  background:#eef4ff;border:1px solid #bdd0ee;border-radius:10px;padding:.5rem .7rem;font-weight:700
+}
+.flow b{font-size:1.3rem}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.card{border:1px solid var(--border);border-radius:12px;padding:1rem;background:#fff}
+label{font-weight:700;display:block;margin:.7rem 0 .2rem}
+input[type="range"]{width:100%}
+input[type="number"],select{
+  width:100%;padding:.55rem;border:1px solid #aab6c7;border-radius:8px;background:#fff;color:#172033;
+}
+.output{
+  margin-top:.8rem;border:1px solid #b8c8dd;border-radius:10px;padding:.9rem;background:#f7fbff;
+}
+.big-number{font-size:1.6rem;font-weight:800}
+table{border-collapse:collapse;width:100%;margin:1rem 0}
+th,td{border:1px solid #cbd5e1;padding:.6rem;text-align:left;vertical-align:top}
+th{background:#eef4ff}
+caption{text-align:left;font-weight:700;margin-bottom:.4rem}
+svg{max-width:100%;height:auto;background:#fff;border:1px solid var(--border);border-radius:10px}
+.quiz-option{display:block;padding:.45rem .55rem;margin:.25rem 0;border-radius:8px}
+.quiz-option:hover{background:#f3f6fb}
+.feedback{font-weight:700;margin-top:.6rem}
+.good{color:var(--good)}
+.bad{color:var(--bad)}
+details{border:1px solid var(--border);border-radius:10px;padding:.7rem .85rem;margin:.8rem 0;background:#fff}
+summary{font-weight:700;cursor:pointer}
+.progress-wrap{background:#dbe4f2;border-radius:99px;overflow:hidden;height:14px;margin:.5rem 0}
+.progress-bar{height:100%;width:0;background:#174ea6;transition:width .25s}
+.badge{
+  display:inline-block;padding:.18rem .5rem;border-radius:99px;background:#e9eef6;font-size:.86rem;font-weight:700
+}
+.unit-complete{display:flex;align-items:center;gap:.5rem;margin-top:1rem;padding-top:.8rem;border-top:1px solid var(--border)}
+.unit-complete input{width:1.2rem;height:1.2rem}
+footer{max-width:900px;margin:0 auto;padding:1rem 2rem 3rem;color:var(--muted)}
+.small{font-size:.9rem;color:var(--muted)}
+.kbd{font-family:monospace;border:1px solid #9aa7b8;border-bottom-width:3px;border-radius:5px;padding:.08rem .3rem;background:#fff}
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr}
+  nav{position:relative;height:auto;border-right:0;border-bottom:1px solid var(--border)}
+  nav details{margin:0}
+  main{padding:1rem}
+  .grid2,.grid3{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.progress-bar{transition:none}}
+@media print{
+  nav,.topbar,.interactive-only,.unit-nav{display:none!important}
+  .layout{display:block}main{max-width:none}
+  .card,section{box-shadow:none;break-inside:avoid}
+  details>*{display:block!important}
+  details>summary{list-style:none}
+  .deep-dive>summary::after{content:"" !important;background:none!important}
+  .mastery-answer[hidden]{display:block!important}
+  a[href^="#"]{text-decoration:none;color:inherit}
+}
+
+.deep-dive{
+  margin-top:1.15rem;
+  border:1px solid #b8c8dd;
+  background:#fbfdff;
+}
+.deep-dive > summary{
+  list-style:none;
+  position:relative;
+  padding:.15rem 2rem .15rem .1rem;
+  color:#123f88;
+  font-size:1.02rem;
+}
+.deep-dive > summary::-webkit-details-marker{display:none}
+.deep-dive > summary::after{
+  content:"+";
+  position:absolute;
+  right:.3rem;
+  top:-.05rem;
+  width:1.7rem;
+  height:1.7rem;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  background:#174ea6;
+  color:#fff;
+  font-size:1.1rem;
+  font-weight:700;
+}
+.deep-dive[open] > summary::after{content:"−"}
+.deep-dive h3,.deep-dive h4{color:#22324a}
+.deep-dive .mini-example{
+  background:#fff;
+  border:1px solid #d6deea;
+  border-radius:10px;
+  padding:.8rem .9rem;
+  margin:.75rem 0;
+}
+
+.takeaway{
+  margin-top:1rem;padding:.85rem 1rem;border-radius:12px;
+  background:#eefaf5;border:1px solid #b9decf;border-left:5px solid #0b6b4b;
+}
+.takeaway strong{color:#07553c}
+.predict-first{
+  margin:.9rem 0;padding:.9rem 1rem;border-radius:12px;
+  background:#fff8e8;border:1px solid #ecd39f;border-left:5px solid #a86500;
+}
+.running-example{
+  margin:.95rem 0;padding:.9rem 1rem;border-radius:12px;
+  background:#f6f0ff;border:1px solid #d3c2ef;border-left:5px solid #6d43a6;
+}
+.mastery-q{
+  border:1px solid var(--border);border-radius:12px;padding:1rem;margin:1rem 0;background:#fff;
+}
+.mastery-q h3{margin:.1rem 0 .65rem;font-size:1.05rem}
+.mastery-answer{
+  margin-top:.7rem;padding:.8rem .9rem;border-radius:10px;background:#f6f9fc;border:1px solid #d7e0eb;
+}
+.self-rate{display:flex;gap:.55rem;flex-wrap:wrap;margin-top:.6rem}
+.score-card{
+  padding:1rem;border-radius:12px;background:#eef4ff;border:1px solid #bdd0ee;margin:1rem 0;
+}
+.concept-map{
+  display:grid;grid-template-columns:repeat(7,minmax(90px,1fr));gap:.45rem;align-items:center;margin:1rem 0;
+}
+.concept-node{
+  border:1px solid #b8c8dd;border-radius:10px;padding:.65rem .45rem;text-align:center;background:#f8fbff;font-weight:700;
+}
+.concept-arrow{text-align:center;font-size:1.4rem;font-weight:700;color:#536176}
+.glossary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+.glossary-grid .card h3{margin:.1rem 0 .3rem;font-size:1rem}
+@media(max-width:900px){
+  .concept-map{grid-template-columns:1fr}
+  .concept-arrow{transform:rotate(90deg)}
+  .glossary-grid{grid-template-columns:1fr}
+}
+
+.roadmap{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem;margin:1rem 0 1.2rem;
+}
+.roadmap .stage{
+  border:1px solid #c9d6e8;border-radius:12px;padding:.9rem;background:#f9fbff;
+}
+.roadmap .stage strong{display:block;color:#174ea6;margin-bottom:.25rem}
+.diagram-card{
+  border:1px solid var(--border);border-radius:12px;padding:1rem;background:#fff;margin:1rem 0;
+}
+.diagram-card h3{margin-top:.1rem}
+.boundary-controls{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin:.8rem 0;
+}
+.boundary-legend{display:flex;gap:1rem;flex-wrap:wrap;font-size:.92rem;color:var(--muted);margin:.45rem 0}
+.legend-dot{display:inline-block;width:.8rem;height:.8rem;border-radius:50%;margin-right:.25rem;vertical-align:-.05rem}
+.legend-dot.pos{background:#174ea6}.legend-dot.neg{background:#a61b1b}
+.training-loop{
+  display:grid;grid-template-columns:repeat(7,minmax(90px,1fr));gap:.45rem;align-items:center;margin:1rem 0;
+}
+.training-node{
+  border:1px solid #b8c8dd;border-radius:10px;padding:.65rem .45rem;text-align:center;background:#f8fbff;font-weight:700;
+}
+.training-arrow{text-align:center;font-size:1.4rem;font-weight:700;color:#536176}
+.correction-flow{
+  display:grid;grid-template-columns:repeat(7,minmax(95px,1fr));gap:.45rem;align-items:center;margin:1rem 0;
+}
+.correction-box{
+  border:1px solid #d0d7e2;border-radius:10px;padding:.65rem .5rem;background:#fff;text-align:center;
+}
+.correction-box.emph{background:#fff7eb;border-color:#e2bf88}
+.correction-box.good{background:#eefaf5;border-color:#b9decf;color:#172033}
+.mustknow td:first-child{font-weight:700}
+.mustknow td:nth-child(2){font-family:"Courier New",monospace}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+legend{font-weight:700;padding:0;display:block}
+.checkpoint legend{margin-bottom:.35rem}
+.nav-row{display:flex;align-items:center;gap:.4rem}
+.nav-tick{
+  flex:0 0 1.05rem;width:1.05rem;height:1.05rem;border-radius:50%;
+  border:1px solid #b8c8dd;display:inline-grid;place-items:center;
+  font-size:.72rem;line-height:1;color:#fff;background:#fff;
+}
+.nav-tick.done{background:#0b6b4b;border-color:#0b6b4b}
+.nav-tick.done::after{content:"\2713"}
+nav .nav-row a{flex:1 1 auto}
+.unit-meta{
+  display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;
+  margin:-.35rem 0 .9rem;font-size:.88rem;color:var(--muted);
+}
+.unit-nav{
+  display:flex;justify-content:space-between;align-items:baseline;
+  gap:.5rem 1.5rem;flex-wrap:wrap;
+  margin-top:.9rem;padding-top:.6rem;border-top:1px solid var(--border);
+  font-size:.86rem;
+}
+.unit-nav a{
+  text-decoration:none;color:var(--muted);padding:.1rem 0;
+}
+.unit-nav a:hover{color:var(--accent);text-decoration:underline}
+.unit-nav a:last-child{margin-left:auto;text-align:right}
+.grad-note{
+  margin:1rem 0;padding:.9rem 1rem;border-radius:12px;
+  background:#f4f7fb;border:1px solid #c6d3e4;border-left:5px solid #2f4f7f;
+}
+.grad-note>.tag{
+  display:inline-block;font-size:.8rem;font-weight:700;color:#2f4f7f;
+  border:1px solid #2f4f7f;border-radius:99px;padding:.05rem .5rem;margin-bottom:.4rem;
+}
+.plot-caption{font-size:.9rem;color:var(--muted);margin:.35rem 0 0}
+.trainer-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin:.8rem 0}
+.metric-row{display:flex;gap:1.1rem;flex-wrap:wrap;margin-top:.5rem}
+.metric-row div{min-width:6.5rem}
+.metric-row b{display:block;font-size:1.25rem}
+.confusion{width:auto;margin:.8rem 0}
+.confusion td,.confusion th{text-align:center;padding:.45rem .8rem}
+.confusion .tp{background:#eefaf5}.confusion .tn{background:#eefaf5}
+.confusion .fp{background:#fff3f3}.confusion .fn{background:#fff3f3}
+@media(max-width:900px){
+  .trainer-grid{grid-template-columns:1fr}
+  .roadmap{grid-template-columns:1fr}
+  .boundary-controls{grid-template-columns:1fr}
+  .training-loop,.correction-flow{grid-template-columns:1fr}
+  .training-arrow{transform:rotate(90deg)}
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to tutorial</a>
+<header>
+<h1>Logistic Regression → Softmax → Neural Networks</h1>
+<p><strong>Interactive student tutorial.</strong> Learn the complete story from a binary decision problem to a trainable neuron, then generalize the same ideas to multiclass softmax.</p>
+<p>Core learning loop: <strong>score → probability → loss → gradient → update → decision</strong>.</p>
+<div aria-label="Display controls" class="topbar interactive-only" role="group">
+<button id="fontDown" type="button">A−</button>
+<button id="fontUp" type="button">A+</button>
+<button id="resetProgress" type="button">Reset progress</button>
+<button class="primary" onclick="window.print()" type="button">Print / Save PDF</button>
+</div>
+</header>
+<div class="layout">
+<nav aria-label="Tutorial navigation">
+<h2>Your progress</h2>
+<div aria-label="Tutorial completion" aria-valuemax="100" aria-valuemin="0" aria-valuenow="0" class="progress-wrap" id="progressMeter" role="progressbar">
+<div class="progress-bar" id="progressBar"></div>
+</div>
+<div aria-live="polite" class="mini" id="progressText">0 of 16 units marked complete</div>
+<details id="navList" open="">
+<summary>Jump to a unit</summary>
+<a href="#start">0. How to use this tutorial</a>
+<div class="nav-row"><span aria-hidden="true" class="nav-tick" data-tick="1"></span><a href="#u1">1. Why classification needs probabilities</a></div>
+<div class="nav-row"><span aria-hidden="true" class="nav-tick" data-tick="2"></span><a href="#u2">2. Linear score: z = wᵀx + b</a></div>
+<div class="nav-row"><span aria-hidden="true" class="nav-tick" data-tick="3"></span><a href="#u3">3. Sigmoid: score → probability</a></div>
+<div class="nav-row"><span aria-hidden="true" class="nav-tick" data-tick="4"></span><a href="#u4">4. Decision boundary &amp; geometry</a></div>
+<div class="nav-row"><span aria-hidden="true" class="nav-tick" data-tick="5"></span><a href="#u5">5. Odds and log-odds</a></div>
+<div class="nav-row"><span aria-hidden="true" class="nav-tick" data-tick="6"></span><a href="#u6">6. Bernoulli &amp; maximum likelihood</a></div>
+<div class="nav-row"><span aria-hidden="true" class="nav-tick" data-tick="7"></span><a href="#u7">7. Binary cross-entropy</a></div>
+<div class="nav-row"><span aria-hidden="true" class="nav-tick" data-tick="8"></span><a href="#u8">8. Why not MSE?</a></div>
+<div class="nav-row"><span aria-hidden="true" class="nav-tick" data-tick="9"></span><a href="#u9">9. Gradient &amp; backprop</a></div>
+<div class="nav-row"><span aria-hidden="true" class="nav-tick" data-tick="10"></span><a href="#u10">10. One update by hand</a></div>
+<div class="nav-row"><span aria-hidden="true" class="nav-tick" data-tick="11"></span><a href="#u11">11. GD, SGD &amp; mini-batches</a></div>
+<div class="nav-row"><span aria-hidden="true" class="nav-tick" data-tick="12"></span><a href="#u12">12. Scaling, regularization &amp; failure modes</a></div>
+<div class="nav-row"><span aria-hidden="true" class="nav-tick" data-tick="13"></span><a href="#u13">13. Thresholds &amp; evaluation</a></div>
+<div class="nav-row"><span aria-hidden="true" class="nav-tick" data-tick="14"></span><a href="#u14">14. Calibration &amp; confidence</a></div>
+<div class="nav-row"><span aria-hidden="true" class="nav-tick" data-tick="15"></span><a href="#u15">15. Softmax for multiclass</a></div>
+<div class="nav-row"><span aria-hidden="true" class="nav-tick" data-tick="16"></span><a href="#u16">16. Connection to neural networks</a></div>
+<a href="#review">Final review</a>
+<a href="#conceptmap">One-screen concept map</a><a href="#mastery">Mastery check</a><a href="#glossary">Mini glossary</a><a href="#lab">Coding mini-lab</a>
+</details>
+<p class="mini">Tip: use <span class="kbd">Tab</span> to move through controls and <span class="kbd">Enter</span>/<span class="kbd">Space</span> to activate them.</p>
+</nav>
+<main id="main" tabindex="-1">
+<section id="start">
+<h2>0. How to use this tutorial</h2>
+<div class="objectives">
+<strong>By the end, you should be able to:</strong>
+<ul>
+<li>explain why logistic regression is a probabilistic classifier;</li>
+<li>compute a forward pass from features to probability;</li>
+<li>explain where binary cross-entropy comes from;</li>
+<li>derive and interpret the key gradient <span class="math-inline">p − y</span>;</li>
+<li>distinguish full-batch, stochastic, and mini-batch gradient descent;</li>
+<li>choose a decision threshold based on costs rather than habit;</li>
+<li>explain calibration and overconfidence;</li>
+<li>generalize binary logistic regression to multiclass softmax;</li>
+<li>recognize logistic regression as a one-neuron neural network.</li>
+</ul>
+</div><div aria-label="Learning roadmap" class="roadmap">
+<div class="stage"><strong>Part 1 — Build the model</strong><span>Score → Sigmoid → Probability</span></div>
+<div class="stage"><strong>Part 2 — Learn the model</strong><span>Likelihood → BCE → Gradient → Update</span></div>
+<div class="stage"><strong>Part 3 — Use the model</strong><span>Threshold → Metrics → Calibration</span></div>
+<div class="stage"><strong>Part 4 — Generalize it</strong><span>Softmax → Neural Networks</span></div>
+</div>
+<p>This tutorial is intentionally layered. Read the explanation first, then use the interactive control, then answer the checkpoint. The hidden derivations are optional on a first pass but important for mastery.</p>
+<p>Sixteen units, about 2 hours 20 minutes of reading and interaction at a steady pace, plus the mastery check and the coding mini-lab. Each unit carries its own time estimate so you can stop at a natural boundary. Blocks marked <strong>Going deeper</strong> are written for graduate students and can be skipped on a first pass without breaking the main thread.</p>
+<div aria-label="Course concept flow" class="flow">
+<span>features x</span><b>→</b><span>score z</span><b>→</b><span>probability p</span><b>→</b><span>loss</span><b>→</b><span>gradient</span><b>→</b><span>update</span>
+</div>
+</section>
+<section data-unit="1" id="u1">
+<h2>1. Why classification needs probabilities</h2>
+<div class="unit-meta"><span class="badge">Part 1: Build the model</span><span>About 6 minutes</span></div>
+<div class="objectives"><strong>Goal:</strong> separate the idea of a class label from the idea of a probability.</div>
+<p>Suppose a hospital wants to predict whether a patient will be readmitted within 30 days. The final action might be binary—follow up or do not follow up—but the hospital usually needs more than a hard label. A patient with estimated risk 0.52 and a patient with risk 0.97 should not necessarily be treated as equally risky.</p>
+<div class="grid2">
+<div class="card">
+<h3>Regression question</h3>
+<p>“How much?”</p>
+<p>Examples: price, temperature, duration.</p>
+</div>
+<div class="card">
+<h3>Classification question</h3>
+<p>“Which class, and how likely?”</p>
+<p>Examples: readmitted/not, spam/not, defective/not.</p>
+</div>
+</div>
+<h3>Why not use linear regression?</h3>
+<p>A linear model can output any real number. For binary classification that creates immediate problems:</p>
+<ul>
+<li>values such as −0.3 or 1.4 are not probabilities;</li>
+<li>a 0.5 cut-off has no probabilistic meaning, because the number being cut is not a probability in the first place;</li>
+<li>the Gaussian-error assumption behind ordinary least squares does not match a Bernoulli label.</li>
+</ul>
+<div class="key"><strong>Core idea:</strong> keep the useful linear score, but transform it into a valid probability.</div>
+<p class="small">Logistic regression also uses 0.5 as its default cut-off, so the difference is not the number. The difference is that 0.5 now means something: it is the cost-minimizing choice when a false positive and a false negative cost the same and the probabilities are trustworthy. Unit 13 shows what to do when neither condition holds.</p>
+<div class="checkpoint" data-quiz="q1">
+<fieldset>
+<legend><strong>Checkpoint 1.</strong> Two screening models produce identical labels on every case at threshold 0.5. What can still differ in a way that matters operationally?</legend>
+<label class="quiz-option"><input name="q1" type="radio" value="a"/> Nothing: identical labels means the models are operationally equivalent.</label>
+<label class="quiz-option"><input name="q1" type="radio" value="b"/> The ranking of cases and the probabilities behind those labels, which drive triage order and any other threshold.</label>
+<label class="quiz-option"><input name="q1" type="radio" value="c"/> Only the training time.</label>
+</fieldset>
+<button onclick="checkQuiz('q1','b','Identical labels at one threshold says nothing about the ordering or the probability values. Those determine triage priority, behaviour at every other threshold, and log loss.')" type="button">Check answer</button>
+<div aria-live="polite" class="feedback" id="q1-feedback"></div>
+</div>
+<details class="deep-dive">
+<summary>Learn more: labels, probabilities, and why the distinction matters</summary>
+<h3>1. A classifier really has two jobs</h3>
+<p>Students often think classification means only producing a label such as <strong>0</strong> or <strong>1</strong>. In practice, a useful classifier usually performs two separate tasks:</p>
+<ol>
+<li><strong>Probability estimation:</strong> estimate how strongly the evidence supports the positive class.</li>
+<li><strong>Decision making:</strong> convert that probability into an action using a threshold or policy.</li>
+</ol>
+<p>This distinction matters because the best action depends on context. A hospital, fraud detector, or safety system may choose different thresholds even when the underlying probability model is identical.</p>
+<h3>2. Why a hard label throws information away</h3>
+<div class="mini-example">
+<p>Suppose two patients both receive the label <strong>“high risk”</strong>, but their predicted readmission probabilities are 0.51 and 0.95. The label treats them as identical, while the probability shows that the second case is far more urgent.</p>
+</div>
+<p>Probabilities support ranking, prioritization, cost-sensitive decisions, and human review. They also let us ask whether the model is <em>calibrated</em>: among cases predicted at 0.80, does the event really occur about 80% of the time?</p>
+<h3>3. Why ordinary linear regression is a poor probability model</h3>
+<p>A linear regression model has the form <span class="math-inline">ŷ=wᵀx+b</span>. Because this output is unbounded, nothing prevents values below 0 or above 1. Even if we clip those values, the result is still not derived from a binary probability model.</p>
+<p>Logistic regression solves this by keeping the linear evidence score while adding a link function—the sigmoid—that maps all real scores into the interval (0,1).</p>
+<div class="warning"><strong>Common misconception:</strong> logistic regression is not “linear regression plus a 0.5 threshold.” The probabilistic model, loss function, and interpretation are different.</div>
+</details><div class="takeaway"><strong>If you remember only one thing:</strong> Classification is more useful when it estimates probability first and applies a decision rule second.</div><label class="unit-complete"><input class="completeBox" data-unit-id="1" type="checkbox"/> Mark Unit 1 complete</label>
+<nav aria-label="Unit navigation" class="unit-nav"><a href="#start">← How to use this</a><a href="#u2">2. Linear score →</a></nav>
+</section>
+<section data-unit="2" id="u2">
+<h2>2. The linear score: z = wᵀx + b</h2>
+<div class="unit-meta"><span class="badge">Part 1: Build the model</span><span>About 7 minutes</span></div>
+<div class="objectives"><strong>Goal:</strong> understand the “evidence score” before it becomes a probability.</div><div class="running-example"><strong>Running example — defective-part detector.</strong>
+We will reuse one part with <span class="math-inline">x=(2,1)</span>, model parameters
+<span class="math-inline">w=(1.2,0.8)</span>, <span class="math-inline">b=−0.5</span>, and true label
+<span class="math-inline">y=0</span>. For this part, the initial score is z=2.7.</div>
+<p>Logistic regression begins exactly like a linear model:</p>
+<div class="math">z = wᵀx + b = w₁x₁ + w₂x₂ + ··· + w<sub>d</sub>x<sub>d</sub> + b</div>
+<p>Interpret <strong>z</strong> as the model’s signed evidence for class 1. Positive values favor class 1; negative values favor class 0. At z = 0, neither class is favored.</p>
+<div class="example">
+<strong>Example.</strong> Take the running example: x = (2, 1), w = (1.2, 0.8), b = −0.5.
+<div class="math">z = 1.2(2) + 0.8(1) − 0.5 = 2.7</div>
+The score 2.7 is positive, so the model leans toward class 1—but z = 2.7 is <em>not yet a probability</em>. Every interactive control in this tutorial starts from these same numbers, so you can carry one part through all sixteen units.
+</div>
+<h3>Interactive forward-score calculator</h3>
+<div class="grid3 interactive-only">
+<div><label for="x1">x₁</label><input id="x1" step="0.1" type="number" value="2"/></div>
+<div><label for="x2">x₂</label><input id="x2" step="0.1" type="number" value="1"/></div>
+<div><label for="b0">bias b</label><input id="b0" step="0.1" type="number" value="-0.5"/></div>
+<div><label for="w1">w₁</label><input id="w1" step="0.1" type="number" value="1.2"/></div>
+<div><label for="w2">w₂</label><input id="w2" step="0.1" type="number" value="0.8"/></div>
+</div>
+<button class="interactive-only" onclick="updateForward()" type="button">Compute z and p</button>
+<div aria-live="polite" class="output" id="forwardOut">z = 2.700; p = 0.937; predicted class at threshold 0.5 = 1</div>
+<div class="key"><strong>Weight meaning at the score level:</strong> each weight says how much one unit of its feature changes z, holding the other features fixed. The bias shifts the whole decision rule.</div>
+<div class="checkpoint" data-quiz="q2">
+<fieldset>
+<legend><strong>Checkpoint 2.</strong> A model is trained with no bias term, so z = wᵀx. What does that force?</legend>
+<label class="quiz-option"><input name="q2" type="radio" value="a"/> Nothing: the bias only rescales the probabilities.</label>
+<label class="quiz-option"><input name="q2" type="radio" value="b"/> The decision boundary must pass through the origin, so the model cannot separate classes that are offset from x = 0.</label>
+<label class="quiz-option"><input name="q2" type="radio" value="c"/> All weights must be positive.</label>
+</fieldset>
+<button onclick="checkQuiz('q2','b','The boundary is wᵀx + b = 0. With b fixed at 0 it must contain the origin, which is a real restriction whenever the classes are not arranged symmetrically about x = 0.')" type="button">Check answer</button>
+<div aria-live="polite" class="feedback" id="q2-feedback"></div>
+</div>
+<details class="deep-dive">
+<summary>Learn more: what the linear score is really doing</summary>
+<h3>1. The score is a weighted combination of evidence</h3>
+<p>Before logistic regression produces a probability, it forms a scalar score:</p>
+<div class="math">z = w₁x₁ + w₂x₂ + ··· + w<sub>d</sub>x<sub>d</sub> + b</div>
+<p>Each feature contributes to the score in proportion to its value and its learned weight. Positive weights push the score toward class 1; negative weights push it toward class 0.</p>
+<h3>2. Why the bias is necessary</h3>
+<p>The bias <strong>b</strong> shifts the score even when all feature values are zero. Geometrically, it moves the decision boundary. Without a bias, the boundary would be forced through the origin.</p>
+<h3>3. Interpreting a score numerically</h3>
+<div class="mini-example">
+<p>Let x=(2,1), w=(1.2,0.8), and b=−0.5.</p>
+<div class="math">z = 1.2(2) + 0.8(1) − 0.5 = 2.7</div>
+<p>The score is positive, so the evidence favors class 1. But <strong>2.7 is not a probability</strong>; it is a logit/evidence score. The sigmoid converts it to p≈0.937.</p>
+</div>
+<h3>4. Feature scaling affects how easily the model trains</h3>
+<p>If one feature is measured in tiny units and another in huge units, their numerical contributions to the score can have very different scales. That can make optimization inefficient. This is one reason standardized features are commonly used before training.</p>
+<div class="key"><strong>Mental model:</strong> first collect evidence linearly; only afterward translate that evidence into probability.</div>
+</details><div class="takeaway"><strong>If you remember only one thing:</strong> Logistic regression first builds a linear evidence score z=wᵀx+b; z is not yet a probability.</div><label class="unit-complete"><input class="completeBox" data-unit-id="2" type="checkbox"/> Mark Unit 2 complete</label>
+<nav aria-label="Unit navigation" class="unit-nav"><a href="#u1">← 1. Probabilities</a><a href="#u3">3. Sigmoid →</a></nav>
+</section>
+<section data-unit="3" id="u3">
+<h2>3. Sigmoid: converting evidence into probability</h2>
+<div class="unit-meta"><span class="badge">Part 1: Build the model</span><span>About 8 minutes</span></div>
+<div class="objectives"><strong>Goal:</strong> see how any real-valued score becomes a number in (0,1).</div><div class="running-example"><strong>Running example continued.</strong>
+For z=2.7, the sigmoid gives p≈0.937. The model is therefore very confident that the part is defective (class 1), even though the true label is y=0.</div>
+<div class="math">p = σ(z) = 1 / (1 + e<sup>−z</sup>)</div>
+<p>The sigmoid is monotonic, smooth, and bounded. It preserves ranking: if z₁ &gt; z₂, then σ(z₁) &gt; σ(z₂).</p>
+<div class="predict-first"><strong>Predict first.</strong> Before moving the slider: if z changes from 0 to 3, will p be closest to 0.65, 0.80, or 0.95?</div>
+<div class="grid2">
+<div class="card">
+<label for="zSlider">Move z: <span id="zLabel">0.0</span></label>
+<input id="zSlider" max="8" min="-8" oninput="updateSigmoid()" step="0.1" type="range" value="0"/>
+<div class="output" id="sigmoidOut">
+<div class="big-number">p = 0.500</div>
+<div>Interpretation: maximum uncertainty at z = 0.</div>
+</div>
+</div>
+<div class="card">
+<svg aria-labelledby="sigTitle sigDesc" role="img" viewbox="0 0 420 250">
+<title id="sigTitle">Sigmoid curve</title>
+<desc id="sigDesc">Probability rises smoothly from near zero for negative z to near one for positive z, crossing 0.5 at z equals zero.</desc>
+<line stroke="#667085" x1="40" x2="400" y1="210" y2="210"></line>
+<line stroke="#c4cbd5" stroke-dasharray="5 5" x1="220" x2="220" y1="20" y2="220"></line>
+<line stroke="#c4cbd5" stroke-dasharray="5 5" x1="40" x2="400" y1="115" y2="115"></line>
+<polyline fill="none" id="sigCurve" points="" stroke="#174ea6" stroke-width="4"></polyline>
+<circle cx="220" cy="115" fill="#0b6b4b" id="sigPoint" r="7"></circle>
+<text font-size="12" x="405" y="215">z</text><text font-size="12" x="12" y="25">p</text>
+<text font-size="12" x="225" y="232">0</text><text font-size="12" x="5" y="119">0.5</text>
+</svg>
+</div>
+</div>
+<table>
+<caption>Useful sigmoid landmarks</caption>
+<tr><th scope="col">z</th><th scope="col">p = σ(z)</th><th scope="col">Interpretation</th></tr>
+<tr><td>−4</td><td>≈ 0.018</td><td>strong class-0 evidence</td></tr>
+<tr><td>−2</td><td>≈ 0.119</td><td>leans class 0</td></tr>
+<tr><td>0</td><td>0.500</td><td>maximum uncertainty</td></tr>
+<tr><td>2</td><td>≈ 0.881</td><td>leans class 1</td></tr>
+<tr><td>4</td><td>≈ 0.982</td><td>strong class-1 evidence</td></tr>
+</table>
+<details><summary>Why is σ(−z) = 1 − σ(z)?</summary>
+<p>The sigmoid is symmetric around (0,0.5). Algebraically:</p>
+<div class="math">σ(−z)=1/(1+e<sup>z</sup>) = 1 − 1/(1+e<sup>−z</sup>) = 1−σ(z)</div>
+</details>
+<div class="checkpoint" data-quiz="q3">
+<fieldset>
+<legend><strong>Checkpoint 3.</strong> Two examples have logits z = 0.0 and z = 4.0. Each gains one unit of evidence, so z rises by 1. Which probability moves more, and by how much?</legend>
+<label class="quiz-option"><input name="q3" type="radio" value="a"/> The second, because it started with more evidence.</label>
+<label class="quiz-option"><input name="q3" type="radio" value="b"/> The first, by about 0.23 against about 0.011 for the second.</label>
+<label class="quiz-option"><input name="q3" type="radio" value="c"/> Both by the same amount, because the sigmoid is monotonic.</label>
+</fieldset>
+<button onclick="checkQuiz('q3','b','0.500 rises to 0.731 while 0.982 rises to 0.993. The sigmoid is steepest at z = 0 and saturates at the extremes, so identical evidence buys very different amounts of probability.')" type="button">Check answer</button>
+<div aria-live="polite" class="feedback" id="q3-feedback"></div>
+</div>
+<details class="deep-dive">
+<summary>Learn more: why the sigmoid is such a natural choice</summary>
+<h3>1. It solves the range problem</h3>
+<p>The linear score z can be any real number, while a probability must lie between 0 and 1. The sigmoid provides a smooth mapping from (−∞,+∞) to (0,1).</p>
+<h3>2. It preserves order</h3>
+<p>If one example has a larger score than another, it will also have a larger predicted probability. The transformation changes the scale, not the ranking.</p>
+<h3>3. The center is special</h3>
+<p>At z=0, the sigmoid gives p=0.5. This is the point of maximum uncertainty under the standard threshold. Around this region, small changes in z change the probability most strongly.</p>
+<h3>4. Saturation explains confidence</h3>
+<p>For large positive z, the probability approaches 1. For large negative z, it approaches 0. This “flattening” near the extremes is called saturation.</p>
+<div class="mini-example">
+<p>Compare the effect of adding 1 to z:</p>
+<ul>
+<li>z=0 → 1 changes p from 0.50 to about 0.73.</li>
+<li>z=4 → 5 changes p from about 0.982 to about 0.993.</li>
+</ul>
+<p>The same change in z produces a much smaller probability change near an extreme.</p>
+</div>
+<h3>5. Its derivative is convenient</h3>
+<div class="math">σ′(z)=σ(z)(1−σ(z)) = p(1−p)</div>
+<p>This derivative interacts beautifully with binary cross-entropy: the p(1−p) term cancels during differentiation, leaving the very simple error signal p−y.</p>
+<div class="warning"><strong>Common misconception:</strong> a probability near 1 means the model is confident, not necessarily correct.</div>
+</details><div class="takeaway"><strong>If you remember only one thing:</strong> The sigmoid turns any real-valued score into a probability while preserving the ordering of examples.</div><label class="unit-complete"><input class="completeBox" data-unit-id="3" type="checkbox"/> Mark Unit 3 complete</label>
+<nav aria-label="Unit navigation" class="unit-nav"><a href="#u2">← 2. Linear score</a><a href="#u4">4. Decision boundary →</a></nav>
+</section>
+<section data-unit="4" id="u4">
+<h2>4. Decision boundary and geometry</h2>
+<div class="unit-meta"><span class="badge">Part 1: Build the model</span><span>About 10 minutes</span></div>
+<div class="objectives"><strong>Goal:</strong> connect probability 0.5 to a line/hyperplane in feature space.</div>
+<p>At the standard threshold 0.5:</p>
+<div class="math">p ≥ 0.5 ⇔ z ≥ 0 ⇔ wᵀx + b ≥ 0</div>
+<p>The boundary itself is therefore:</p>
+<div class="math">wᵀx + b = 0</div>
+<p>With two features this is a line; with three it is a plane; in higher dimensions it is a hyperplane.</p>
+<div class="key"><strong>Geometry:</strong> the weight vector w is perpendicular to the decision boundary. Scaling w and b together can make probabilities sharper without changing the boundary. Both axes below are drawn at the same scale, so the right angle you see is the real one.</div><div class="predict-first"><strong>Predict first.</strong> If both w and b are multiplied by 5, does the 0.5 decision boundary move, stay fixed, or become nonlinear?</div><div class="diagram-card" id="boundaryExplorer">
+<h3>Interactive 2-D decision-boundary explorer</h3>
+<p>Adjust <strong>w₁</strong>, <strong>w₂</strong>, and <strong>b</strong>. Watch how the boundary rotates or shifts. The arrow shows the direction of <strong>w</strong>; the shaded band is the region where |z|≤1 (roughly 0.27≤p≤0.73). The twelve points are a fixed toy dataset, so the readout tells you what your boundary actually costs: how many points it misclassifies and what average cross-entropy it pays.</p>
+<div class="boundary-controls interactive-only">
+<div><label for="bw1">w₁: <span id="bw1Label">1.0</span></label><input id="bw1" max="3" min="-3" oninput="updateBoundary()" step="0.1" type="range" value="1"/></div>
+<div><label for="bw2">w₂: <span id="bw2Label">0.8</span></label><input id="bw2" max="3" min="-3" oninput="updateBoundary()" step="0.1" type="range" value="0.8"/></div>
+<div><label for="bb">b: <span id="bbLabel">-0.2</span></label><input id="bb" max="3" min="-3" oninput="updateBoundary()" step="0.1" type="range" value="-0.2"/></div>
+</div>
+<div class="boundary-legend">
+<span><span aria-hidden="true" class="legend-dot pos"></span>class 1 (defective)</span>
+<span><span aria-hidden="true" class="legend-dot neg"></span>class 0 (sound)</span>
+<span>Misclassified points are drawn with a dark ring.</span>
+</div>
+<svg aria-labelledby="boundaryTitle boundaryDesc" id="boundarySvg" role="img" viewbox="0 0 520 360">
+<title id="boundaryTitle">Interactive logistic regression decision boundary</title>
+<desc id="boundaryDesc">A two-dimensional scatterplot with blue positive-class points, red negative-class points, a linear decision boundary, an uncertainty band, and an arrow pointing in the direction of the weight vector.</desc>
+<rect fill="#ffffff" height="290" stroke="#d8dfeb" width="430" x="50" y="20"></rect>
+<line stroke="#e1e7ef" x1="265" x2="265" y1="20" y2="310"></line>
+<line stroke="#e1e7ef" x1="50" x2="480" y1="165" y2="165"></line>
+<g id="uncertaintyBand"></g>
+<line id="boundaryLine" stroke="#172033" stroke-width="3" x1="60" x2="470" y1="300" y2="30"></line>
+<line id="wArrow" marker-end="url(#arrowHead)" stroke="#0b6b4b" stroke-width="4" x1="265" x2="340" y1="165" y2="105"></line>
+<defs>
+<marker id="arrowHead" markerheight="10" markerwidth="10" orient="auto" refx="7" refy="3">
+<path d="M0,0 L0,6 L9,3 z" fill="#0b6b4b"></path>
+</marker>
+</defs>
+<g aria-hidden="true" id="scatterPoints"></g>
+<text font-size="12" x="487" y="318">x₁</text><text font-size="12" x="35" y="18">x₂</text>
+<text font-size="13" id="boundaryEq" x="60" y="340">w₁x₁ + w₂x₂ + b = 0</text>
+</svg>
+<div class="output" id="boundaryReadout"></div>
+</div>
+<h3>Confidence is not correctness</h3>
+<p>A larger |z| gives a probability nearer 0 or 1. That means the model is more confident. It does <em>not</em> prove the model is more accurate. A confidently wrong point is exactly what cross-entropy punishes strongly.</p>
+<div class="checkpoint" data-quiz="q4">
+<fieldset>
+<legend><strong>Checkpoint 4.</strong> Both w and b are multiplied by 5. Which quantities change?</legend>
+<label class="quiz-option"><input name="q4" type="radio" value="a"/> The boundary moves five times farther from the origin; accuracy is unchanged.</label>
+<label class="quiz-option"><input name="q4" type="radio" value="b"/> The boundary and the training accuracy are unchanged, but the logits, the probabilities and the cross-entropy all change.</label>
+<label class="quiz-option"><input name="q4" type="radio" value="c"/> Nothing changes, because the model is scale invariant.</label>
+</fieldset>
+<button onclick="checkQuiz('q4','b','5(wᵀx+b)=0 has exactly the same solution set, so the boundary and every hard label stay put. Logits scale by 5, so probabilities move toward 0 and 1 and the log loss changes — for the better if the boundary is good, for the worse if it is not.')" type="button">Check answer</button>
+<div aria-live="polite" class="feedback" id="q4-feedback"></div>
+</div>
+<details class="deep-dive">
+<summary>Learn more: geometry, distance, and confidence</summary>
+<h3>1. Why the boundary is linear</h3>
+<p>The standard 0.5 boundary satisfies σ(z)=0.5. Because σ(0)=0.5, the boundary is exactly where z=0:</p>
+<div class="math">wᵀx+b=0</div>
+<p>That equation defines a hyperplane. Logistic regression is therefore a <strong>linear classifier in input space</strong>, even though it uses the nonlinear sigmoid to produce probabilities.</p>
+<h3>2. The weight vector points across the boundary</h3>
+<p>The vector w is perpendicular to the decision boundary. Moving in the direction of w increases z most rapidly; moving in the opposite direction decreases it.</p>
+<h3>3. Boundary location versus boundary sharpness</h3>
+<div class="mini-example">
+<p>Suppose a model has w and b. If both are multiplied by 5, the equation 5(wᵀx+b)=0 describes the same boundary. But examples away from the boundary now have logits five times larger, so their probabilities become much closer to 0 or 1.</p>
+</div>
+<p>This separates two ideas:</p>
+<ul>
+<li><strong>Where the boundary is</strong> determines which side an example falls on.</li>
+<li><strong>How large the logits are</strong> influences confidence.</li>
+</ul>
+<div class="warning"><strong>Important:</strong> sharpening the probabilities cannot repair a badly placed boundary. It may only make the model more confidently wrong.</div>
+</details><div class="takeaway"><strong>If you remember only one thing:</strong> The 0.5 decision boundary is wᵀx+b=0; confidence can change without moving that boundary.</div><label class="unit-complete"><input class="completeBox" data-unit-id="4" type="checkbox"/> Mark Unit 4 complete</label>
+<nav aria-label="Unit navigation" class="unit-nav"><a href="#u3">← 3. Sigmoid</a><a href="#u5">5. Log-odds →</a></nav>
+</section>
+<section data-unit="5" id="u5">
+<h2>5. Odds, log-odds, and coefficient interpretation</h2>
+<div class="unit-meta"><span class="badge">Part 1: Build the model</span><span>About 8 minutes</span></div>
+<div class="objectives"><strong>Goal:</strong> understand what logistic regression is actually linear in.</div>
+<div class="math">odds = p/(1−p)</div>
+<div class="math">logit(p) = log[p/(1−p)]</div>
+<p>The key identity is:</p>
+<div class="math">log[p/(1−p)] = wᵀx + b = z</div>
+<p>So logistic regression is <strong>linear in the log-odds</strong>, not linear in probability.</p>
+<h3>Why e<sup>wⱼ</sup> matters</h3>
+<p>If feature xⱼ increases by one unit, z increases by wⱼ. Therefore the odds are multiplied by e<sup>wⱼ</sup>, holding other features fixed.</p>
+<div class="example">
+If wⱼ = 0.7, then e<sup>0.7</sup> ≈ 2.01. A one-unit increase in xⱼ approximately doubles the odds. That does <em>not</em> mean it doubles the probability.
+</div>
+<h3>Interactive probability ↔ odds ↔ log-odds converter</h3>
+<label for="pOdds">Probability p: <span id="pOddsLabel">0.50</span></label>
+<input id="pOdds" max="0.99" min="0.01" oninput="updateOdds()" step="0.01" type="range" value="0.50"/>
+<div class="output" id="oddsOut"></div>
+<div class="warning"><strong>Common misconception:</strong> equal changes in log-odds do not create equal changes in probability. Probability changes most rapidly near p = 0.5 and saturates near 0 and 1.</div>
+<div class="checkpoint" data-quiz="q5">
+<fieldset>
+<legend><strong>Checkpoint 5.</strong> A coefficient is wⱼ = 0.7, so a one-unit increase in xⱼ multiplies the odds by about 2. A colleague concludes that it doubles the probability. When is that roughly true, and when is it badly wrong?</legend>
+<label class="quiz-option"><input name="q5" type="radio" value="a"/> It is always true, since odds and probability are the same thing for small probabilities.</label>
+<label class="quiz-option"><input name="q5" type="radio" value="b"/> It is close for small probabilities and badly wrong near 1: odds 9 to 1 doubling to 18 to 1 moves p only from 0.90 to about 0.95.</label>
+<label class="quiz-option"><input name="q5" type="radio" value="c"/> It is never even approximately true.</label>
+</fieldset>
+<button onclick="checkQuiz('q5','b','For small p the odds and the probability are close, so doubling the odds nearly doubles p. Near p = 1 the probability has almost no room to move, so the same multiplicative change in odds barely shifts it.')" type="button">Check answer</button>
+<div aria-live="polite" class="feedback" id="q5-feedback"></div>
+</div>
+<details class="deep-dive">
+<summary>Learn more: odds ratios and how to interpret coefficients correctly</summary>
+<h3>1. Why logistic regression is called “logistic” regression</h3>
+<p>The model assumes that the <strong>log-odds</strong> are linear in the features:</p>
+<div class="math">log[p/(1−p)] = wᵀx+b</div>
+<p>The sigmoid is simply the inverse transformation that converts this log-odds value back into probability.</p>
+<h3>2. Odds are multiplicative</h3>
+<p>If p=0.75, then the odds are 0.75/0.25=3. That means the positive outcome is represented as having odds 3:1.</p>
+<p>A coefficient wⱼ changes the log-odds additively, which means it changes the odds multiplicatively by e<sup>wⱼ</sup>.</p>
+<div class="mini-example">
+<p>If wⱼ=0.7, then e<sup>0.7</sup>≈2.01. Holding other features fixed, a one-unit increase in xⱼ approximately doubles the odds.</p>
+<p>But the probability increase depends on the starting point. Moving from odds 1:1 to 2:1 changes p from 0.50 to 0.67. Moving from odds 9:1 to 18:1 changes p only from 0.90 to about 0.95.</p>
+</div>
+<h3>3. Why standardization helps interpretation</h3>
+<p>If features have different units, comparing coefficient magnitudes can be misleading. After standardization, a coefficient can be interpreted as the effect of a one-standard-deviation change, making magnitudes more comparable.</p>
+<div class="warning"><strong>Common misconception:</strong> a positive coefficient indicates association, not necessarily causation.</div>
+</details><div class="takeaway"><strong>If you remember only one thing:</strong> Logistic regression is linear in log-odds, and eʷ tells how a one-unit feature change multiplies the odds.</div><label class="unit-complete"><input class="completeBox" data-unit-id="5" type="checkbox"/> Mark Unit 5 complete</label>
+<nav aria-label="Unit navigation" class="unit-nav"><a href="#u4">← 4. Decision boundary</a><a href="#u6">6. Likelihood →</a></nav>
+</section>
+<section data-unit="6" id="u6">
+<h2>6. Bernoulli probability model and maximum likelihood</h2>
+<div class="unit-meta"><span class="badge">Part 2: Learn the model</span><span>About 9 minutes</span></div>
+<div class="objectives"><strong>Goal:</strong> understand why the loss is not an arbitrary formula.</div>
+<p>For one binary label y ∈ {0,1}, use a Bernoulli model with parameter p:</p>
+<div class="math">P(y | x) = p<sup>y</sup>(1−p)<sup>1−y</sup></div>
+<p>This compact expression selects p when y=1 and 1−p when y=0.</p>
+<h3>From one example to a dataset</h3>
+<p>Assuming examples are conditionally independent, the dataset likelihood is a product:</p>
+<div class="math">L(w,b) = ∏ᵢ pᵢ<sup>yᵢ</sup>(1−pᵢ)<sup>1−yᵢ</sup></div>
+<p>Products of many probabilities quickly become tiny, so we take logs. Log turns products into sums:</p>
+<div class="math">log L = Σᵢ [yᵢ log pᵢ + (1−yᵢ) log(1−pᵢ)]</div>
+<p>Maximizing log-likelihood is equivalent to minimizing its negative. That negative average is binary cross-entropy.</p>
+<details><summary>Worked “biased coin” intuition</summary>
+<p>Suppose eight observations contain five positive labels and three negative labels, and one shared p is used for all eight. The likelihood is p⁵(1−p)³. It is maximized at p=5/8=0.625—the observed positive frequency. Logistic regression generalizes this by letting each example have pᵢ = σ(wᵀxᵢ+b).</p>
+</details>
+<div class="key"><strong>Takeaway:</strong> BCE comes from choosing a Bernoulli model and applying maximum likelihood.</div>
+<div class="checkpoint" data-quiz="q6">
+<fieldset>
+<legend><strong>Checkpoint 6.</strong> Why is the training objective the negative <em>log</em>-likelihood rather than the likelihood itself?</legend>
+<label class="quiz-option"><input name="q6" type="radio" value="a"/> Because the logarithm changes which parameters are optimal, giving a better model.</label>
+<label class="quiz-option"><input name="q6" type="radio" value="b"/> Because the log turns a product of many small probabilities into a sum, which is numerically stable and easier to differentiate, while leaving the maximizer unchanged.</label>
+<label class="quiz-option"><input name="q6" type="radio" value="c"/> Because likelihood values are not allowed to exceed 1.</label>
+</fieldset>
+<button onclick="checkQuiz('q6','b','The logarithm is strictly increasing, so it preserves the location of the maximum. What it buys is a sum instead of a product: no underflow across thousands of examples, and term-by-term derivatives.')" type="button">Check answer</button>
+<div aria-live="polite" class="feedback" id="q6-feedback"></div>
+</div>
+<details class="deep-dive">
+<summary>Learn more: from probability model to maximum likelihood</summary>
+<h3>1. The Bernoulli distribution matches a binary label</h3>
+<p>For y∈{0,1}, the Bernoulli model assigns probability p to y=1 and probability 1−p to y=0. The compact formula</p>
+<div class="math">P(y|x)=p<sup>y</sup>(1−p)<sup>1−y</sup></div>
+<p>works because one exponent becomes 1 and the other becomes 0.</p>
+<h3>2. Likelihood asks a reverse question</h3>
+<p>Probability asks: <em>given parameters, how probable is the data?</em> Likelihood uses the observed data and asks: <em>which parameter values make these observations most plausible?</em></p>
+<h3>3. Why logs are used</h3>
+<p>For many observations, multiplying many probabilities can create extremely small numbers. The logarithm converts multiplication into addition:</p>
+<div class="math">log(∏ᵢ aᵢ)=Σᵢ log aᵢ</div>
+<p>This is computationally more stable and easier to differentiate.</p>
+<div class="mini-example">
+<p>Suppose five of eight observations are positive. If every observation shared one probability p, the maximum-likelihood estimate would be p=5/8=0.625. Logistic regression extends this idea by allowing each example to have its own probability determined by its features.</p>
+</div>
+<div class="key"><strong>Conceptual chain:</strong> binary labels → Bernoulli model → likelihood → log-likelihood → negative log-likelihood → binary cross-entropy.</div>
+</details><div class="takeaway"><strong>If you remember only one thing:</strong> Binary cross-entropy is not arbitrary—it comes from Bernoulli maximum likelihood.</div><label class="unit-complete"><input class="completeBox" data-unit-id="6" type="checkbox"/> Mark Unit 6 complete</label>
+<nav aria-label="Unit navigation" class="unit-nav"><a href="#u5">← 5. Log-odds</a><a href="#u7">7. Cross-entropy →</a></nav>
+</section>
+<section data-unit="7" id="u7">
+<h2>7. Binary cross-entropy: the cost of being wrong</h2>
+<div class="unit-meta"><span class="badge">Part 2: Learn the model</span><span>About 9 minutes</span></div>
+<div class="objectives"><strong>Goal:</strong> calculate and interpret binary cross-entropy.</div><div class="running-example"><strong>Running example continued.</strong>
+Because y=0 and p≈0.937, the BCE loss is <span class="math-inline">−log(1−0.937)≈2.76</span>. The large loss reflects a confident mistake.</div>
+<div class="math">ℓ(y,p) = −[y log p + (1−y) log(1−p)]</div>
+<div class="predict-first"><strong>Predict first.</strong> For y=1, which prediction should receive much more loss: p=0.9 or p=0.01?</div>
+<div class="grid2">
+<div class="card">
+<h3>If y = 1</h3>
+<div class="math">ℓ = −log p</div>
+<p>The loss is small when p is near 1 and enormous when p is near 0.</p>
+</div>
+<div class="card">
+<h3>If y = 0</h3>
+<div class="math">ℓ = −log(1−p)</div>
+<p>The loss is small when p is near 0 and enormous when p is near 1.</p>
+</div>
+</div>
+<h3>Interactive BCE explorer</h3>
+<div class="grid2">
+<div class="card">
+<fieldset>
+<legend>True label y</legend>
+<label class="quiz-option"><input checked="" name="bceY" onchange="updateBCE()" type="radio" value="1"/> y = 1</label>
+<label class="quiz-option"><input name="bceY" onchange="updateBCE()" type="radio" value="0"/> y = 0</label>
+</fieldset>
+</div>
+<div class="card">
+<label for="bceP">Predicted probability p: <span id="bcePLabel">0.70</span></label>
+<input id="bceP" max="0.99" min="0.01" oninput="updateBCE()" step="0.01" type="range" value="0.70"/>
+</div>
+</div>
+<div class="output" id="bceOut"></div>
+<svg aria-labelledby="bceTitle bceDesc" id="bcePlot" role="img" viewBox="0 0 520 260">
+<title id="bceTitle">Binary cross-entropy against predicted probability</title>
+<desc id="bceDesc">The loss curve falls toward zero as the predicted probability approaches the true label and rises steeply toward infinity as it approaches the wrong label. A marker shows the currently selected probability.</desc>
+<line stroke="#667085" x1="55" x2="495" y1="220" y2="220"></line>
+<line stroke="#667085" x1="55" x2="55" y1="20" y2="220"></line>
+<line stroke="#c4cbd5" stroke-dasharray="5 5" x1="55" x2="495" y1="151.3" y2="151.3"></line>
+<polyline fill="none" id="bceCurve" points="" stroke="#a61b1b" stroke-width="4"></polyline>
+<circle cx="0" cy="0" fill="#0b6b4b" id="bcePoint" r="7"></circle>
+<text font-size="12" x="46" y="235">0</text>
+<text font-size="12" x="266" y="235">0.5</text>
+<text font-size="12" x="486" y="235">1</text>
+<text font-size="12" x="250" y="252">predicted probability p</text>
+<text font-size="12" x="18" y="150">0.69</text>
+<text font-size="12" x="30" y="224">0</text>
+<text font-size="12" x="30" y="30">5</text>
+<text font-size="12" x="60" y="146">loss at p = 0.5 is log 2</text>
+</svg>
+<p class="plot-caption">The curve is drawn for whichever label you selected. Drag the slider toward the wrong end and watch the loss climb without bound.</p>
+<div class="grad-note"><span class="tag">Going deeper</span>
+<p><strong>Never compute log σ(z) by composing two functions.</strong> If you form p = σ(z) first and then take log p, a logit of −40 gives p that rounds to 0 in floating point and the loss becomes infinite. Work from the logit instead:</p>
+<div class="math">ℓ = max(z,0) − z·y + log(1 + e<sup>−|z|</sup>)</div>
+<p>This is algebraically identical to the formula above for p = σ(z), but every intermediate value stays finite: the exponential argument is never positive. The function log(1+e<sup>u</sup>) is called <em>softplus</em>, and the same trick underlies the log-sum-exp form of multiclass cross-entropy in Unit 15. Library losses named <code>BCEWithLogitsLoss</code> implement exactly this expression, which is why they ask for logits rather than probabilities.</p>
+</div>
+<div class="warning"><strong>Try this:</strong> set y=1 and p=0.01. The loss is about 4.605. Each ten-fold drop in assigned probability adds about log(10) ≈ 2.303 to the loss.</div>
+<div class="checkpoint" data-quiz="q7">
+<fieldset>
+<legend><strong>Checkpoint 7.</strong> A model predicts p=0.60 on a positive case and p=0.02 on another positive case. By roughly how much does the second case exceed the first in loss?</legend>
+<label class="quiz-option"><input name="q7" type="radio" value="a"/> About 0.4 higher, because probabilities differ by about 0.58.</label>
+<label class="quiz-option"><input name="q7" type="radio" value="b"/> About 3.4 higher, because the loss depends on the log of the assigned probability.</label>
+<label class="quiz-option"><input name="q7" type="radio" value="c"/> Exactly 30 times higher, in proportion to the probabilities.</label>
+</fieldset>
+<button onclick="checkQuiz('q7','b','−log(0.02)≈3.912 and −log(0.60)≈0.511, a difference of about 3.40. Loss grows with the log of the assigned probability, not with its linear distance from 1.')" type="button">Check answer</button>
+<div aria-live="polite" class="feedback" id="q7-feedback"></div>
+</div>
+<details class="deep-dive">
+<summary>Learn more: understanding cross-entropy as “surprise”</summary>
+<h3>1. Loss measures how much probability the model assigned to reality</h3>
+<p>For the label that actually occurred, cross-entropy is the negative log of the probability assigned to that event. A high-probability correct event is unsurprising and gets a small loss. A low-probability event is surprising and gets a large loss.</p>
+<div class="mini-example">
+<ul>
+<li>If y=1 and p=0.90, loss=−log(0.90)≈0.105.</li>
+<li>If y=1 and p=0.60, loss≈0.511.</li>
+<li>If y=1 and p=0.01, loss≈4.605.</li>
+</ul>
+</div>
+<h3>2. Why confident mistakes are punished strongly</h3>
+<p>If the model assigns almost zero probability to the event that actually happens, the negative log becomes very large. This discourages unjustified confidence.</p>
+<h3>3. Why p=0.5 gives loss log 2</h3>
+<p>At p=0.5, either class receives probability 0.5, so the loss is −log(0.5)=log 2≈0.693. A zero-initialized binary logistic model often begins around this value because its logits start near zero.</p>
+<h3>4. Dataset loss</h3>
+<p>The training objective is usually the average loss across examples. Averaging keeps the loss scale comparable across different dataset or batch sizes.</p>
+<div class="warning"><strong>Common misconception:</strong> low classification error does not guarantee low cross-entropy. A model can classify correctly but still have poor probability estimates.</div>
+</details><div class="takeaway"><strong>If you remember only one thing:</strong> Cross-entropy asks how much probability the model assigned to what actually happened.</div><label class="unit-complete"><input class="completeBox" data-unit-id="7" type="checkbox"/> Mark Unit 7 complete</label>
+<nav aria-label="Unit navigation" class="unit-nav"><a href="#u6">← 6. Likelihood</a><a href="#u8">8. BCE vs MSE →</a></nav>
+</section>
+<section data-unit="8" id="u8">
+<h2>8. Why BCE instead of mean squared error?</h2>
+<div class="unit-meta"><span class="badge">Part 2: Learn the model</span><span>About 7 minutes</span></div>
+<div class="objectives"><strong>Goal:</strong> understand the optimization advantage of sigmoid + BCE.</div>
+<p>MSE is excellent when a Gaussian observation model makes sense. But with a binary Bernoulli target, BCE matches the probability model.</p>
+<p>There is also a gradient advantage. For sigmoid output p = σ(z):</p>
+<div class="math">BCE: ∂ℓ/∂z = p − y</div>
+<div class="math">MSE: ∂ℓ/∂z = 2(p−y)p(1−p)</div>
+<p>The extra p(1−p) factor in MSE becomes tiny when the sigmoid saturates. If the model is very confidently wrong, that is exactly when we want a strong corrective gradient—not a vanishing one.</p>
+<div class="example">
+For y=1 and z=−6, p≈0.0025. BCE gives ∂ℓ/∂z≈−0.9975, a strong correction. MSE multiplies by p(1−p), making the gradient tiny.
+</div>
+<details><summary>Important nuance: “MSE is wrong” is too simplistic</summary>
+<p>You can mathematically optimize MSE with a sigmoid output, but it no longer corresponds to Bernoulli maximum likelihood and typically has worse gradient behavior. The point is not that the computer cannot run it; the point is that BCE is the principled and optimization-friendly choice for this model.</p>
+</details>
+<div class="checkpoint" data-quiz="q8">
+<fieldset>
+<legend><strong>Checkpoint 8.</strong> With a sigmoid output and y = 1, a model sits at z = −6 so p ≈ 0.0025. Compare the size of the correction under BCE and under MSE.</legend>
+<label class="quiz-option"><input name="q8" type="radio" value="a"/> BCE gives about 1.0 at the logit while MSE gives about 0.005, so MSE barely corrects the worst kind of error.</label>
+<label class="quiz-option"><input name="q8" type="radio" value="b"/> Both give about the same gradient, since both measure the same mistake.</label>
+<label class="quiz-option"><input name="q8" type="radio" value="c"/> MSE gives the larger gradient because it squares the error.</label>
+</fieldset>
+<button onclick="checkQuiz('q8','a','BCE leaves p−y ≈ −0.9975 at the logit. MSE leaves 2(p−y)p(1−p), and the p(1−p) factor collapses to about 0.0025 in the saturated region, so the update is roughly 200 times weaker exactly where a big correction is needed.')" type="button">Check answer</button>
+<div aria-live="polite" class="feedback" id="q8-feedback"></div>
+</div>
+<details class="deep-dive">
+<summary>Learn more: why BCE gives healthier gradients than MSE here</summary>
+<h3>1. The problem is not just “which loss is popular”</h3>
+<p>BCE is matched to the Bernoulli probability model, while MSE corresponds naturally to Gaussian noise. This probabilistic mismatch is already a reason to prefer BCE for binary logistic regression.</p>
+<h3>2. The optimization story is even more important</h3>
+<p>With sigmoid output, MSE leaves an extra p(1−p) term in the gradient. Near p≈0 or p≈1 this term is tiny.</p>
+<div class="mini-example">
+<p>Take y=1 and z=−6. Then p≈0.0025.</p>
+<ul>
+<li>BCE gradient with respect to z: p−y≈−0.9975.</li>
+<li>MSE gradient: 2(p−y)p(1−p), whose magnitude is only about 0.005.</li>
+</ul>
+<p>The model is catastrophically wrong, yet MSE produces a much weaker correction.</p>
+</div>
+<h3>3. Why this matters for deep learning</h3>
+<p>This is an early example of a general neural-network lesson: a mathematically valid objective can still train poorly if the gradient becomes too small in the wrong region.</p>
+<div class="key"><strong>Practical lesson:</strong> good model design aligns the output activation, probability model, and loss function.</div>
+</details><div class="takeaway"><strong>If you remember only one thing:</strong> Sigmoid + BCE gives a strong corrective gradient when the model is confidently wrong.</div><label class="unit-complete"><input class="completeBox" data-unit-id="8" type="checkbox"/> Mark Unit 8 complete</label>
+<nav aria-label="Unit navigation" class="unit-nav"><a href="#u7">← 7. Cross-entropy</a><a href="#u9">9. Gradient →</a></nav>
+</section>
+<section data-unit="9" id="u9">
+<h2>9. The gradient: “error × input”</h2>
+<div class="unit-meta"><span class="badge">Part 2: Learn the model</span><span>About 10 minutes</span></div>
+<div class="objectives"><strong>Goal:</strong> derive the key gradient and connect it to backpropagation.</div><div class="running-example"><strong>Running example continued.</strong>
+The error signal is <span class="math-inline">p−y≈0.937</span>. Therefore
+<span class="math-inline">∂ℓ/∂w≈0.937(2,1)=(1.874,0.937)</span>.</div>
+<p>For one example:</p>
+<div class="math">z = wᵀx+b,   p=σ(z),   ℓ=BCE(y,p)</div>
+<p>The crucial derivative is:</p>
+<div class="math">∂ℓ/∂z = p − y</div>
+<p>Then by the chain rule:</p>
+<div class="math">∂ℓ/∂wⱼ = (p−y)xⱼ</div>
+<div class="math">∂ℓ/∂b = p−y</div>
+<p>For a batch of n examples:</p>
+<div class="math">∇<sub>w</sub>J = Xᵀ(p−y)/n</div>
+<details><summary>Show the cancellation step-by-step</summary>
+<p>Start from BCE:</p>
+<div class="math">ℓ = −[y log p + (1−y)log(1−p)]</div>
+<p>Differentiate with respect to p:</p>
+<div class="math">∂ℓ/∂p = (p−y) / [p(1−p)]</div>
+<p>For the sigmoid:</p>
+<div class="math">∂p/∂z = p(1−p)</div>
+<p>Multiply using the chain rule:</p>
+<div class="math">∂ℓ/∂z = [(p−y)/(p(1−p))] · [p(1−p)] = p−y</div>
+</details>
+<div class="key"><strong>This is backpropagation at one layer.</strong> The error signal is δ = p−y. Each weight gradient is δ times the input feeding that weight.</div>
+<div class="checkpoint" data-quiz="q9">
+<fieldset>
+<legend><strong>Checkpoint 9.</strong> Example A has y=1, p=0.95 and feature value xⱼ=10. Example B has y=1, p=0.20 and xⱼ=0.1. Which contributes more to ∂ℓ/∂wⱼ, and why?</legend>
+<label class="quiz-option"><input name="q9" type="radio" value="a"/> B, because its error signal is much larger.</label>
+<label class="quiz-option"><input name="q9" type="radio" value="b"/> A, because the gradient is (p−y)xⱼ and −0.05×10 beats −0.80×0.1 in magnitude.</label>
+<label class="quiz-option"><input name="q9" type="radio" value="c"/> They contribute equally, because the error signal cancels the feature value.</label>
+</fieldset>
+<button onclick="checkQuiz('q9','b','A gives −0.5 and B gives −0.08. The error signal alone does not decide the update: a well-fitted example on a large feature can still dominate a badly fitted example on a tiny one. This is exactly why feature scaling matters.')" type="button">Check answer</button>
+<div aria-live="polite" class="feedback" id="q9-feedback"></div>
+</div>
+<details class="deep-dive">
+<summary>Learn more: backpropagation in its simplest complete form</summary>
+<h3>1. Backpropagation is just organized chain rule</h3>
+<p>For logistic regression, the computation graph is short:</p>
+<div class="flow"><span>x,w,b</span><b>→</b><span>z</span><b>→</b><span>p</span><b>→</b><span>loss</span></div>
+<p>Backpropagation works backward through this graph.</p>
+<h3>2. The local error signal is p−y</h3>
+<p>This number tells us both direction and magnitude:</p>
+<ul>
+<li>If y=1 and p is too small, p−y is negative, so gradient descent increases the relevant score.</li>
+<li>If y=0 and p is too large, p−y is positive, so gradient descent decreases the score.</li>
+<li>If p is already close to y, the correction is small.</li>
+</ul>
+<h3>3. Why the feature multiplies the error</h3>
+<p>Because z contains the term wⱼxⱼ, changing wⱼ affects z in proportion to xⱼ. Therefore:</p>
+<div class="math">∂ℓ/∂wⱼ=(p−y)xⱼ</div>
+<div class="mini-example">
+<p>If p−y=0.8 and xⱼ=4, then the gradient contribution for that weight is 3.2. The same error on a feature value xⱼ=0.1 produces only 0.08.</p>
+</div>
+<h3>4. Matrix form is the scalable version</h3>
+<p>For a whole batch, all feature contributions can be accumulated as one matrix-vector product: Xᵀ(p−y)/B. This is why vectorization is so central to modern ML implementations.</p>
+</details><div class="takeaway"><strong>If you remember only one thing:</strong> The core learning signal is p−y, so each weight gradient has the form error × input.</div><label class="unit-complete"><input class="completeBox" data-unit-id="9" type="checkbox"/> Mark Unit 9 complete</label>
+<nav aria-label="Unit navigation" class="unit-nav"><a href="#u8">← 8. BCE vs MSE</a><a href="#u10">10. One update →</a></nav>
+</section>
+<section data-unit="10" id="u10">
+<h2>10. One gradient update by hand</h2>
+<div class="unit-meta"><span class="badge">Part 2: Learn the model</span><span>About 12 minutes</span></div>
+<div class="objectives"><strong>Goal:</strong> experience the full training loop numerically.</div><div class="running-example"><strong>Running example continued.</strong>
+With η=0.1, the update reduces the weights and bias so that this negative example receives a lower class-1 probability on the next forward pass.</div><div class="diagram-card" id="correctionVisual">
+<h3>From confident mistake to corrective update</h3>
+<p>Follow the running example visually:</p>
+<div aria-label="The model predicts probability 0.937 for class 1, the true label is zero, the confident mistake gives BCE 2.76, the error signal is positive 0.937, the gradient pushes the logit downward, and the next class-1 probability becomes smaller." class="correction-flow" role="img">
+<div class="correction-box">Model output<br/><strong>p=0.937</strong></div>
+<div class="training-arrow">→</div>
+<div class="correction-box">True label<br/><strong>y=0</strong></div>
+<div class="training-arrow">→</div>
+<div class="correction-box emph">Confident mistake<br/><strong>BCE≈2.76</strong></div>
+<div class="training-arrow">→</div>
+<div class="correction-box emph">Error signal<br/><strong>p−y=+0.937</strong></div>
+</div>
+<div aria-label="The positive error signal creates a positive gradient for active positive features, gradient descent subtracts that gradient, the logit decreases, and the class-1 probability becomes smaller." class="correction-flow" role="img">
+<div class="correction-box">Gradient<br/><strong>(p−y)x</strong></div>
+<div class="training-arrow">→</div>
+<div class="correction-box">Subtract gradient<br/><strong>w←w−η∇J</strong></div>
+<div class="training-arrow">→</div>
+<div class="correction-box good">Lower z</div>
+<div class="training-arrow">→</div>
+<div class="correction-box good">Lower class-1 probability</div>
+</div>
+</div>
+<p>Use x=(2,1), y=0, w=(1.2,0.8), b=−0.5, learning rate η=0.1.</p>
+<ol>
+<li>Forward score: z = 1.2(2)+0.8(1)−0.5 = 2.7.</li>
+<li>Probability: p = σ(2.7) ≈ 0.937.</li>
+<li>Error signal: p−y = 0.937.</li>
+<li>Gradients: ∂ℓ/∂w = (0.937)(2,1) = (1.874,0.937), ∂ℓ/∂b=0.937.</li>
+<li>Update: w ← w−η∇w, b ← b−η∂ℓ/∂b.</li>
+</ol>
+<div class="math">w ≈ (1.013, 0.706),   b ≈ −0.594</div>
+<p>The next prediction for the same negative example decreases, which is exactly the corrective direction we wanted.</p>
+<div class="predict-first"><strong>Predict first.</strong> If a negative example has p=0.94, should the next update raise or lower its logit?</div><h3>Interactive one-step trainer</h3>
+<p>The controls below start from exactly the numbers you just worked through, so your first click should reproduce the hand computation line by line. Change one value at a time to see what each part of the update does.</p>
+<div class="trainer-grid interactive-only">
+<div><label for="trainX1">x₁</label><input id="trainX1" step="0.1" type="number" value="2"/></div>
+<div><label for="trainX2">x₂</label><input id="trainX2" step="0.1" type="number" value="1"/></div>
+<div><label for="trainY">true label y</label><select id="trainY"><option value="1">1</option><option selected="" value="0">0</option></select></div>
+<div><label for="trainW1">w₁</label><input id="trainW1" step="0.1" type="number" value="1.2"/></div>
+<div><label for="trainW2">w₂</label><input id="trainW2" step="0.1" type="number" value="0.8"/></div>
+<div><label for="trainB">b</label><input id="trainB" step="0.1" type="number" value="-0.5"/></div>
+<div><label for="trainEta">learning rate η</label><input id="trainEta" step="0.01" type="number" value="0.1"/></div>
+</div>
+<button class="interactive-only" onclick="oneStep()" type="button">Perform one gradient step</button>
+<button class="interactive-only" onclick="resetStep()" type="button">Reset to the worked example</button>
+<div aria-live="polite" class="output" id="stepOut">Choose “Perform one gradient step” to reproduce the five lines above.</div>
+<p class="small">Each click writes the updated parameters back into the boxes, so you can click repeatedly and watch this one part being driven toward its label. Worth noticing: on a <em>single</em> example the loss falls no matter how large η is, because there is nothing pulling the other way — the update just pushes the logit further in the one direction that helps. Overshoot needs examples that disagree, which is what the training run in Unit 11 gives you.</p>
+<div class="checkpoint" data-quiz="q10">
+<fieldset>
+<legend><strong>Checkpoint 10.</strong> In the trainer above, raising η from 0.1 to 5 makes this example’s loss fall <em>faster</em>, not slower. Why is that not evidence that large learning rates are safe?</legend>
+<label class="quiz-option"><input name="q10" type="radio" value="a"/> It is evidence: if the loss falls, the step size was fine.</label>
+<label class="quiz-option"><input name="q10" type="radio" value="b"/> One example has nothing pulling the other way, so pushing its logit further always helps; overshoot appears only when other examples want the parameters somewhere else.</label>
+<label class="quiz-option"><input name="q10" type="radio" value="c"/> Because the sigmoid saturates, so the loss cannot rise for any learning rate.</label>
+<label class="quiz-option"><input name="q10" type="radio" value="d"/> Because the gradient is recomputed after every step.</label>
+</fieldset>
+<button onclick="checkQuiz('q10','b','For a single example the loss decreases monotonically as the logit moves away from the wrong label, so no step is ever too big. A real objective averages over examples that disagree, and there a large step improves some while damaging others. That is why the Unit 11 training run can oscillate and this widget cannot.')" type="button">Check answer</button>
+<div aria-live="polite" class="feedback" id="q10-feedback"></div>
+</div>
+<details class="deep-dive">
+<summary>Learn more: what one gradient step is actually accomplishing</summary>
+<h3>1. Gradient descent does not jump directly to the answer</h3>
+<p>It repeatedly makes local adjustments that reduce the loss. The learning rate η controls how far each step moves.</p>
+<div class="math">w ← w − η∇wJ</div>
+<h3>2. Why subtract the gradient?</h3>
+<p>The gradient points in the direction of steepest increase. Therefore moving in the negative-gradient direction locally decreases the objective.</p>
+<h3>3. The learning rate creates a stability tradeoff</h3>
+<ul>
+<li>Too small: training is stable but slow.</li>
+<li>Reasonable: loss decreases efficiently.</li>
+<li>Too large: updates can overshoot the valley and oscillate or diverge.</li>
+</ul>
+<p>That last row is a statement about a <em>dataset</em>, not about one example. The objective being descended is an average, and its curvature comes from examples pulling in different directions. A step that is too large for the average can still look perfectly good from the point of view of any single example, which is why the one-step widget above cannot show you divergence and the training run in Unit 11 can.</p>
+<div class="mini-example">
+<p>If a negative example receives p=0.94, then p−y≈0.94. The update pushes the weights in a direction that lowers the logit for that example. If the same example had already received p=0.05, the update would be tiny because the model is already doing well.</p>
+</div>
+<div class="key"><strong>Self-scaling behavior:</strong> logistic regression naturally makes larger updates for confidently wrong examples and smaller updates for confidently correct examples.</div>
+</details><div class="takeaway"><strong>If you remember only one thing:</strong> Gradient descent repeatedly nudges parameters downhill; the learning rate controls the size of each nudge.</div><label class="unit-complete"><input class="completeBox" data-unit-id="10" type="checkbox"/> Mark Unit 10 complete</label>
+<nav aria-label="Unit navigation" class="unit-nav"><a href="#u9">← 9. Gradient</a><a href="#u11">11. Batch sizes →</a></nav>
+</section>
+<section data-unit="11" id="u11">
+<h2>11. Full-batch GD, SGD, and mini-batch SGD</h2>
+<div class="unit-meta"><span class="badge">Part 2: Learn the model</span><span>About 8 minutes</span></div>
+<div class="objectives"><strong>Goal:</strong> understand what changes when the batch size changes.</div>
+<table>
+<caption>Three gradient regimes</caption>
+<tr><th scope="col">Method</th><th scope="col">Batch size B</th><th scope="col">Updates per epoch</th><th scope="col">Behavior</th></tr>
+<tr><td>Full-batch GD</td><td>n</td><td>1</td><td>smooth, exact gradient, expensive step</td></tr>
+<tr><td>SGD</td><td>1</td><td>n</td><td>very noisy, cheap update</td></tr>
+<tr><td>Mini-batch SGD</td><td>typically tens to hundreds</td><td>⌈n/B⌉</td><td>practical compromise; parallelizable</td></tr>
+</table>
+<p>A mini-batch gradient is a noisy estimate of the full-data gradient. If the batch is sampled uniformly at random, the estimate is <em>unbiased</em>: its expected value equals the full-data gradient. That is a statement about the average over many batches, not about any single batch, which may point somewhere quite different.</p>
+<h3>Interactive steps-per-epoch calculator</h3>
+<div class="grid2 interactive-only">
+<div><label for="nData">Training examples n</label><input id="nData" min="1" type="number" value="60000"/></div>
+<div><label for="batchSize">Batch size B</label><input id="batchSize" min="1" type="number" value="128"/></div>
+</div>
+<button class="interactive-only" onclick="batchCalc()" type="button">Calculate</button>
+<div aria-live="polite" class="output" id="batchOut">60,000 examples with B=128 gives 469 updates per epoch.</div>
+<div class="diagram-card" id="trainingRun">
+<h3>Interactive training run</h3>
+<p>Everything so far has been one step at a time. Here the whole loop runs: a fixed synthetic dataset of 240 training parts and 120 held-out parts, two standardized features, weights initialized at zero. Choose a batch size and a learning rate, then train and read the loss curves.</p>
+<div class="predict-first"><strong>Predict first.</strong> Before you train: with η = 3.0, will the loss fall faster than with η = 0.5, or not fall at all?</div>
+<div class="trainer-grid interactive-only">
+<div><label for="runEta">Learning rate η: <span id="runEtaLabel">0.50</span></label><input id="runEta" max="3" min="0.01" oninput="document.getElementById('runEtaLabel').textContent=(+this.value).toFixed(2)" step="0.01" type="range" value="0.5"/></div>
+<div><label for="runBatch">Batch size B</label><select id="runBatch"><option value="1">1 (pure SGD)</option><option selected="" value="16">16 (mini-batch)</option><option value="64">64 (mini-batch)</option><option value="240">240 (full batch)</option></select></div>
+<div><label for="runEpochs">Epochs: <span id="runEpochsLabel">20</span></label><input id="runEpochs" max="60" min="1" oninput="document.getElementById('runEpochsLabel').textContent=this.value" step="1" type="range" value="20"/></div>
+</div>
+<button class="interactive-only primary" onclick="trainRun()" type="button">Train</button>
+<svg aria-labelledby="lossTitle lossDesc" id="lossPlot" role="img" viewBox="0 0 520 280">
+<title id="lossTitle">Training and validation loss against epoch</title>
+<desc id="lossDesc">Two curves showing average binary cross-entropy per epoch, one for the training set and one for the held-out set. The numeric summary below the figure reports the same values.</desc>
+<line stroke="#667085" x1="58" x2="500" y1="235" y2="235"></line>
+<line stroke="#667085" x1="58" x2="58" y1="20" y2="235"></line>
+<polyline fill="none" id="trainCurve" points="" stroke="#174ea6" stroke-width="3"></polyline>
+<polyline fill="none" id="valCurve" points="" stroke="#8a4b08" stroke-dasharray="6 4" stroke-width="3"></polyline>
+<text font-size="12" id="lossYMax" x="20" y="26">1.0</text>
+<text font-size="12" x="36" y="239">0</text>
+<text font-size="12" x="250" y="266">epoch</text>
+<text font-size="12" id="lossXMax" x="470" y="253">20</text>
+<text fill="#174ea6" font-size="12" font-weight="700" x="330" y="34">training</text>
+<text fill="#8a4b08" font-size="12" font-weight="700" x="410" y="34">held-out</text>
+</svg>
+<div aria-live="polite" class="output" id="runOut">Choose “Train” to run the loop.</div>
+<p class="plot-caption">Things worth trying: B=1 against B=240 at the same learning rate; η = 3.0 with B=1; and a long run to see the held-out curve flatten while the training curve keeps creeping down.</p>
+</div>
+<div class="warning"><strong>Important:</strong> compare training runs by epochs, data processed, or wall-clock—not by raw step count when batch sizes differ.</div>
+<div class="note">Shuffle the training data each epoch so the same ordered mini-batches do not repeat.</div>
+<div class="checkpoint" data-quiz="q11">
+<fieldset>
+<legend><strong>Checkpoint 11.</strong> Run A uses B = 16 and run B uses B = 512 on the same 60,000-example dataset. After 1,000 updates each, what have they actually seen?</legend>
+<label class="quiz-option"><input name="q11" type="radio" value="a"/> The same amount of data, since both ran 1,000 updates.</label>
+<label class="quiz-option"><input name="q11" type="radio" value="b"/> Run A has seen 16,000 examples and run B has seen 512,000 — about 0.27 versus about 8.5 epochs — so comparing them at equal step counts is meaningless.</label>
+<label class="quiz-option"><input name="q11" type="radio" value="c"/> Run A has seen more data, because small batches update more often.</label>
+</fieldset>
+<button onclick="checkQuiz('q11','b','Step count is not a unit of training. Compare runs by epochs, by examples processed, or by wall-clock time, never by raw updates when the batch size differs.')" type="button">Check answer</button>
+<div aria-live="polite" class="feedback" id="q11-feedback"></div>
+</div>
+<details class="deep-dive">
+<summary>Learn more: why mini-batches are the practical default</summary>
+<h3>1. Full-batch gradient descent</h3>
+<p>Uses every training example before each parameter update. The gradient is exact for the training set, but each step can be expensive for large datasets.</p>
+<h3>2. Stochastic gradient descent</h3>
+<p>Uses one example per update. Each update is cheap, but the direction is noisy because one example may not represent the whole dataset.</p>
+<h3>3. Mini-batch SGD</h3>
+<p>Uses a small group of examples. It reduces noise compared with pure SGD while preserving efficient parallel computation on GPUs and other accelerators.</p>
+<div class="mini-example">
+<p>For n=60,000 and B=128, there are ceil(60,000/128)=469 updates per epoch. If B=1, there are 60,000 updates per epoch. Comparing both runs by “number of steps” would therefore be misleading.</p>
+</div>
+<h3>4. Why smaller batches can look noisy but still work</h3>
+<p>The noise can help training move through flat or narrow regions, while a decaying learning rate can reduce the final jitter near a good solution.</p>
+<h3>5. Why shuffling matters</h3>
+<p>If data are ordered by class or acquisition time, repeatedly using the same ordered batches can create biased updates. Shuffling each epoch helps make mini-batch gradients better approximations of the full-data gradient.</p>
+</details><div class="takeaway"><strong>If you remember only one thing:</strong> Mini-batches balance noisy-but-cheap SGD with smooth-but-expensive full-batch updates.</div><label class="unit-complete"><input class="completeBox" data-unit-id="11" type="checkbox"/> Mark Unit 11 complete</label>
+<nav aria-label="Unit navigation" class="unit-nav"><a href="#u10">← 10. One update</a><a href="#u12">12. Regularization →</a></nav>
+</section>
+<section data-unit="12" id="u12">
+<h2>12. Feature scaling, regularization, and common failure modes</h2>
+<div class="unit-meta"><span class="badge">Part 2: Learn the model</span><span>About 9 minutes</span></div>
+<div class="objectives"><strong>Goal:</strong> know what makes optimization and interpretation stable.</div>
+<h3>Feature scaling</h3>
+<p>If one feature varies from 0–1 and another from 0–100,000, the loss surface can become highly elongated. Gradient descent then needs a smaller learning rate and may zig-zag.</p>
+<div class="key">Standardizing features to comparable scales usually makes optimization easier and makes coefficient magnitude comparisons more meaningful.</div>
+<h3>Regularization</h3>
+<div class="grid2">
+<div class="card">
+<h4>L2 regularization</h4>
+<div class="math">J<sub>reg</sub> = J + λ‖w‖<sub>2</sub><sup>2</sup></div>
+<p>Shrinks weights smoothly; helps control variance; corresponds to a zero-mean Gaussian prior in a MAP view. Some references write λ/2 so that the gradient is exactly λw.</p>
+</div>
+<div class="card">
+<h4>L1 regularization</h4>
+<div class="math">J<sub>reg</sub> = J + λ‖w‖<sub>1</sub></div>
+<p>Can drive some weights exactly to zero, producing sparse models. The objective is no longer differentiable at zero, so solvers use subgradient or proximal methods.</p>
+</div>
+</div>
+<div class="warning"><strong>The bias is normally left out of the penalty.</strong> Shrinking b toward zero pulls the predicted probability at x = 0 toward 0.5, which is a statement about the base rate, not about model complexity. Penalize w, leave b free. For the same reason, standardize the features before choosing λ: an unscaled feature is penalized in whatever units it happens to be measured in.</div>
+<h3>Failure modes</h3>
+<ul>
+<li><strong>Complete separation:</strong> unregularized weights can grow without bound when classes are perfectly separable.</li>
+<li><strong>Multicollinearity:</strong> correlated features can make individual coefficients unstable.</li>
+<li><strong>Class imbalance:</strong> accuracy and a default 0.5 threshold can be misleading.</li>
+<li><strong>Poor calibration:</strong> predicted probabilities can be too confident or too cautious.</li>
+</ul>
+<div class="grad-note"><span class="tag">Going deeper</span>
+<p><strong>Logistic regression is the Bernoulli member of the generalized linear model family.</strong> A GLM has three parts: a distribution for the response, a linear predictor η = wᵀx + b, and a link function connecting the mean of the response to η. Here the response is Bernoulli with mean p, and the link is the logit. That link is <em>canonical</em>, meaning it maps the mean to the natural parameter of the exponential family. Two consequences you have already seen fall out of that: the gradient reduces to Xᵀ(p−y) with no extra factors, and the objective is convex.</p>
+<p>Because the Hessian is available in closed form, the classical solver is not gradient descent but Newton&#8217;s method, which in this setting is known as <strong>iteratively reweighted least squares</strong>: each iteration solves a weighted least-squares problem with weights pᵢ(1−pᵢ). It converges in a handful of iterations on small tabular problems. Deep learning abandons it not because it is worse but because forming and inverting a Hessian is impossible at millions of parameters.</p>
+<p>Two practical consequences of complete separation are worth naming. First, standard errors and confidence intervals become meaningless as the weights diverge. Second, the usual remedies are a penalty (L2, equivalently a Gaussian prior) or <strong>Firth&#8217;s bias-reduced logistic regression</strong>, which adds a Jeffreys-prior penalty and always yields finite estimates. In small-sample clinical and defect data, separation is common rather than exotic.</p>
+</div>
+<details><summary>Advanced: convexity</summary>
+<p>For logistic regression, the BCE objective is convex in w and b. A common Hessian form is XᵀDX/n where D has nonnegative diagonal entries pᵢ(1−pᵢ). Therefore the Hessian is positive semidefinite. This is fundamentally different from a deep network, whose loss surface is generally nonconvex.</p>
+</details>
+<div class="checkpoint" data-quiz="q12">
+<fieldset>
+<legend><strong>Checkpoint 12.</strong> Classes in a training set are perfectly separable by a hyperplane and no regularization is used. What happens to the weights?</legend>
+<label class="quiz-option"><input name="q12" type="radio" value="a"/> They converge quickly, because the problem is easy.</label>
+<label class="quiz-option"><input name="q12" type="radio" value="b"/> Their magnitude grows without bound: the boundary barely moves, but the loss keeps falling as the probabilities are pushed toward 0 and 1, so no finite maximum-likelihood solution exists.</label>
+<label class="quiz-option"><input name="q12" type="radio" value="c"/> They shrink to zero, because the loss is already near zero.</label>
+</fieldset>
+<button onclick="checkQuiz('q12','b','This is complete separation. Every increase in the weight magnitude sharpens the probabilities and lowers the training loss, so the optimum sits at infinity. An L2 penalty or a bias-correcting method such as Firth restores a finite solution.')" type="button">Check answer</button>
+<div aria-live="polite" class="feedback" id="q12-feedback"></div>
+</div>
+<details class="deep-dive">
+<summary>Learn more: generalization, regularization, and when logistic regression misbehaves</summary>
+<h3>1. Training fit is not the same as generalization</h3>
+<p>A model can fit the training set extremely well yet perform poorly on new examples. Regularization deliberately discourages overly extreme parameter values when they are not strongly justified by the data.</p>
+<h3>2. Complete separation</h3>
+<p>If a hyperplane perfectly separates the classes, unregularized logistic regression can keep increasing weight magnitude to make probabilities more extreme. The training loss continues to decrease even though the boundary location may barely change.</p>
+<p>L2 regularization prevents this runaway behavior by penalizing large weights.</p>
+<h3>3. Multicollinearity</h3>
+<p>If two features carry nearly the same information, the model may distribute weight between them in unstable ways. Predictions can remain stable while individual coefficient estimates change dramatically.</p>
+<h3>4. Scaling and optimization</h3>
+<p>Standardization does not magically improve the information content of the data. Its main benefit is numerical: it makes the loss surface less stretched and allows a more balanced learning rate across dimensions.</p>
+<div class="warning"><strong>Common misconception:</strong> regularization is not “reducing accuracy.” Its purpose is to improve expected performance on unseen data by controlling model complexity.</div>
+</details><div class="takeaway"><strong>If you remember only one thing:</strong> Scaling helps optimization; regularization helps control overly large or unstable solutions.</div><label class="unit-complete"><input class="completeBox" data-unit-id="12" type="checkbox"/> Mark Unit 12 complete</label>
+<nav aria-label="Unit navigation" class="unit-nav"><a href="#u11">← 11. Batch sizes</a><a href="#u13">13. Thresholds →</a></nav>
+</section>
+<section data-unit="13" id="u13">
+<h2>13. Decision thresholds, costs, and evaluation</h2>
+<div class="unit-meta"><span class="badge">Part 3: Use the model</span><span>About 11 minutes</span></div>
+<div class="objectives"><strong>Goal:</strong> stop treating 0.5 as a universal decision rule.</div><div class="running-example"><strong>Running example continued.</strong>
+Changing the operational threshold from 0.50 to 0.20 does <em>not</em> retrain the model and does not change p≈0.937. It only changes the rule that converts p into an action.</div>
+<p>The model estimates p. A separate decision policy turns p into an action. If false positives and false negatives have different costs, the best threshold can differ greatly from 0.5.</p>
+<div class="math">If cost(false positive)=c<sub>FP</sub> and cost(false negative)=c<sub>FN</sub>, a simple cost-based threshold is t* = c<sub>FP</sub> / (c<sub>FP</sub> + c<sub>FN</sub>).</div>
+<p>If missing a defect costs 9 times as much as a false alarm, c<sub>FP</sub>=1 and c<sub>FN</sub>=9, giving t*=0.10.</p>
+<p class="small">Two assumptions sit behind that formula and both matter: correct decisions are taken to cost nothing, and the predicted probabilities are taken to be calibrated. If the model is overconfident, the arithmetically optimal threshold is optimal for the wrong probabilities — which is why Unit 14 comes next.</p>
+<div class="predict-first"><strong>Predict first.</strong> If the threshold is lowered, what usually happens to recall? What usually happens to precision?</div><h3>Interactive threshold explorer</h3>
+<p class="small">Toy dataset: 20 held-out cases with fixed predicted probabilities and true labels. Move the threshold, set the two costs, and watch what the decision rule buys and spends.</p>
+<div class="trainer-grid interactive-only">
+<div><label for="threshold">Threshold t: <span id="thresholdLabel">0.50</span></label><input id="threshold" max="0.95" min="0.05" oninput="updateThreshold()" step="0.05" type="range" value="0.50"/></div>
+<div><label for="costFP">Cost of a false alarm c<sub>FP</sub></label><input id="costFP" min="0" oninput="updateThreshold()" step="1" type="number" value="1"/></div>
+<div><label for="costFN">Cost of a missed defect c<sub>FN</sub></label><input id="costFN" min="0" oninput="updateThreshold()" step="1" type="number" value="9"/></div>
+</div>
+<div class="output" id="thresholdOut"></div>
+<table>
+<caption>Useful evaluation measures</caption>
+<tr><th scope="col">Measure</th><th scope="col">Question it answers</th></tr>
+<tr><td>Accuracy</td><td>How often is the final label correct?</td></tr>
+<tr><td>Precision</td><td>Among predicted positives, how many are truly positive?</td></tr>
+<tr><td>Recall</td><td>Among true positives, how many did we catch?</td></tr>
+<tr><td>ROC-AUC</td><td>How well does the score rank positives above negatives across thresholds?</td></tr>
+<tr><td>Log loss / BCE</td><td>How good are the probabilities, including confidence?</td></tr>
+<tr><td>Calibration</td><td>Do cases predicted near p actually occur about p fraction of the time?</td></tr>
+</table>
+<div class="checkpoint" data-quiz="q13">
+<fieldset>
+<legend><strong>Checkpoint 13.</strong> A missed defect costs about 20 times a false alarm. Your model is reasonably calibrated. What should change?</legend>
+<label class="quiz-option"><input name="q13" type="radio" value="a"/> Retrain with a different loss, since 0.5 is built into the model.</label>
+<label class="quiz-option"><input name="q13" type="radio" value="b"/> Leave the trained model alone and lower the operating threshold to roughly c<sub>FP</sub>/(c<sub>FP</sub>+c<sub>FN</sub>) = 1/21 ≈ 0.05.</label>
+<label class="quiz-option"><input name="q13" type="radio" value="c"/> Raise the threshold, so that only high-confidence defects are flagged.</label>
+</fieldset>
+<button onclick="checkQuiz('q13','b','The threshold is a decision-policy knob, not a model parameter. With calibrated probabilities the cost-minimizing cutoff is c_FP/(c_FP+c_FN), so a 20-to-1 cost ratio pushes it far below 0.5 and you accept more false alarms deliberately.')" type="button">Check answer</button>
+<div aria-live="polite" class="feedback" id="q13-feedback"></div>
+</div>
+<div class="grad-note"><span class="tag">Going deeper</span>
+<p><strong>Class weighting and threshold shifting are not the same tool.</strong> Under imbalance you can reweight the loss so that positive examples count w₊ times as much, or you can train normally and move the threshold. They differ in what they damage. Reweighting changes the objective, so the fitted model no longer estimates P(y=1|x); it estimates the probability under a reweighted population, and the output is deliberately miscalibrated for the real one. Threshold shifting leaves the probability model intact and changes only the action.</p>
+<p>If you need calibrated probabilities — for triage, for expected-cost arithmetic, for handing numbers to a human — prefer the threshold. Reweighting earns its place mainly when the positive class is so rare that the optimizer spends almost all its capacity on negatives, or when you care only about the ranking. If you do reweight, the mapping back to calibrated probabilities is a known correction rather than a mystery, and you should apply it before quoting any probability.</p>
+<p>Note also that resampling the training set is reweighting by another name, with the additional cost of either discarding data or duplicating it.</p>
+</div>
+<details class="deep-dive">
+<summary>Learn more: probability estimation and decision policy are separate layers</summary>
+<h3>1. The model produces p; the application chooses the threshold</h3>
+<p>A well-trained logistic model estimates risk. The threshold determines what action to take. Those are different design decisions.</p>
+<h3>2. Why 0.5 is not sacred</h3>
+<p>A threshold of 0.5 is sensible only under particular assumptions, such as roughly equal costs and appropriately calibrated probabilities. In many applications, false negatives and false positives have very different consequences.</p>
+<div class="mini-example">
+<p>If missing a dangerous defect costs nine times more than unnecessarily inspecting a good item, a much lower threshold can be rational. You intentionally accept more false alarms to catch more true defects.</p>
+</div>
+<h3>3. Precision-recall tradeoff</h3>
+<p>Lowering the threshold generally increases recall because more examples are called positive. But precision may fall because more negatives are also included. The “best” tradeoff depends on the application.</p>
+<h3>4. Why accuracy can mislead</h3>
+<p>On a dataset with 99% negatives, a classifier that always predicts negative achieves 99% accuracy while detecting none of the positive cases. Metrics must reflect the actual task.</p>
+<div class="key"><strong>Design principle:</strong> train the probability model first, then design the decision rule using costs, constraints, or operational goals.</div>
+</details><div class="takeaway"><strong>If you remember only one thing:</strong> The model estimates risk; the application chooses the threshold based on costs and goals.</div><label class="unit-complete"><input class="completeBox" data-unit-id="13" type="checkbox"/> Mark Unit 13 complete</label>
+<nav aria-label="Unit navigation" class="unit-nav"><a href="#u12">← 12. Regularization</a><a href="#u14">14. Calibration →</a></nav>
+</section>
+<section data-unit="14" id="u14">
+<h2>14. Calibration: accuracy cannot see confidence quality</h2>
+<div class="unit-meta"><span class="badge">Part 3: Use the model</span><span>About 10 minutes</span></div>
+<div class="objectives"><strong>Goal:</strong> distinguish “correct class” from “trustworthy probability.”</div>
+<div class="running-example"><strong>Running example continued.</strong>
+Our part still has z=2.7 and p≈0.937, and it is still wrong. Suppose the whole model is overconfident in this way. Dividing every logit by T=3 sends this part to σ(0.9)≈0.711. It is still on the wrong side of 0.5, so accuracy does not move at all — but its loss falls from 2.76 to about 1.24, and every other prediction becomes more honest too.</div>
+<p>A classifier can have the same accuracy while changing its confidence dramatically. Temperature scaling makes this visible:</p>
+<div class="math">p = σ(z/T)</div>
+<ul>
+<li>T &lt; 1 makes probabilities sharper/more confident.</li>
+<li>T = 1 leaves the original logits unchanged.</li>
+<li>T &gt; 1 softens probabilities/makes them less confident.</li>
+</ul>
+<p>The sign of z does not change, so the 0.5 class decision does not change. But cross-entropy and calibration can change substantially.</p>
+<h3>Interactive temperature scaling</h3>
+<div class="grid2">
+<div>
+<label for="tempZ">Logit z: <span id="tempZLabel">2.00</span></label>
+<input id="tempZ" max="6" min="-6" oninput="updateTemp()" step="0.1" type="range" value="2"/>
+</div>
+<div>
+<label for="tempT">Temperature T: <span id="tempTLabel">1.00</span></label>
+<input id="tempT" max="4" min="0.2" oninput="updateTemp()" step="0.1" type="range" value="1"/>
+</div>
+</div>
+<div class="output" id="tempOut"></div>
+<h3>Reliability diagram</h3>
+<p>The same temperature is applied to a fixed set of 600 held-out cases whose logits are known. Each dot is one bin, sized by how many cases fell into it: average predicted probability across the bin against the fraction of those cases that were actually positive. Perfect calibration lies on the diagonal. This particular model reports logits three times larger than the evidence supports, so see whether you can find the temperature that repairs it — and watch what happens to log loss when you go past it.</p>
+<svg aria-labelledby="relTitle relDesc" id="reliabilityPlot" role="img" viewBox="0 0 320 300">
+<title id="relTitle">Reliability diagram under temperature scaling</title>
+<desc id="relDesc">Predicted probability on the horizontal axis against observed positive frequency on the vertical axis, with a diagonal reference line. The numeric summary below reports expected calibration error and log loss for the current temperature.</desc>
+<rect fill="#ffffff" height="240" stroke="#d8dfeb" width="240" x="60" y="20"></rect>
+<line stroke="#c4cbd5" stroke-dasharray="5 5" x1="60" x2="300" y1="260" y2="20"></line>
+<polyline fill="none" id="relCurve" points="" stroke="#174ea6" stroke-width="3"></polyline>
+<g id="relPoints"></g>
+<text font-size="12" x="52" y="275">0</text>
+<text font-size="12" x="292" y="275">1</text>
+<text font-size="12" x="120" y="292">predicted probability</text>
+<text font-size="12" x="34" y="264">0</text>
+<text font-size="12" x="34" y="26">1</text>
+</svg>
+<div class="output" id="relOut"></div>
+<div class="key"><strong>Reliability-diagram idea:</strong> among examples predicted around 0.8, roughly 80% should be positive if probabilities are well calibrated.</div>
+<div class="checkpoint" data-quiz="q14">
+<fieldset>
+<legend><strong>Checkpoint 14.</strong> Two models produce identical predicted labels on a test set. One reports probabilities near 0.55, the other near 0.999. What can you conclude?</legend>
+<label class="quiz-option"><input name="q14" type="radio" value="a"/> Their accuracy is identical and their log loss is identical.</label>
+<label class="quiz-option"><input name="q14" type="radio" value="b"/> Their accuracy is identical, but their log loss and calibration differ sharply — the confident model is rewarded when right and punished heavily when wrong.</label>
+<label class="quiz-option"><input name="q14" type="radio" value="c"/> The confident model is better, since higher confidence indicates a better fit.</label>
+</fieldset>
+<button onclick="checkQuiz('q14','b','Accuracy depends only on which side of the threshold each prediction falls. Log loss and calibration depend on the values themselves, which is exactly the information accuracy throws away.')" type="button">Check answer</button>
+<div aria-live="polite" class="feedback" id="q14-feedback"></div>
+</div>
+<div class="grad-note"><span class="tag">Going deeper</span>
+<p><strong>Log loss and the Brier score are proper scoring rules; accuracy is not.</strong> A scoring rule is proper when a forecaster minimizes their expected penalty by reporting their true belief. Under log loss, if the true conditional probability of an event is 0.7, the expected penalty is minimized by reporting exactly 0.7 — reporting 0.9 or 0.5 costs you. Log loss is in fact <em>strictly</em> proper: 0.7 is the unique minimizer. The Brier score, the mean of (p−y)², is also strictly proper.</p>
+<p>Accuracy is not proper. If the true probability is 0.7, your expected accuracy is maximized by reporting 1.0, or 0.71, or anything above the threshold — all identical. A metric that cannot distinguish 0.51 from 0.99 cannot reward honest uncertainty, which is precisely why a model tuned on accuracy alone has no pressure to be calibrated.</p>
+<p>A standard decomposition splits a proper score into <em>calibration</em> (do the stated probabilities match observed frequencies?) and <em>refinement</em> or sharpness (how far from the base rate do they dare to go?). Temperature scaling improves calibration without changing refinement order, which is why it can lower log loss while leaving accuracy and ranking-based measures such as ROC-AUC exactly where they were.</p>
+</div>
+<details class="deep-dive">
+<summary>Learn more: what calibration reveals that accuracy cannot</summary>
+<h3>1. Calibration is about probability meaning</h3>
+<p>If a model says “0.8” on many similar cases, then about 80% of those cases should be positive. That is the central idea of calibration.</p>
+<h3>2. Same accuracy, different trustworthiness</h3>
+<p>Suppose two models make exactly the same class predictions. One gives probabilities around 0.55/0.45; the other gives 0.999/0.001. Their accuracy can be identical, but the second model is much more strongly committed and will be punished heavily when wrong.</p>
+<h3>3. Reliability diagrams</h3>
+<p>Predictions are grouped into bins such as 0.7–0.8. For each bin, compare average predicted probability with observed positive frequency. Perfect calibration lies on the diagonal.</p>
+<h3>4. Temperature scaling</h3>
+<p>Temperature scaling changes the magnitude of logits without changing their sign. Therefore it can soften or sharpen confidence while keeping the class boundary unchanged.</p>
+<div class="warning"><strong>Important:</strong> calibration should be fit on validation data, not on the same training data used to fit the classifier.</div>
+</details><div class="takeaway"><strong>If you remember only one thing:</strong> Accuracy can stay unchanged while probability quality changes—calibration tells whether confidence is trustworthy.</div><label class="unit-complete"><input class="completeBox" data-unit-id="14" type="checkbox"/> Mark Unit 14 complete</label>
+<nav aria-label="Unit navigation" class="unit-nav"><a href="#u13">← 13. Thresholds</a><a href="#u15">15. Softmax →</a></nav>
+</section>
+<section data-unit="15" id="u15">
+<h2>15. Softmax: generalizing logistic regression to multiple classes</h2>
+<div class="unit-meta"><span class="badge">Part 4: Generalize it</span><span>About 9 minutes</span></div>
+<div class="objectives"><strong>Goal:</strong> turn several class scores into one probability distribution.</div>
+<div class="running-example"><strong>Running example continued.</strong>
+Suppose the inspection task is refined from defective versus sound into three mutually exclusive outcomes: sound, surface defect, structural defect. The model now emits three logits instead of one, and our part’s single score 2.7 is replaced by a vector such as (0.4, 2.7, 1.1). Nothing else about the pipeline changes.</div>
+<p>For K mutually exclusive classes, compute one score z<sub>k</sub> per class, then normalize jointly:</p>
+<div class="math">p<sub>k</sub> = exp(z<sub>k</sub>) / Σⱼ exp(zⱼ)</div>
+<p>Every probability is nonnegative and all K probabilities sum to 1. Increasing one class score increases its share and decreases the relative share of the others.</p>
+<div class="predict-first"><strong>Predict first.</strong> If +100 is added to every class logit, will the softmax probabilities change?</div><h3>Why not K independent sigmoids?</h3>
+<p>Independent sigmoids do not force probabilities to sum to 1 and do not create direct competition among mutually exclusive classes. Softmax is the natural coupled model for one-of-K classification.</p>
+<p>That argument is about mutual exclusivity, not about sigmoids being inferior. If a part can carry a surface defect <em>and</em> a structural defect at the same time, the classes are not competing and the labels are not one-of-K. That is a <strong>multi-label</strong> problem, and K independent sigmoids with K binary cross-entropy terms is then the correct model, not a lazy one. Ask what the labels mean before choosing the output layer: one-of-K takes softmax, any-of-K takes independent sigmoids.</p>
+<div class="key"><strong>The binary case is not a separate model.</strong> Sigmoid is softmax with K=2. Write two logits (z₁, z₀) and apply softmax:
+<div class="math">p₁ = e<sup>z₁</sup>/(e<sup>z₁</sup>+e<sup>z₀</sup>) = 1/(1+e<sup>−(z₁−z₀)</sup>) = σ(z₁−z₀)</div>
+Only the <em>difference</em> of the two logits matters, so the two-class softmax carries one redundant parameter. Fixing z₀ = 0 removes the redundancy and recovers exactly the single-logit sigmoid model of Units 2 and 3: σ(z) = softmax([z, 0])₁. Binary logistic regression is the K=2 special case, not a different idea that happens to look similar.</div>
+<h3>Interactive three-class softmax explorer</h3>
+<div class="grid3">
+<div><label for="s1">cat score: <span id="s1Label">3.2</span></label><input id="s1" max="8" min="-5" oninput="updateSoftmax()" step="0.1" type="range" value="3.2"/></div>
+<div><label for="s2">car score: <span id="s2Label">5.1</span></label><input id="s2" max="8" min="-5" oninput="updateSoftmax()" step="0.1" type="range" value="5.1"/></div>
+<div><label for="s3">frog score: <span id="s3Label">-1.7</span></label><input id="s3" max="8" min="-5" oninput="updateSoftmax()" step="0.1" type="range" value="-1.7"/></div>
+</div>
+<div class="output" id="softmaxOut"></div>
+<details><summary>Numerically stable softmax</summary>
+<p>Exponentials can overflow for large logits. Subtract the maximum logit before exponentiating:</p>
+<div class="math">p<sub>k</sub> = exp(z<sub>k</sub>−m) / Σⱼ exp(zⱼ−m), where m = maxⱼ zⱼ</div>
+<p>Subtracting the same constant from every logit does not change softmax probabilities.</p>
+</details>
+<h3>Softmax cross-entropy</h3>
+<p>If the correct class is c, the one-example loss is:</p>
+<div class="math">ℓ = −log p<sub>c</sub></div>
+<p>If all K scores are equal at initialization, p<sub>c</sub>=1/K and the loss is log K. For K=10 classes, that is log(10)≈2.303.</p>
+<div class="checkpoint" data-quiz="q15">
+<fieldset>
+<legend><strong>Checkpoint 15.</strong> A three-class model has logits (1.0, 2.0, 3.0). Adding 100 to every logit, and separately adding 100 only to the third, have what effect?</legend>
+<label class="quiz-option"><input name="q15" type="radio" value="a"/> Both leave the probabilities unchanged, because softmax normalizes.</label>
+<label class="quiz-option"><input name="q15" type="radio" value="b"/> Adding 100 to all three leaves the probabilities unchanged; adding 100 only to the third drives its probability to essentially 1.</label>
+<label class="quiz-option"><input name="q15" type="radio" value="c"/> Both drive the third class to probability 1.</label>
+</fieldset>
+<button onclick="checkQuiz('q15','b','Softmax depends only on logit differences. A shared shift cancels in the ratio — which is why subtracting the maximum is numerically safe — while a shift applied to one logit changes the differences and therefore the distribution.')" type="button">Check answer</button>
+<div aria-live="polite" class="feedback" id="q15-feedback"></div>
+</div>
+<div class="grad-note"><span class="tag">Going deeper</span>
+<p><strong>The stable implementation is one expression, not two steps.</strong> Combining the max-subtraction trick with the logarithm gives the log-sum-exp form of the loss for true class c:</p>
+<div class="math">ℓ = −z<sub>c</sub> + m + log Σⱼ e<sup>zⱼ−m</sup>,  where m = maxⱼ zⱼ</div>
+<p>No probability is ever formed, so nothing underflows and nothing overflows. This is the multiclass counterpart of the softplus expression in Unit 7, and it is what a library <code>CrossEntropyLoss</code> computes internally — which is why it takes logits and why applying softmax yourself before calling it is a bug rather than a style choice.</p>
+<p>The gradient generalizes just as cleanly. With one-hot target vector y, the derivative of the loss with respect to the logit vector is</p>
+<div class="math">∂ℓ/∂z = p − y</div>
+<p>the same expression as the binary case, now read componentwise. Every structural claim in Unit 9 survives verbatim.</p>
+</div>
+<details class="deep-dive">
+<summary>Learn more: softmax as competing evidence among classes</summary>
+<h3>1. One logit per class</h3>
+<p>For K classes, the model computes K scores. Each score measures support for one class relative to the others.</p>
+<h3>2. Exponentiation makes values positive</h3>
+<p>Exponentials convert any real logit into a positive quantity. Dividing by the total then converts those quantities into a probability distribution that sums to 1.</p>
+<h3>3. Softmax is competitive</h3>
+<p>If one class score rises while all others stay fixed, that class receives a larger share of the total probability mass and the others receive smaller shares.</p>
+<div class="mini-example">
+<p>With logits (3.2, 5.1, −1.7), the class with score 5.1 dominates because e<sup>5.1</sup> is much larger than the other exponentials. After normalization, the probabilities still sum to 1.</p>
+</div>
+<h3>4. Why subtracting the maximum is safe</h3>
+<p>Softmax depends only on logit differences. Adding or subtracting the same constant from all logits leaves every probability unchanged. This allows the stable implementation that subtracts the maximum before exponentiation.</p>
+<h3>5. Softmax cross-entropy has the same basic logic as BCE</h3>
+<p>The loss is the negative log probability assigned to the correct class. If the model puts high probability on the true class, loss is small. If it gives the true class almost zero probability, loss is large.</p>
+</details><div class="takeaway"><strong>If you remember only one thing:</strong> Softmax converts competing class logits into one probability distribution whose values sum to 1.</div><label class="unit-complete"><input class="completeBox" data-unit-id="15" type="checkbox"/> Mark Unit 15 complete</label>
+<nav aria-label="Unit navigation" class="unit-nav"><a href="#u14">← 14. Calibration</a><a href="#u16">16. One neuron →</a></nav>
+</section>
+<section data-unit="16" id="u16">
+<h2>16. Logistic regression is one neuron</h2>
+<div class="unit-meta"><span class="badge">Part 4: Generalize it</span><span>About 7 minutes</span></div>
+<div class="objectives"><strong>Goal:</strong> connect every logistic-regression component directly to deep learning.</div>
+<div class="running-example"><strong>Running example, closed.</strong>
+One part, x=(2,1), carried the whole tutorial: a score of 2.7, a probability of 0.937, a true label of 0, a loss of 2.76, an error signal of +0.937, a gradient of (1.874, 0.937), and an update to w≈(1.013, 0.706). Every one of those steps exists unchanged inside a deep network. What changes is that x is no longer the raw features but the output of earlier layers, and p−y is no longer the end of the backward pass but the beginning of it.</div>
+<div aria-label="One neuron computation" class="flow">
+<span>x</span><b>→</b><span>weighted sum z=wᵀx+b</span><b>→</b><span>sigmoid</span><b>→</b><span>p</span><b>→</b><span>BCE</span>
+</div>
+<p>Training adds the backward pass:</p>
+<div aria-label="Training loop" class="flow">
+<span>forward</span><b>→</b><span>loss</span><b>→</b><span>backward</span><b>→</b><span>update</span>
+</div>
+<table>
+<caption>What carries directly into deep learning</caption>
+<tr><th scope="col">Logistic regression</th><th scope="col">Deep-network counterpart</th></tr>
+<tr><td>z = wᵀx+b</td><td>linear / affine layer</td></tr>
+<tr><td>sigmoid</td><td>activation function</td></tr>
+<tr><td>BCE</td><td>task loss</td></tr>
+<tr><td>p−y</td><td>local error signal / upstream δ</td></tr>
+<tr><td>gradient = error × input</td><td>backprop weight gradient</td></tr>
+<tr><td>mini-batch SGD</td><td>standard neural-network training loop</td></tr>
+<tr><td>softmax + cross-entropy</td><td>common multiclass output layer</td></tr>
+</table>
+<div class="diagram-card" id="neuronTrainingDiagram">
+<h3>Logistic regression as one trainable neuron</h3>
+<p>This diagram combines the forward pass and the learning signal in one view.</p>
+<div aria-label="Inputs are weighted and summed with a bias to form z; sigmoid converts z to p; binary cross-entropy compares p with y; p minus y is backpropagated; the gradient updates weights and bias." class="training-loop" role="img">
+<div class="training-node">Inputs<br/>x₁,x₂,…,xₙ</div>
+<div class="training-arrow">→</div>
+<div class="training-node">Weighted sum<br/>z=wᵀx+b</div>
+<div class="training-arrow">→</div>
+<div class="training-node">Sigmoid<br/>p=σ(z)</div>
+<div class="training-arrow">→</div>
+<div class="training-node">BCE<br/>compare p with y</div>
+</div>
+<div aria-label="The loss produces p minus y, which combines with the input to make the gradient; gradient descent updates weights and bias, then the next forward pass begins." class="training-loop" role="img">
+<div class="training-node">Error signal<br/>p−y</div>
+<div class="training-arrow">→</div>
+<div class="training-node">Gradient<br/>(p−y)x</div>
+<div class="training-arrow">→</div>
+<div class="training-node">Update<br/>w,b</div>
+<div class="training-arrow">→</div>
+<div class="training-node">Next forward pass</div>
+</div>
+<div class="key"><strong>Neural-network interpretation:</strong> logistic regression is a linear layer + sigmoid activation + BCE loss + backpropagation + gradient-based optimization.</div>
+</div><div class="key"><strong>Big picture:</strong> logistic regression is not a historical detour. It is the smallest complete system in which students can understand forward computation, probabilistic loss, backpropagation, batching, learning rate, regularization, thresholds, and calibration.</div>
+<div class="checkpoint" data-quiz="q16">
+<fieldset>
+<legend><strong>Checkpoint 16.</strong> In a deep network, a hidden weight gradient is δ times the activation feeding that weight. How does this relate to (p−y)x?</legend>
+<label class="quiz-option"><input name="q16" type="radio" value="a"/> It is a different rule; (p−y)x applies only to logistic regression.</label>
+<label class="quiz-option"><input name="q16" type="radio" value="b"/> It is the same rule: p−y is the output-layer δ and x is the input feeding the weight; depth only changes how δ is computed as it is propagated backward.</label>
+<label class="quiz-option"><input name="q16" type="radio" value="c"/> It is the same rule only when the hidden activation is a sigmoid.</label>
+</fieldset>
+<button onclick="checkQuiz('q16','b','The structural form error times input is preserved at every layer. What depth adds is the chain of factors that produce δ at each hidden layer; the shape of the weight gradient does not change.')" type="button">Check answer</button>
+<div aria-live="polite" class="feedback" id="q16-feedback"></div>
+</div>
+<details class="deep-dive">
+<summary>Learn more: why this entire topic is the foundation of deep learning</summary>
+<h3>1. Logistic regression already contains the full learning loop</h3>
+<p>Even with one neuron, students encounter every core component of a neural network:</p>
+<ul>
+<li>weighted inputs;</li>
+<li>bias;</li>
+<li>activation function;</li>
+<li>probabilistic output;</li>
+<li>loss function;</li>
+<li>backpropagated gradient;</li>
+<li>learning rate;</li>
+<li>mini-batches;</li>
+<li>regularization;</li>
+<li>validation and calibration.</li>
+</ul>
+<h3>2. Deep networks simply repeat and compose these operations</h3>
+<p>Instead of one affine transformation followed by one activation, a deep network stacks many transformations. The chain rule must then propagate an error signal through many layers.</p>
+<h3>3. “Error × input” survives</h3>
+<p>For a dense layer, a weight gradient still has the same structural form: an error signal arriving from downstream multiplied by the activation/input that fed the weight.</p>
+<h3>4. Output layers reuse the same probability ideas</h3>
+<ul>
+<li>Binary classification: one logit + sigmoid + BCE.</li>
+<li>Multiclass classification: K logits + softmax + cross-entropy.</li>
+</ul>
+<div class="key"><strong>Final perspective:</strong> if you deeply understand logistic regression, you already understand the skeleton of neural-network training. Deep learning adds depth, representation learning, and more complicated optimization—but not a completely different learning principle.</div>
+</details><div class="takeaway"><strong>If you remember only one thing:</strong> Logistic regression is the smallest complete neural-network training system: forward, loss, backward, update.</div><label class="unit-complete"><input class="completeBox" data-unit-id="16" type="checkbox"/> Mark Unit 16 complete</label>
+<nav aria-label="Unit navigation" class="unit-nav"><a href="#u15">← 15. Softmax</a><a href="#review">Final review →</a></nav>
+</section>
+<section id="review">
+<h2>Final review: can you reconstruct the whole model?</h2>
+<p>Try to answer these before opening the solutions.</p>
+<ol>
+<li>Why is linear regression not a principled probability model for binary labels?</li>
+<li>What does z=wᵀx+b represent?</li>
+<li>Why does σ(z) map naturally to a binary probability?</li>
+<li>Where is the p=0.5 decision boundary?</li>
+<li>What is logistic regression linear in?</li>
+<li>Why does BCE follow from the Bernoulli model?</li>
+<li>Why is ∂ℓ/∂z = p−y such an important simplification?</li>
+<li>How does batch size change optimization behavior?</li>
+<li>Why can threshold 0.5 be inappropriate?</li>
+<li>What does calibration measure?</li>
+<li>How does softmax generalize logistic regression?</li>
+<li>Why is logistic regression legitimately a neural-network model?</li>
+<li>In what sense is the sigmoid model a special case of softmax rather than a separate model?</li>
+<li>When are K independent sigmoids the correct output layer instead of softmax?</li>
+<li>Why can two models with identical accuracy deserve very different trust?</li>
+</ol>
+<details><summary>Review solutions</summary>
+<ol>
+<li>Linear outputs are unbounded and OLS assumes a Gaussian observation model rather than Bernoulli labels.</li>
+<li>A signed linear evidence/logit score for class 1.</li>
+<li>It maps every real number smoothly and monotonically into (0,1) and is the inverse of log-odds.</li>
+<li>wᵀx+b=0.</li>
+<li>Log-odds.</li>
+<li>Negative Bernoulli log-likelihood produces BCE.</li>
+<li>It gives a simple, strong error signal that becomes “error × input” for weight gradients.</li>
+<li>Small batches give noisier, cheaper updates; large batches give smoother, more expensive updates.</li>
+<li>Different error costs imply different optimal action thresholds.</li>
+<li>Whether predicted probabilities correspond to observed frequencies.</li>
+<li>It assigns a logit to each mutually exclusive class and normalizes exponentials into one distribution.</li>
+<li>It is a linear neuron + sigmoid + probabilistic loss trained by gradient-based optimization.</li>
+<li>Softmax over two logits depends only on their difference, so fixing the second logit at zero recovers σ(z) exactly. Binary is K=2 with the redundant parameter removed.</li>
+<li>When labels can co-occur, so the problem is any-of-K rather than one-of-K. Softmax would impose a competition that does not exist.</li>
+<li>Accuracy sees only which side of the threshold a prediction falls on. Calibration and log loss see the probability itself, which is what a downstream cost calculation or a human reader actually uses.</li>
+</ol>
+</details>
+<h3>Formula sheet</h3>
+<div class="math">
+z = wᵀx+b<br/>
+p = σ(z)=1/(1+e<sup>−z</sup>)<br/>
+log[p/(1−p)] = z<br/>
+BCE: ℓ = −[y log p +(1−y)log(1−p)]<br/>
+∂ℓ/∂z = p−y<br/>
+∂ℓ/∂w = (p−y)x<br/>
+w ← w−η∇wJ<br/>
+softmax: p<sub>k</sub>=e<sup>z<sub>k</sub></sup>/Σⱼe<sup>zⱼ</sup><br/>
+multiclass CE: ℓ = −log p<sub>correct</sub><br/>
+σ(z) = softmax([z,0])₁<br/>
+stable BCE: ℓ = max(z,0) − zy + log(1+e<sup>−|z|</sup>)<br/>
+stable CE: ℓ = −z<sub>c</sub> + m + log Σⱼ e<sup>zⱼ−m</sup><br/>
+cost threshold: t* = c<sub>FP</sub>/(c<sub>FP</sub>+c<sub>FN</sub>)
+</div>
+</section><section id="conceptmap">
+<h2>One-screen concept map</h2>
+<p>Use this as your final mental model. Every major idea in the tutorial fits into this pipeline.</p>
+<div aria-label="Features produce a logit, sigmoid produces probability, cross-entropy measures error, p minus y forms the error signal, gradient is error times input, parameters are updated, and a decision threshold converts probability to an action." class="concept-map" role="img">
+<div class="concept-node">Features<br/>x</div><div class="concept-arrow">→</div>
+<div class="concept-node">Logit<br/>z=wᵀx+b</div><div class="concept-arrow">→</div>
+<div class="concept-node">Probability<br/>p=σ(z)</div><div class="concept-arrow">→</div>
+<div class="concept-node">BCE<br/>loss</div>
+</div>
+<div aria-label="Loss produces p minus y, then error times input, then a gradient-descent update, then the next forward pass." class="concept-map" role="img">
+<div class="concept-node">Error signal<br/>p−y</div><div class="concept-arrow">→</div>
+<div class="concept-node">Gradient<br/>(p−y)x</div><div class="concept-arrow">→</div>
+<div class="concept-node">Update<br/>w←w−η∇J</div><div class="concept-arrow">→</div>
+<div class="concept-node">Next forward pass</div>
+</div>
+<div class="grid2">
+<div class="card"><h3>Binary classification</h3><p><strong>One logit → sigmoid → BCE</strong></p></div>
+<div class="card"><h3>Multiclass classification</h3><p><strong>K logits → softmax → cross-entropy</strong></p></div>
+</div>
+<div class="key"><strong>The bridge to deep learning:</strong> deeper networks change how the logits are produced, but the forward → loss → backward → update logic remains the same.</div>
+<div class="diagram-card" id="mustKnowTable">
+<h3>What You Must Know</h3>
+<p><strong>If you can explain every row of this table without notes, you understand the lecture.</strong></p>
+<table class="mustknow">
+<caption>Core concepts, equations, meanings, and common mistakes</caption>
+<tr><th scope="col">Concept</th><th scope="col">Equation / rule</th><th scope="col">Meaning</th><th scope="col">Common mistake</th></tr>
+<tr><td>Linear score</td><td>z=wᵀx+b</td><td>Evidence/logit for class 1</td><td>Calling z a probability</td></tr>
+<tr><td>Sigmoid</td><td>p=σ(z)</td><td>Converts evidence into probability</td><td>Thinking confidence guarantees correctness</td></tr>
+<tr><td>Boundary</td><td>z=0</td><td>p=0.5 under the standard rule</td><td>Assuming 0.5 is always the best operational threshold</td></tr>
+<tr><td>Log-odds</td><td>log[p/(1−p)]=z</td><td>The quantity modeled linearly</td><td>Assuming probability changes linearly with x</td></tr>
+<tr><td>BCE</td><td>−[y log p+(1−y)log(1−p)]</td><td>Negative Bernoulli log-likelihood</td><td>Treating BCE as an arbitrary heuristic</td></tr>
+<tr><td>Error signal</td><td>p−y</td><td>Direction and size of correction at the logit</td><td>Confusing it with the full weight gradient</td></tr>
+<tr><td>Weight gradient</td><td>(p−y)x</td><td>Error × input</td><td>Forgetting the feature value</td></tr>
+<tr><td>Update</td><td>w←w−η∇J</td><td>Gradient-descent learning step</td><td>Thinking a larger η is always better</td></tr>
+<tr><td>Threshold</td><td>predict 1 if p&gt;t</td><td>Turns probability into action</td><td>Confusing decision policy with model training</td></tr>
+<tr><td>Calibration</td><td>predicted ≈ observed frequency</td><td>Whether probability values are trustworthy</td><td>Confusing calibration with accuracy</td></tr>
+<tr><td>Softmax</td><td>eᶻᵏ/Σⱼeᶻʲ</td><td>Multiclass probability distribution</td><td>Treating mutually exclusive classes as independent sigmoids</td></tr>
+<tr><td>Neural-network link</td><td>forward→loss→backward→update</td><td>The same training loop used at greater depth</td><td>Thinking logistic regression is unrelated to deep learning</td></tr>
+</table>
+</div></section><section id="mastery">
+<h2>End-of-tutorial mastery check</h2>
+<p>Answer without scrolling back if possible. The first eight questions are automatically scored; the distractors are written around mistakes that are genuinely easy to make, so read all of the options. The last four are short-answer self-checks: write your answer, reveal the model answer, then mark whether you had the idea. Your answers are kept in this browser, so you can close the page and come back.</p>
+<div aria-live="polite" class="score-card">
+<strong>Your mastery score:</strong> <span class="big-number" id="masteryScore">0 / 12</span>
+<div class="small" id="masteryProgressNote">Nothing attempted yet.</div>
+<div class="small">8 automatically scored questions and 4 self-rated short answers. The self-rated four depend on your own honesty, so treat the score as a study guide rather than a grade.</div>
+</div>
+<div class="mastery-q" data-mq="1">
+<fieldset>
+<legend><h3>1. A colleague ranks cases by z=wᵀx+b instead of by p and gets exactly the same ordering. So why bother with the sigmoid at all?</h3></legend>
+<label class="quiz-option"><input name="mq1" type="radio" value="a"/> The ordering is the same, but z cannot be combined with costs, compared across models, or checked against observed frequencies — a probability can.</label>
+<label class="quiz-option"><input name="mq1" type="radio" value="b"/> The ordering is not actually the same, because the sigmoid is nonlinear.</label>
+<label class="quiz-option"><input name="mq1" type="radio" value="c"/> Without the sigmoid the model would not be trainable by gradient descent.</label>
+<label class="quiz-option"><input name="mq1" type="radio" value="d"/> The sigmoid is needed to make the decision boundary linear.</label>
+</fieldset>
+<button onclick="checkMasteryMC(1,'a','The sigmoid is monotone, so ranking is untouched — that is exactly why ROC-AUC is unchanged by it. What the sigmoid buys is meaning: an expected-cost calculation, a calibration check, and a number a human can act on all require a probability scale.')" type="button">Check answer</button>
+<div aria-live="polite" class="feedback" id="mq1fb"></div>
+</div>
+<div class="mastery-q" data-mq="2">
+<fieldset>
+<legend><h3>2. An example sits exactly at z=0 and its true label is y=1. What is its contribution to the gradient?</h3></legend>
+<label class="quiz-option"><input name="mq2" type="radio" value="a"/> Zero, because z=0 is the boundary.</label>
+<label class="quiz-option"><input name="mq2" type="radio" value="b"/> p−y = −0.5 times its feature vector, one of the larger contributions in the dataset.</label>
+<label class="quiz-option"><input name="mq2" type="radio" value="c"/> Undefined, because the loss is not differentiable at the boundary.</label>
+<label class="quiz-option"><input name="mq2" type="radio" value="d"/> Small, because the sigmoid derivative vanishes at z=0.</label>
+</fieldset>
+<button onclick="checkMasteryMC(2,'b','Being on the boundary means maximum uncertainty, not zero learning signal. p=0.5 gives an error of −0.5, and the sigmoid derivative is at its largest here, not its smallest.')" type="button">Check answer</button>
+<div aria-live="polite" class="feedback" id="mq2fb"></div>
+</div>
+<div class="mastery-q" data-mq="3">
+<fieldset>
+<legend><h3>3. You deploy the model at threshold t=0.8 rather than 0.5. Is the decision boundary still a hyperplane?</h3></legend>
+<label class="quiz-option"><input name="mq3" type="radio" value="a"/> No: any threshold other than 0.5 produces a curved boundary.</label>
+<label class="quiz-option"><input name="mq3" type="radio" value="b"/> Yes: the rule p≥0.8 is equivalent to wᵀx+b ≥ log(0.8/0.2), the same hyperplane shifted by a constant.</label>
+<label class="quiz-option"><input name="mq3" type="radio" value="c"/> Yes, but only because the sigmoid is symmetric about 0.5.</label>
+<label class="quiz-option"><input name="mq3" type="radio" value="d"/> No: changing the threshold changes b, so the model must be retrained.</label>
+</fieldset>
+<button onclick="checkMasteryMC(3,'b','The sigmoid is monotone, so thresholding p is the same as thresholding z. Every threshold corresponds to the level set z = logit(t), which is a parallel shift of the same hyperplane. Nothing is retrained and nothing curves.')" type="button">Check answer</button>
+<div aria-live="polite" class="feedback" id="mq3fb"></div>
+</div>
+<div class="mastery-q" data-mq="4">
+<fieldset>
+<legend><h3>4. A fitted coefficient is wⱼ = 0.7 on a standardized feature. Which reading is correct?</h3></legend>
+<label class="quiz-option"><input name="mq4" type="radio" value="a"/> A one-unit increase in xⱼ raises the probability by about 0.7.</label>
+<label class="quiz-option"><input name="mq4" type="radio" value="b"/> A one-standard-deviation increase in xⱼ multiplies the odds by about 2.01, with the effect on probability depending on where you start.</label>
+<label class="quiz-option"><input name="mq4" type="radio" value="c"/> xⱼ is about twice as important as a feature with coefficient 0.35, on any scale.</label>
+<label class="quiz-option"><input name="mq4" type="radio" value="d"/> A one-standard-deviation increase in xⱼ raises the log-odds by about 2.01.</label>
+</fieldset>
+<button onclick="checkMasteryMC(4,'b','Coefficients are additive in log-odds and therefore multiplicative in odds: e to the 0.7 is about 2.01. Because the feature was standardized, the unit is one standard deviation. The change in probability is not constant, and coefficient magnitudes are only loosely a ranking of importance.')" type="button">Check answer</button>
+<div aria-live="polite" class="feedback" id="mq4fb"></div>
+</div>
+<div class="mastery-q" data-mq="5">
+<fieldset>
+<legend><h3>5. Which assumption is what lets the dataset log-likelihood be written as a <em>sum</em> over examples?</h3></legend>
+<label class="quiz-option"><input name="mq5" type="radio" value="a"/> That the features are independent of one another.</label>
+<label class="quiz-option"><input name="mq5" type="radio" value="b"/> That the labels are conditionally independent given the features and the parameters.</label>
+<label class="quiz-option"><input name="mq5" type="radio" value="c"/> That the labels are Bernoulli distributed.</label>
+<label class="quiz-option"><input name="mq5" type="radio" value="d"/> That the training set is balanced.</label>
+</fieldset>
+<button onclick="checkMasteryMC(5,'b','The Bernoulli assumption gives the form of each single-example term. It is conditional independence across examples that turns the joint likelihood into a product, and the logarithm then turns that product into a sum. Feature independence is a different assumption entirely, and is not required here.')" type="button">Check answer</button>
+<div aria-live="polite" class="feedback" id="mq5fb"></div>
+</div>
+<div class="mastery-q" data-mq="6">
+<fieldset>
+<legend><h3>6. For sigmoid output with binary cross-entropy, which expression is ∂ℓ/∂z, and which is ∂ℓ/∂p?</h3></legend>
+<label class="quiz-option"><input name="mq6" type="radio" value="a"/> ∂ℓ/∂z = p−y and ∂ℓ/∂p = (p−y)/[p(1−p)].</label>
+<label class="quiz-option"><input name="mq6" type="radio" value="b"/> ∂ℓ/∂z = (p−y)/[p(1−p)] and ∂ℓ/∂p = p−y.</label>
+<label class="quiz-option"><input name="mq6" type="radio" value="c"/> Both equal p−y.</label>
+<label class="quiz-option"><input name="mq6" type="radio" value="d"/> ∂ℓ/∂z = p(1−p) and ∂ℓ/∂p = p−y.</label>
+</fieldset>
+<button onclick="checkMasteryMC(6,'a','Differentiating the loss with respect to p gives (p−y)/[p(1−p)]. Multiplying by the sigmoid derivative p(1−p) cancels the denominator and leaves p−y at the logit. The clean form belongs to z, not to p — which is the whole reason the two are paired.')" type="button">Check answer</button>
+<div aria-live="polite" class="feedback" id="mq6fb"></div>
+</div>
+<div class="mastery-q" data-mq="7">
+<fieldset>
+<legend><h3>7. Your model is badly overconfident. You compute the cost-optimal threshold as c<sub>FP</sub>/(c<sub>FP</sub>+c<sub>FN</sub>) and deploy it. What is the flaw?</h3></legend>
+<label class="quiz-option"><input name="mq7" type="radio" value="a"/> There is none; the formula holds for any model.</label>
+<label class="quiz-option"><input name="mq7" type="radio" value="b"/> The formula assumes the probabilities are calibrated, so applying it to overconfident output optimizes against numbers that do not mean what they claim.</label>
+<label class="quiz-option"><input name="mq7" type="radio" value="c"/> The formula is only valid at 0.5.</label>
+<label class="quiz-option"><input name="mq7" type="radio" value="d"/> Costs cannot be used unless the classes are balanced.</label>
+</fieldset>
+<button onclick="checkMasteryMC(7,'b','The derivation compares expected costs computed from p. If p is systematically too extreme, the expected costs are wrong and so is the resulting cut-off. Calibrate on validation data first, then apply the cost rule.')" type="button">Check answer</button>
+<div aria-live="polite" class="feedback" id="mq7fb"></div>
+</div>
+<div class="mastery-q" data-mq="8">
+<fieldset>
+<legend><h3>8. A part can carry a surface defect and a structural defect simultaneously. Which output layer is correct?</h3></legend>
+<label class="quiz-option"><input name="mq8" type="radio" value="a"/> Softmax over three classes, since softmax is always the multiclass choice.</label>
+<label class="quiz-option"><input name="mq8" type="radio" value="b"/> Two independent sigmoids with two binary cross-entropy terms, because the labels are not mutually exclusive.</label>
+<label class="quiz-option"><input name="mq8" type="radio" value="c"/> Softmax, followed by a threshold applied to each class probability.</label>
+<label class="quiz-option"><input name="mq8" type="radio" value="d"/> One sigmoid, since there are only two defect types.</label>
+</fieldset>
+<button onclick="checkMasteryMC(8,'b','Softmax enforces competition and a total of 1, which is exactly wrong when labels can co-occur. Any-of-K labels take independent sigmoids; one-of-K labels take softmax. The question to ask is what the labels mean, not how many there are.')" type="button">Check answer</button>
+<div aria-live="polite" class="feedback" id="mq8fb"></div>
+</div>
+
+<div class="mastery-q" data-short="9">
+<h3>9. Short answer: If z=3, is the model necessarily correct? Explain.</h3>
+<label for="sa9">Your answer</label>
+<textarea id="sa9" rows="3" style="width:100%;padding:.6rem;border:1px solid #aab6c7;border-radius:8px"></textarea>
+<button onclick="toggleAnswer('ans9')" type="button">Show / hide model answer</button>
+<div class="mastery-answer" hidden="" id="ans9"><strong>Model answer:</strong> No. z=3 means the model is confident in class 1 because σ(3)≈0.95, but confidence is not the same as correctness.</div>
+<div class="self-rate"><button onclick="rateShort(9,true)" type="button">I had this idea</button><button onclick="rateShort(9,false)" type="button">I need review</button></div>
+</div>
+<div class="mastery-q" data-short="10">
+<h3>10. Short answer: Why does BCE punish a confident mistake so strongly?</h3>
+<label for="sa10">Your answer</label>
+<textarea id="sa10" rows="3" style="width:100%;padding:.6rem;border:1px solid #aab6c7;border-radius:8px"></textarea>
+<button onclick="toggleAnswer('ans10')" type="button">Show / hide model answer</button>
+<div class="mastery-answer" hidden="" id="ans10"><strong>Model answer:</strong> BCE is the negative log probability assigned to the event that actually occurred. If the model assigns almost zero probability to reality, −log(probability) becomes very large.</div>
+<div class="self-rate"><button onclick="rateShort(10,true)" type="button">I had this idea</button><button onclick="rateShort(10,false)" type="button">I need review</button></div>
+</div>
+<div class="mastery-q" data-short="11">
+<h3>11. Short answer: If y=1 and p=0.98, should the gradient update be large or small? Why?</h3>
+<label for="sa11">Your answer</label>
+<textarea id="sa11" rows="3" style="width:100%;padding:.6rem;border:1px solid #aab6c7;border-radius:8px"></textarea>
+<button onclick="toggleAnswer('ans11')" type="button">Show / hide model answer</button>
+<div class="mastery-answer" hidden="" id="ans11"><strong>Model answer:</strong> Small, because p−y=−0.02. The prediction is already confidently correct, so only a small correction is needed.</div>
+<div class="self-rate"><button onclick="rateShort(11,true)" type="button">I had this idea</button><button onclick="rateShort(11,false)" type="button">I need review</button></div>
+</div>
+<div class="mastery-q" data-short="12">
+<h3>12. Short answer: What does calibration mean in one sentence?</h3>
+<label for="sa12">Your answer</label>
+<textarea id="sa12" rows="3" style="width:100%;padding:.6rem;border:1px solid #aab6c7;border-radius:8px"></textarea>
+<button onclick="toggleAnswer('ans12')" type="button">Show / hide model answer</button>
+<div class="mastery-answer" hidden="" id="ans12"><strong>Model answer:</strong> A calibrated model's stated probabilities match observed frequencies—for example, cases predicted near 0.8 should be positive about 80% of the time.</div>
+<div class="self-rate"><button onclick="rateShort(12,true)" type="button">I had this idea</button><button onclick="rateShort(12,false)" type="button">I need review</button></div>
+</div>
+<div class="key"><strong>Suggested mastery target:</strong> 10/12 or better. If you score below that, revisit only the units connected to the questions you missed rather than rereading everything.</div>
+</section><section id="glossary">
+<h2>Mini glossary</h2>
+<div class="glossary-grid">
+<div class="card"><h3>Logit</h3><p>The raw score z=wᵀx+b; equivalently, the log-odds.</p></div>
+<div class="card"><h3>Sigmoid</h3><p>A function that maps a real-valued logit to a probability in (0,1).</p></div>
+<div class="card"><h3>Odds</h3><p>p/(1−p), a ratio comparing the positive outcome with the negative outcome.</p></div>
+<div class="card"><h3>Likelihood</h3><p>How plausible the observed data are under a particular choice of model parameters.</p></div>
+<div class="card"><h3>Binary cross-entropy</h3><p>The negative Bernoulli log-likelihood used to train binary logistic regression.</p></div>
+<div class="card"><h3>Gradient</h3><p>A vector of derivatives showing how the loss changes as parameters change.</p></div>
+<div class="card"><h3>Learning rate</h3><p>The step-size multiplier η used during a gradient update.</p></div>
+<div class="card"><h3>Epoch</h3><p>One complete pass through the training dataset.</p></div>
+<div class="card"><h3>Mini-batch</h3><p>A subset of training examples used to estimate the gradient for one update.</p></div>
+<div class="card"><h3>Calibration</h3><p>Agreement between predicted probabilities and observed event frequencies.</p></div>
+<div class="card"><h3>Softmax</h3><p>A normalization that turns multiple class logits into probabilities summing to 1.</p></div>
+<div class="card"><h3>Regularization</h3><p>A penalty or constraint that discourages overly complex or extreme parameter values.</p></div>
+</div>
+</section>
+<section id="lab">
+<h2>Coding mini-lab: implement before using a library model</h2>
+<div class="objectives"><strong>Goal:</strong> make the mathematics operational.</div>
+<p>Use a binary dataset such as two MNIST digits, a simple tabular dataset, or a small synthetic dataset.</p>
+<ol>
+<li>Standardize the features.</li>
+<li>Initialize w and b.</li>
+<li>Implement the sigmoid using a numerically safe expression.</li>
+<li>Implement a forward pass that returns logits z and probabilities p.</li>
+<li>Implement BCE from logits or use a stable “BCE with logits” formulation.</li>
+<li>Compute gradients using Xᵀ(p−y)/B and mean(p−y).</li>
+<li>Train using B∈{1,16,128,n}.</li>
+<li>Plot training and validation loss versus epoch.</li>
+<li>Compare accuracy, precision, recall, and log loss.</li>
+<li>Vary the decision threshold and explain the tradeoff, then choose one from your own cost assumptions and defend it.</li>
+<li>Plot a reliability diagram on the validation set, and report expected calibration error alongside accuracy.</li>
+<li>Fit a single temperature on validation data, and confirm that accuracy is unchanged while log loss improves.</li>
+<li>Optional: extend the model to K classes using softmax, and verify numerically that the two-class softmax reproduces your sigmoid model.</li>
+</ol>
+<div class="warning"><strong>Implementation warning:</strong> in modern deep-learning libraries, loss functions named like <code>BCEWithLogitsLoss</code> or <code>CrossEntropyLoss</code> generally expect raw logits, not already-squashed probabilities. Applying sigmoid/softmax twice can hurt numerical stability and learning.</div>
+</section>
+</main>
+</div>
+<footer>
+<p><strong>Tutorial:</strong> Logistic Regression, Softmax, and the Bridge to Neural Networks.</p>
+<p class="small">Version 2.0 · revised September 2026. Released for classroom use under a Creative Commons Attribution 4.0 International (CC BY 4.0) licence; you may share and adapt it with attribution.</p>
+<p class="small">Accessibility: semantic headings, grouped and labelled question sets, keyboard-operable controls, visible focus, high-contrast text, persistent text-size controls, reduced-motion respect, and descriptive alternatives for every figure. Sliders announce their result through the control itself rather than firing a live region on every movement. Choosing Print or Save PDF expands all collapsed sections first, so the printed copy contains the derivations too.</p>
+<p class="small">Progress, checkpoint answers, mastery answers and your typed short answers are stored only in this browser, under keys prefixed <code>logreg-tutorial:</code> so they cannot collide with other material hosted on the same site. Reset progress removes all of them.</p>
+</footer>
+<script>
+/* ---------------------------------------------------------------
+   Interactive tutorial: logistic regression, softmax, neural nets
+   All state is kept in this browser under one namespaced prefix.
+----------------------------------------------------------------*/
+const STORE = 'logreg-tutorial:';
+const get = k => { try { return localStorage.getItem(STORE + k); } catch (e) { return null; } };
+const put = (k, v) => { try { localStorage.setItem(STORE + k, v); } catch (e) {} };
+const drop = k => { try { localStorage.removeItem(STORE + k); } catch (e) {} };
+
+const sigmoid = z => 1 / (1 + Math.exp(-z));
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const fmt = (x, d = 3) => Number(x).toFixed(d);
+const el = id => document.getElementById(id);
+
+/* numerically safe binary cross-entropy, computed from the logit */
+function bceFromLogit(z, y) {
+  return Math.max(z, 0) - z * y + Math.log1p(Math.exp(-Math.abs(z)));
+}
+
+/* deterministic generator, so every student sees the same figures */
+function rng(seed) {
+  let s = seed >>> 0;
+  return function () {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
+function normal(rand) {
+  let u = 0, v = 0;
+  while (u === 0) u = rand();
+  while (v === 0) v = rand();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+}
+
+/* ============================ Unit 2 ============================ */
+function updateForward() {
+  const x1 = +el('x1').value, x2 = +el('x2').value;
+  const w1 = +el('w1').value, w2 = +el('w2').value, b = +el('b0').value;
+  if ([x1, x2, w1, w2, b].some(Number.isNaN)) {
+    el('forwardOut').textContent = 'Every box needs a number.';
+    return;
+  }
+  const z = w1 * x1 + w2 * x2 + b, p = sigmoid(z), c = p >= .5 ? 1 : 0;
+  el('forwardOut').innerHTML =
+    `<strong>z</strong> = ${fmt(z)}; <strong>p</strong> = ${fmt(p)}; predicted class at threshold 0.5 = <strong>${c}</strong>`;
+}
+
+/* ============================ Unit 3 ============================ */
+function buildSigmoidCurve() {
+  const pts = [];
+  for (let i = 0; i <= 180; i++) {
+    const z = -8 + 16 * i / 180, p = sigmoid(z);
+    pts.push(`${(40 + (z + 8) / 16 * 360).toFixed(1)},${(210 - p * 190).toFixed(1)}`);
+  }
+  el('sigCurve').setAttribute('points', pts.join(' '));
+}
+function updateSigmoid() {
+  const s = el('zSlider'), z = +s.value, p = sigmoid(z);
+  el('zLabel').textContent = fmt(z, 1);
+  const phrase = Math.abs(z) < 0.15 ? 'maximum uncertainty at z = 0'
+    : z > 0 ? (z > 3 ? 'strong class-1 evidence' : 'leans toward class 1')
+            : (z < -3 ? 'strong class-0 evidence' : 'leans toward class 0');
+  el('sigmoidOut').innerHTML =
+    `<div class="big-number">p = ${fmt(p)}</div><div>Interpretation: ${phrase}.</div>`;
+  s.setAttribute('aria-valuetext', `z equals ${fmt(z, 1)}, probability ${fmt(p, 3)}, ${phrase}`);
+  el('sigPoint').setAttribute('cx', 40 + (z + 8) / 16 * 360);
+  el('sigPoint').setAttribute('cy', 210 - p * 190);
+}
+
+/* ============================ Unit 4 ============================ */
+/* twelve parts in feature-space coordinates, not screen pixels */
+const boundaryData = [
+  [-2.2, -1.5, 0], [-1.6, -0.6, 0], [-1.2, -1.8, 0], [-0.6, -1.0, 0],
+  [-2.0, 0.2, 0], [0.4, 0.6, 0],
+  [0.5, 1.3, 1], [1.3, 0.6, 1], [2.1, 1.6, 1], [1.6, -0.2, 1],
+  [0.8, 0.2, 1], [2.4, 0.4, 1]
+];
+const SCALE = 60, CX = 265, CY = 165;
+const mapX = x => CX + x * SCALE;
+const mapY = y => CY - y * SCALE;
+
+function clippedLineForLevel(w1, w2, b, level) {
+  const pts = [], xmin = -3, xmax = 3, ymin = -2.4, ymax = 2.4;
+  const add = (x, y) => {
+    if (x >= xmin - 1e-9 && x <= xmax + 1e-9 && y >= ymin - 1e-9 && y <= ymax + 1e-9) pts.push([x, y]);
+  };
+  if (Math.abs(w2) > 1e-9) {
+    add(xmin, (level - b - w1 * xmin) / w2);
+    add(xmax, (level - b - w1 * xmax) / w2);
+  }
+  if (Math.abs(w1) > 1e-9) {
+    add((level - b - w2 * ymin) / w1, ymin);
+    add((level - b - w2 * ymax) / w1, ymax);
+  }
+  const uniq = [];
+  for (const p of pts) {
+    if (!uniq.some(q => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1e-6)) uniq.push(p);
+  }
+  if (uniq.length < 2) return null;
+  /* sort so both level lines run the same way; otherwise the band polygon
+     between them folds over itself into a bowtie */
+  uniq.sort((p, q) => (p[0] - q[0]) || (p[1] - q[1]));
+  return [uniq[0], uniq[uniq.length - 1]];
+}
+
+function drawScatter(w1, w2, b) {
+  const g = el('scatterPoints');
+  if (!g) return { wrong: 0, loss: 0 };
+  let wrong = 0, loss = 0, out = '';
+  for (const [x1, x2, y] of boundaryData) {
+    const z = w1 * x1 + w2 * x2 + b;
+    const bad = (z >= 0 ? 1 : 0) !== y;
+    if (bad) wrong++;
+    loss += bceFromLogit(z, y);
+    out += `<circle cx="${mapX(x1)}" cy="${mapY(x2)}" r="7" fill="${y === 1 ? '#174ea6' : '#a61b1b'}"`
+         + (bad ? ' stroke="#172033" stroke-width="3"' : '') + '></circle>';
+  }
+  g.innerHTML = out;
+  return { wrong, loss: loss / boundaryData.length };
+}
+
+function updateBoundary() {
+  const w1 = +el('bw1').value, w2 = +el('bw2').value, b = +el('bb').value;
+  el('bw1Label').textContent = fmt(w1, 1);
+  el('bw2Label').textContent = fmt(w2, 1);
+  el('bbLabel').textContent = fmt(b, 1);
+
+  const norm = Math.hypot(w1, w2);
+  const line = el('boundaryLine'), band = el('uncertaintyBand');
+  const arrow = el('wArrow'), eq = el('boundaryEq'), out = el('boundaryReadout');
+  const fit = drawScatter(w1, w2, b);
+
+  if (norm < 1e-8) {
+    line.setAttribute('visibility', 'hidden');
+    arrow.setAttribute('visibility', 'hidden');
+    band.innerHTML = '';
+    eq.textContent = 'w = 0: no directional boundary';
+    out.innerHTML = 'With both weights at zero the model is constant across feature space: every part gets the same probability &sigma;(b), '
+      + `and the average loss is ${fmt(fit.loss, 3)}. The bias alone cannot separate anything.`;
+    return;
+  }
+  line.setAttribute('visibility', 'visible');
+  arrow.setAttribute('visibility', 'visible');
+
+  const seg = clippedLineForLevel(w1, w2, b, 0);
+  if (seg) {
+    line.setAttribute('visibility', 'visible');
+    line.setAttribute('x1', mapX(seg[0][0])); line.setAttribute('y1', mapY(seg[0][1]));
+    line.setAttribute('x2', mapX(seg[1][0])); line.setAttribute('y2', mapY(seg[1][1]));
+  } else {
+    line.setAttribute('visibility', 'hidden');
+  }
+
+  const s1 = clippedLineForLevel(w1, w2, b, -1);
+  const s2 = clippedLineForLevel(w1, w2, b, 1);
+  band.innerHTML = '';
+  if (s1 && s2) {
+    const pts = [s1[0], s1[1], s2[1], s2[0]].map(p => `${mapX(p[0])},${mapY(p[1])}`).join(' ');
+    const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+    poly.setAttribute('points', pts);
+    poly.setAttribute('fill', '#eaf1fb');
+    poly.setAttribute('opacity', '0.85');
+    band.appendChild(poly);
+  }
+
+  /* both axes are drawn at the same pixels-per-unit, so this arrow really is
+     perpendicular to the line on screen */
+  const scale = 80 / norm;
+  arrow.setAttribute('x1', CX); arrow.setAttribute('y1', CY);
+  arrow.setAttribute('x2', CX + w1 * scale);
+  arrow.setAttribute('y2', CY - w2 * scale);
+
+  eq.textContent = `${fmt(w1, 1)}x₁ + ${fmt(w2, 1)}x₂ + ${fmt(b, 1)} = 0`;
+  const verdict = fit.wrong === 0 ? 'every point is on the correct side'
+    : fit.wrong === 1 ? '1 point is misclassified' : `${fit.wrong} points are misclassified`;
+  out.innerHTML =
+    `<strong>‖w‖ = ${fmt(norm, 2)}</strong>, so the |z| ≤ 1 band is ${fmt(2 / norm, 2)} wide in feature-space distance.<br>`
+    + `On the twelve toy parts: ${verdict}, and the average cross-entropy is <strong>${fmt(fit.loss, 3)}</strong>.<br>`
+    + 'Changing b shifts the boundary; changing the direction of w rotates it; scaling w and b together keeps the boundary and the misclassification count fixed while the loss changes.';
+  ['bw1', 'bw2', 'bb'].forEach(id => el(id).setAttribute('aria-valuetext',
+    `${fmt(+el(id).value, 1)}; ${verdict}; average loss ${fmt(fit.loss, 2)}`));
+}
+
+/* ============================ Unit 5 ============================ */
+function updateOdds() {
+  const s = el('pOdds'), p = +s.value, odds = p / (1 - p), logit = Math.log(odds);
+  el('pOddsLabel').textContent = fmt(p, 2);
+  el('oddsOut').innerHTML =
+    `<strong>Probability:</strong> ${fmt(p, 2)} &nbsp; | &nbsp; <strong>Odds:</strong> ${fmt(odds, 3)} &nbsp; | &nbsp; <strong>Log-odds:</strong> ${fmt(logit, 3)}`;
+  s.setAttribute('aria-valuetext', `probability ${fmt(p, 2)}, odds ${fmt(odds, 2)}, log-odds ${fmt(logit, 2)}`);
+}
+
+/* ============================ Unit 7 ============================ */
+function buildBCECurve(y) {
+  const pts = [];
+  for (let i = 1; i <= 495; i++) {
+    const p = i / 496;
+    const l = Math.min(5, -(y * Math.log(p) + (1 - y) * Math.log(1 - p)));
+    pts.push(`${(55 + p * 440).toFixed(1)},${(220 - l / 5 * 200).toFixed(1)}`);
+  }
+  el('bceCurve').setAttribute('points', pts.join(' '));
+}
+function updateBCE() {
+  const y = +document.querySelector('input[name="bceY"]:checked').value;
+  const s = el('bceP'), p = +s.value;
+  const loss = -(y * Math.log(p) + (1 - y) * Math.log(1 - p));
+  const truth = y === 1 ? p : 1 - p;
+  el('bcePLabel').textContent = fmt(p, 2);
+  el('bceOut').innerHTML =
+    `<span class="big-number">Loss = ${fmt(loss, 3)}</span><br>The model assigned probability ${fmt(truth, 2)} to the label that actually occurred.`;
+  s.setAttribute('aria-valuetext', `predicted probability ${fmt(p, 2)}, loss ${fmt(loss, 2)} for label ${y}`);
+  buildBCECurve(y);
+  el('bcePoint').setAttribute('cx', 55 + p * 440);
+  el('bcePoint').setAttribute('cy', 220 - Math.min(5, loss) / 5 * 200);
+}
+
+/* ============================ Unit 10 =========================== */
+const STEP_DEFAULTS = { trainX1: 2, trainX2: 1, trainW1: 1.2, trainW2: 0.8, trainB: -0.5, trainEta: 0.1 };
+function oneStep() {
+  const x1 = +el('trainX1').value, x2 = +el('trainX2').value;
+  const y = +el('trainY').value, eta = +el('trainEta').value;
+  let w1 = +el('trainW1').value, w2 = +el('trainW2').value, b = +el('trainB').value;
+  if ([x1, x2, w1, w2, b, eta].some(Number.isNaN)) {
+    el('stepOut').textContent = 'Every box needs a number.';
+    return;
+  }
+  const z = w1 * x1 + w2 * x2 + b, p = sigmoid(z), err = p - y;
+  const loss = bceFromLogit(z, y);
+  const g1 = err * x1, g2 = err * x2, gb = err;
+  const nw1 = w1 - eta * g1, nw2 = w2 - eta * g2, nb = b - eta * gb;
+  const nz = nw1 * x1 + nw2 * x2 + nb, np = sigmoid(nz), nloss = bceFromLogit(nz, y);
+  el('trainW1').value = fmt(nw1, 4);
+  el('trainW2').value = fmt(nw2, 4);
+  el('trainB').value = fmt(nb, 4);
+  const moved = nloss <= loss
+    ? 'The loss fell, so the step was in a useful direction.'
+    : '<strong>The loss rose.</strong> The step overshot: the learning rate is too large for this example.';
+  el('stepOut').innerHTML =
+    `Before: z = ${fmt(z)}, p = ${fmt(p)}, p − y = ${fmt(err)}, loss = ${fmt(loss)}.<br>`
+    + `Gradients: ∂ℓ/∂w = (${fmt(g1)}, ${fmt(g2)}), ∂ℓ/∂b = ${fmt(gb)}.<br>`
+    + `<strong>After one step:</strong> w = (${fmt(nw1)}, ${fmt(nw2)}), b = ${fmt(nb)}, z = ${fmt(nz)}, p = ${fmt(np)}, loss = ${fmt(nloss)}.<br>`
+    + moved;
+}
+function resetStep() {
+  Object.entries(STEP_DEFAULTS).forEach(([k, v]) => { el(k).value = v; });
+  el('trainY').value = '0';
+  el('stepOut').textContent = 'Back to the worked example: x = (2, 1), y = 0, w = (1.2, 0.8), b = −0.5, η = 0.1.';
+}
+
+/* ============================ Unit 11 =========================== */
+function batchCalc() {
+  const n = Math.max(1, Math.floor(+el('nData').value || 1));
+  const b = Math.max(1, Math.floor(+el('batchSize').value || 1));
+  el('batchOut').innerHTML =
+    `<strong>${n.toLocaleString()}</strong> examples with B = <strong>${b.toLocaleString()}</strong> gives `
+    + `<strong>${Math.ceil(n / b).toLocaleString()}</strong> updates per epoch.`;
+}
+
+function makeSet(n, seed) {
+  const rand = rng(seed), X = [], Y = [];
+  for (let i = 0; i < n; i++) {
+    const y = i % 2;
+    const mx = y ? 0.9 : -0.9, my = y ? 0.6 : -0.6;
+    X.push([mx + normal(rand), my + normal(rand)]);
+    Y.push(y);
+  }
+  return { X, Y };
+}
+const TRAIN_SET = makeSet(240, 12345);
+const VAL_SET = makeSet(120, 98765);
+
+function evalSet(set, w1, w2, b) {
+  let loss = 0, correct = 0;
+  for (let i = 0; i < set.Y.length; i++) {
+    const z = w1 * set.X[i][0] + w2 * set.X[i][1] + b;
+    loss += bceFromLogit(z, set.Y[i]);
+    if ((z >= 0 ? 1 : 0) === set.Y[i]) correct++;
+  }
+  return { loss: loss / set.Y.length, acc: correct / set.Y.length };
+}
+
+function trainRun() {
+  const eta = +el('runEta').value;
+  const B = +el('runBatch').value;
+  const epochs = +el('runEpochs').value;
+  const n = TRAIN_SET.Y.length;
+  let w1 = 0, w2 = 0, b = 0, diverged = false, updates = 0;
+  const tr = [evalSet(TRAIN_SET, w1, w2, b).loss], va = [evalSet(VAL_SET, w1, w2, b).loss];
+  const rand = rng(4242);
+  const idx = [...Array(n).keys()];
+
+  for (let e = 0; e < epochs && !diverged; e++) {
+    for (let i = n - 1; i > 0; i--) {          /* shuffle every epoch */
+      const j = Math.floor(rand() * (i + 1));
+      [idx[i], idx[j]] = [idx[j], idx[i]];
+    }
+    for (let s = 0; s < n; s += B) {
+      const batch = idx.slice(s, s + B);
+      let g1 = 0, g2 = 0, gb = 0;
+      for (const k of batch) {
+        const err = sigmoid(w1 * TRAIN_SET.X[k][0] + w2 * TRAIN_SET.X[k][1] + b) - TRAIN_SET.Y[k];
+        g1 += err * TRAIN_SET.X[k][0];
+        g2 += err * TRAIN_SET.X[k][1];
+        gb += err;
+      }
+      const m = batch.length;
+      w1 -= eta * g1 / m; w2 -= eta * g2 / m; b -= eta * gb / m;
+      updates++;
+      if (!Number.isFinite(w1) || !Number.isFinite(w2) || !Number.isFinite(b)) { diverged = true; break; }
+    }
+    const t = evalSet(TRAIN_SET, w1, w2, b), v = evalSet(VAL_SET, w1, w2, b);
+    tr.push(Number.isFinite(t.loss) ? t.loss : NaN);
+    va.push(Number.isFinite(v.loss) ? v.loss : NaN);
+    if (!Number.isFinite(t.loss)) diverged = true;
+  }
+
+  const finite = tr.concat(va).filter(Number.isFinite);
+  const ymax = Math.max(1, Math.min(4, Math.max(...finite) * 1.1));
+  const E = tr.length - 1;
+  const pathFor = arr => arr.map((v, i) =>
+    Number.isFinite(v) ? `${(58 + (i / Math.max(1, E)) * 442).toFixed(1)},${(235 - clamp(v, 0, ymax) / ymax * 215).toFixed(1)}` : null
+  ).filter(Boolean).join(' ');
+  el('trainCurve').setAttribute('points', pathFor(tr));
+  el('valCurve').setAttribute('points', pathFor(va));
+  el('lossYMax').textContent = fmt(ymax, 1);
+  el('lossXMax').textContent = String(E);
+
+  const t = evalSet(TRAIN_SET, w1, w2, b), v = evalSet(VAL_SET, w1, w2, b);
+  let verdict;
+  if (diverged) {
+    verdict = '<strong>Diverged.</strong> The steps grew faster than the loss shrank. Lower the learning rate, or raise the batch size so each step follows a less noisy gradient.';
+  } else if (eta >= 1.5 && B <= 16) {
+    verdict = 'Notice the jagged curve: a large learning rate on small, noisy batches makes progress unsteady even when it does not blow up.';
+  } else if (B === 240) {
+    verdict = 'Full batch: one update per epoch, so the curve is smooth but you paid for all 240 examples to take a single step.';
+  } else if (v.loss - t.loss > 0.06) {
+    verdict = 'The held-out curve has separated from the training curve. That gap is what regularization in Unit 12 is for.';
+  } else {
+    verdict = 'Training and held-out loss are still moving together, which is what a well-behaved run looks like.';
+  }
+  el('runOut').innerHTML =
+    `<strong>${updates.toLocaleString()}</strong> updates over ${E} epoch${E === 1 ? '' : 's'} at B = ${B}, η = ${fmt(eta, 2)}.<br>`
+    + (diverged ? '' :
+      `Final training loss <strong>${fmt(t.loss, 3)}</strong> (accuracy ${fmt(t.acc * 100, 1)}%), `
+      + `held-out loss <strong>${fmt(v.loss, 3)}</strong> (accuracy ${fmt(v.acc * 100, 1)}%). `
+      + `Starting loss was 0.693, which is log 2.<br>`)
+    + verdict;
+}
+
+/* ============================ Unit 13 =========================== */
+const toy = [
+  [0.97, 1], [0.93, 1], [0.88, 1], [0.84, 0], [0.79, 1], [0.71, 1], [0.66, 0],
+  [0.62, 1], [0.55, 0], [0.49, 1], [0.44, 0], [0.38, 0], [0.33, 1], [0.29, 0],
+  [0.24, 0], [0.19, 0], [0.15, 0], [0.11, 0], [0.07, 0], [0.03, 0]
+];
+function confusionAt(t) {
+  let TP = 0, FP = 0, TN = 0, FN = 0;
+  for (const [p, y] of toy) {
+    const pred = p >= t ? 1 : 0;
+    if (pred === 1 && y === 1) TP++;
+    else if (pred === 1 && y === 0) FP++;
+    else if (pred === 0 && y === 0) TN++;
+    else FN++;
+  }
+  return { TP, FP, TN, FN };
+}
+function updateThreshold() {
+  const s = el('threshold'), t = +s.value;
+  const cFP = Math.max(0, +el('costFP').value || 0);
+  const cFN = Math.max(0, +el('costFN').value || 0);
+  el('thresholdLabel').textContent = fmt(t, 2);
+  const { TP, FP, TN, FN } = confusionAt(t);
+  const prec = TP + FP ? TP / (TP + FP) : 0;
+  const rec = TP + FN ? TP / (TP + FN) : 0;
+  const f1 = prec + rec ? 2 * prec * rec / (prec + rec) : 0;
+  const acc = (TP + TN) / toy.length;
+  const cost = FP * cFP + FN * cFN;
+
+  let best = null;
+  for (let u = 0.05; u <= 0.9501; u += 0.05) {
+    const c = confusionAt(u);
+    const v = c.FP * cFP + c.FN * cFN;
+    if (best === null || v < best.v - 1e-9) best = { u, v };
+  }
+  const formula = cFP + cFN ? cFP / (cFP + cFN) : 0.5;
+
+  el('thresholdOut').innerHTML =
+    '<table class="confusion"><caption>Confusion matrix at the current threshold</caption>'
+    + '<tr><td></td><th scope="col">predicted 1</th><th scope="col">predicted 0</th></tr>'
+    + `<tr><th scope="row">actually 1</th><td class="tp">${TP}</td><td class="fn">${FN}</td></tr>`
+    + `<tr><th scope="row">actually 0</th><td class="fp">${FP}</td><td class="tn">${TN}</td></tr></table>`
+    + '<div class="metric-row">'
+    + `<div>Accuracy<b>${fmt(acc, 2)}</b></div><div>Precision<b>${fmt(prec, 2)}</b></div>`
+    + `<div>Recall<b>${fmt(rec, 2)}</b></div><div>F1<b>${fmt(f1, 2)}</b></div>`
+    + `<div>Total cost<b>${fmt(cost, 0)}</b></div></div>`
+    + `<p class="plot-caption">Cheapest threshold on these 20 cases: <strong>${fmt(best.u, 2)}</strong>, costing ${fmt(best.v, 0)}. `
+    + `The population formula c<sub>FP</sub>/(c<sub>FP</sub>+c<sub>FN</sub>) gives ${fmt(formula, 2)}. `
+    + 'The two rarely coincide on a sample this small: the formula is a statement about calibrated probabilities in the limit, while the empirical minimum is fitted to 20 particular cases and will move if you draw 20 more.</p>';
+  s.setAttribute('aria-valuetext',
+    `threshold ${fmt(t, 2)}; ${TP} true positives, ${FP} false positives, ${FN} missed; total cost ${fmt(cost, 0)}`);
+}
+
+/* ============================ Unit 14 =========================== */
+/* 600 held-out cases from a model whose logits are inflated threefold,
+   so T = 3 is the temperature that repairs it */
+const CAL_SET = (() => {
+  const rand = rng(777), rows = [];
+  for (let i = 0; i < 600; i++) {
+    const u = normal(rand) * 1.8;
+    rows.push({ z: 3 * u, y: rand() < sigmoid(u) ? 1 : 0 });
+  }
+  return rows;
+})();
+
+function updateTemp() {
+  const zs = el('tempZ'), ts = el('tempT');
+  const z = +zs.value, T = +ts.value;
+  const p = sigmoid(z / T), orig = sigmoid(z);
+  el('tempZLabel').textContent = fmt(z, 2);
+  el('tempTLabel').textContent = fmt(T, 2);
+  el('tempOut').innerHTML =
+    `Original p at T = 1: <strong>${fmt(orig)}</strong>. &nbsp; Scaled p: <strong>${fmt(p)}</strong>.<br>`
+    + `Predicted class at threshold 0.5: <strong>${p >= .5 ? 1 : 0}</strong> (the sign of z is unchanged).`;
+  zs.setAttribute('aria-valuetext', `logit ${fmt(z, 1)}, scaled probability ${fmt(p, 3)}`);
+  ts.setAttribute('aria-valuetext', `temperature ${fmt(T, 2)}, scaled probability ${fmt(p, 3)}`);
+  updateReliability(T);
+}
+
+function updateReliability(T) {
+  const bins = Array.from({ length: 10 }, () => ({ n: 0, sp: 0, sy: 0 }));
+  let loss = 0;
+  for (const r of CAL_SET) {
+    const zz = r.z / T, p = sigmoid(zz);
+    loss += bceFromLogit(zz, r.y);
+    const k = Math.min(9, Math.floor(p * 10));
+    bins[k].n++; bins[k].sp += p; bins[k].sy += r.y;
+  }
+  loss /= CAL_SET.length;
+  let ece = 0, tilt = 0, pts = [], dots = '';
+  for (const bkt of bins) {
+    if (!bkt.n) continue;
+    const mp = bkt.sp / bkt.n, my = bkt.sy / bkt.n;
+    ece += bkt.n / CAL_SET.length * Math.abs(mp - my);
+    tilt += bkt.n / CAL_SET.length * (mp - my) * Math.sign(mp - 0.5);
+    const x = 60 + mp * 240, y = 260 - my * 240;
+    pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+    dots += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(3 + Math.sqrt(bkt.n)).toFixed(1)}" fill="#174ea6" opacity="0.75"></circle>`;
+  }
+  el('relCurve').setAttribute('points', pts.join(' '));
+  el('relPoints').innerHTML = dots;
+  const verdict = ece < 0.055 ? 'close to the diagonal, so these probabilities can be taken at face value'
+    : tilt > 0 ? 'pulled away from the diagonal toward the corners: the model claims more confidence than the outcomes justify'
+    : 'pulled toward the middle: the model is now under-confident, hedging more than the outcomes require';
+  el('relOut').innerHTML =
+    `At T = ${fmt(T, 2)}: expected calibration error <strong>${fmt(ece, 3)}</strong>, average log loss <strong>${fmt(loss, 3)}</strong>.<br>`
+    + `The curve is ${verdict}. Accuracy is identical at every temperature, because no prediction ever crosses 0.5.`;
+}
+
+/* ============================ Unit 15 =========================== */
+function updateSoftmax() {
+  const ids = ['s1', 's2', 's3'], names = ['cat', 'car', 'frog'];
+  const zs = ids.map(id => +el(id).value);
+  ids.forEach((id, i) => { el(id + 'Label').textContent = fmt(zs[i], 1); });
+  const m = Math.max(...zs);
+  const ex = zs.map(z => Math.exp(z - m));
+  const sum = ex.reduce((a, b) => a + b, 0);
+  const ps = ex.map(v => v / sum);
+  const winner = names[ps.indexOf(Math.max(...ps))];
+  el('softmaxOut').innerHTML =
+    `<strong>cat:</strong> ${fmt(ps[0])} &nbsp; <strong>car:</strong> ${fmt(ps[1])} &nbsp; <strong>frog:</strong> ${fmt(ps[2])}<br>`
+    + `Sum = ${fmt(ps.reduce((a, b) => a + b, 0))}. Predicted class: <strong>${winner}</strong>. `
+    + `Loss if the true class is ${winner}: ${fmt(-Math.log(Math.max(...ps)), 3)}.`;
+  ids.forEach((id, i) => el(id).setAttribute('aria-valuetext',
+    `${names[i]} score ${fmt(zs[i], 1)}, probability ${fmt(ps[i], 3)}`));
+}
+
+/* ======================= checkpoints ============================ */
+function renderQuiz(name, ok, explanation) {
+  const out = el(name + '-feedback');
+  if (!out) return;
+  out.className = 'feedback ' + (ok ? 'good' : 'bad');
+  out.textContent = (ok ? 'Correct. ' : 'Not yet. ') + explanation;
+}
+function checkQuiz(name, correct, explanation) {
+  const sel = document.querySelector(`input[name="${name}"]:checked`);
+  const out = el(name + '-feedback');
+  if (!sel) { out.className = 'feedback bad'; out.textContent = 'Choose an answer first.'; return; }
+  const ok = sel.value === correct;
+  renderQuiz(name, ok, explanation);
+  put('quiz-' + name, sel.value);
+}
+function restoreQuizzes() {
+  document.querySelectorAll('[data-quiz]').forEach(box => {
+    const name = box.dataset.quiz;
+    const saved = get('quiz-' + name);
+    if (!saved) return;
+    const input = box.querySelector(`input[value="${saved}"]`);
+    if (input) input.checked = true;
+    const btn = box.querySelector('button[onclick]');
+    if (btn) btn.click();
+  });
+}
+
+/* ======================= mastery check ========================== */
+function checkMasteryMC(i, correct, explanation) {
+  const sel = document.querySelector(`input[name="mq${i}"]:checked`);
+  const out = el(`mq${i}fb`);
+  if (!sel) { out.className = 'feedback bad'; out.textContent = 'Choose an answer first.'; return; }
+  const ok = sel.value === correct;
+  put('mastery-' + i, ok ? '1' : '0');
+  put('mq-choice-' + i, sel.value);
+  out.className = 'feedback ' + (ok ? 'good' : 'bad');
+  out.textContent = (ok ? 'Correct. ' : 'Not yet. ') + explanation;
+  updateMasteryScore();
+}
+function toggleAnswer(id) { const e = el(id); e.hidden = !e.hidden; }
+function rateShort(i, ok) {
+  put('mastery-' + i, ok ? '1' : '0');
+  const q = document.querySelector(`[data-short="${i}"]`);
+  let msg = q.querySelector('.short-rate-msg');
+  if (!msg) { msg = document.createElement('div'); q.appendChild(msg); }
+  msg.className = 'feedback short-rate-msg ' + (ok ? 'good' : 'bad');
+  msg.textContent = ok ? 'Counted as mastered.' : 'Marked for review.';
+  updateMasteryScore();
+}
+function updateMasteryScore() {
+  let score = 0, answered = 0;
+  for (let i = 1; i <= 12; i++) {
+    const v = get('mastery-' + i);
+    if (v !== null) answered++;
+    if (v === '1') score++;
+  }
+  const e = el('masteryScore');
+  if (e) e.textContent = `${score} / 12`;
+  const note = el('masteryProgressNote');
+  if (note) note.textContent = answered ? `${answered} of 12 attempted.` : 'Nothing attempted yet.';
+}
+function restoreMastery() {
+  for (let i = 1; i <= 8; i++) {
+    const choice = get('mq-choice-' + i);
+    if (!choice) continue;
+    const input = document.querySelector(`input[name="mq${i}"][value="${choice}"]`);
+    if (input) input.checked = true;
+    const ok = get('mastery-' + i) === '1';
+    const out = el(`mq${i}fb`);
+    if (out) {
+      out.className = 'feedback ' + (ok ? 'good' : 'bad');
+      out.textContent = ok ? 'Correct (answered earlier). Choose Check answer to see the explanation again.'
+                           : 'Not yet (answered earlier). Choose Check answer to see the explanation again.';
+    }
+  }
+  for (let i = 9; i <= 12; i++) {
+    const box = el('sa' + i);
+    if (!box) continue;
+    const saved = get('short-' + i);
+    if (saved) box.value = saved;
+    box.addEventListener('input', () => put('short-' + i, box.value));
+    const v = get('mastery-' + i);
+    if (v !== null) rateShort(i, v === '1');
+  }
+  updateMasteryScore();
+}
+
+/* ======================= progress =============================== */
+function updateProgress() {
+  const boxes = [...document.querySelectorAll('.completeBox')];
+  let count = 0;
+  boxes.forEach(b => {
+    const done = get('unit-' + b.dataset.unitId) === '1';
+    b.checked = done;
+    if (done) count++;
+    const tick = document.querySelector(`.nav-tick[data-tick="${b.dataset.unitId}"]`);
+    if (tick) tick.classList.toggle('done', done);
+  });
+  const pct = Math.round(count / boxes.length * 100);
+  el('progressBar').style.width = pct + '%';
+  el('progressText').textContent = `${count} of ${boxes.length} units marked complete (${pct}%)`;
+  const meter = el('progressMeter');
+  if (meter) {
+    meter.setAttribute('aria-valuenow', pct);
+    meter.setAttribute('aria-valuetext', `${count} of ${boxes.length} units complete`);
+  }
+}
+document.querySelectorAll('.completeBox').forEach(b => {
+  b.addEventListener('change', () => {
+    put('unit-' + b.dataset.unitId, b.checked ? '1' : '0');
+    updateProgress();
+  });
+});
+
+el('resetProgress').addEventListener('click', () => {
+  if (!confirm('Reset unit completion, checkpoint answers, mastery answers and saved short answers in this browser?')) return;
+  try {
+    const doomed = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(STORE)) doomed.push(k);
+    }
+    doomed.forEach(k => localStorage.removeItem(k));
+  } catch (e) {}
+  document.querySelectorAll('.feedback').forEach(f => { f.textContent = ''; f.className = 'feedback'; });
+  document.querySelectorAll('.quiz-option input[type="radio"]').forEach(r => { r.checked = false; });
+  document.querySelectorAll('.mastery-q textarea').forEach(t => { t.value = ''; });
+  document.querySelectorAll('input[name="bceY"]')[0].checked = true;
+  updateProgress();
+  updateMasteryScore();
+  updateBCE();
+});
+
+/* ======================= text size ============================== */
+function applyFont(pct) {
+  document.documentElement.style.setProperty('--font', pct + '%');
+  put('font', String(pct));
+}
+function currentFont() { return parseFloat(get('font')) || 100; }
+el('fontUp').addEventListener('click', () => applyFont(Math.min(140, currentFont() + 10)));
+el('fontDown').addEventListener('click', () => applyFont(Math.max(85, currentFont() - 10)));
+
+/* =================== printing and saving to PDF ================= */
+/* a closed details element is not rendered, so open everything for the
+   printed copy and put it back afterwards */
+let reopened = [];
+function expandForPrint() {
+  reopened = [];
+  document.querySelectorAll('details').forEach(x => {
+    if (!x.open) { x.open = true; reopened.push(x); }
+  });
+  document.querySelectorAll('.mastery-answer[hidden]').forEach(x => {
+    x.hidden = false; reopened.push(x);
+  });
+}
+function collapseAfterPrint() {
+  reopened.forEach(x => {
+    if (x.tagName === 'DETAILS') x.open = false; else x.hidden = true;
+  });
+  reopened = [];
+}
+window.addEventListener('beforeprint', expandForPrint);
+window.addEventListener('afterprint', collapseAfterPrint);
+
+/* ======================= start-up =============================== */
+applyFont(currentFont());
+try {
+  if (window.matchMedia && window.matchMedia('(max-width:900px)').matches) {
+    const nl = el('navList');
+    if (nl) nl.removeAttribute('open');
+  }
+} catch (e) {}
+buildSigmoidCurve();
+updateSigmoid(); updateForward(); updateOdds(); updateBCE();
+batchCalc(); updateThreshold(); updateTemp(); updateSoftmax();
+if (el('boundaryExplorer')) updateBoundary();
+updateProgress();
+restoreQuizzes();
+restoreMastery();
+</script>
+</body>
+</html>

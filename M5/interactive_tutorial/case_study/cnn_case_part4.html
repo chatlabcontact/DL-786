@@ -1,0 +1,432 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CNN Case Study — Part 4: Mobile, Efficient and Hardware-Aware CNNs</title><style>
+:root{
+ --bg:#f6f8fb;--surface:#fff;--text:#172033;--muted:#374151;--line:#cbd5e1;
+ --accent:#174ea6;--green:#0b6b4b;--red:#a61b1b;--purple:#65419a;--amber:#7a4308;
+ --blueSoft:#eef4ff;--greenSoft:#eefaf5;--purpleSoft:#faf7ff;--amberSoft:#fff7e8;--redSoft:#fff2f2;
+ --focus:#ffbf47;--header1:#123a75;--header2:#175a9b;--teal:#176b72;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;line-height:1.62}
+button,input,select{font:inherit}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{
+ outline:3px solid #0b3d91;outline-offset:2px;box-shadow:0 0 0 5px var(--focus)
+}
+.skip{position:absolute;left:-9999px;top:0;background:#fff;padding:.7rem 1rem;z-index:999}
+.skip:focus{left:1rem;top:1rem}
+header{background:linear-gradient(135deg,var(--header1),var(--header2));color:#fff;padding:2.15rem max(1rem,calc((100vw - 1260px)/2))}
+header h1{margin:.12rem 0 .55rem;font-size:clamp(2rem,4vw,3.15rem);line-height:1.08}
+header .lead{max-width:1100px;font-size:1.04rem;margin:.25rem 0}
+.eyebrow{font-size:.82rem;text-transform:uppercase;letter-spacing:.1em;font-weight:700;opacity:.9}
+.series{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:1rem}
+.series a,.series span{border:1px solid rgba(255,255,255,.48);border-radius:999px;padding:.28rem .65rem;color:#fff;text-decoration:none;background:rgba(255,255,255,.08);font-size:.88rem}
+.series .current{background:#fff;color:var(--header1);font-weight:700}
+nav{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.97);border-bottom:1px solid var(--line)}
+nav .inner{max-width:1260px;margin:auto;padding:.58rem 1rem;display:flex;gap:.32rem;overflow-x:auto}
+nav a{white-space:nowrap;text-decoration:none;color:#17345e;font-weight:700;font-size:.86rem;padding:.42rem .63rem;border-radius:8px}
+nav a:hover{background:var(--blueSoft)}
+main{max-width:1260px;margin:auto;padding:1.2rem}
+.panel,.card,.activity,.quiz,.sourcebox{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:clamp(1rem,2.2vw,1.55rem);margin:1rem 0;box-shadow:0 4px 16px rgba(23,32,51,.06)}
+h2{font-size:clamp(1.45rem,3vw,2.05rem);margin:.2rem 0 .75rem}
+h3{margin:1.25rem 0 .45rem}
+h4{margin:.75rem 0 .35rem}
+p{margin:.5rem 0 .88rem}
+ul,ol{padding-left:1.35rem}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem}
+@media(max-width:900px){.grid2,.grid3,.grid4{grid-template-columns:1fr}}
+.pill,.src,.year{display:inline-block;border:1px solid #b9c5d5;border-radius:999px;padding:.14rem .48rem;background:#f8fafc;font-size:.78rem;font-weight:700;color:#17345e;margin-right:.28rem}
+.src.lecture{background:var(--blueSoft);border-color:#b4c9ea}
+.src.modern{background:var(--greenSoft);border-color:#b9ddce;color:var(--green)}
+.year{background:var(--purpleSoft);color:var(--purple)}
+.notice,.key,.purple,.danger,.insight{padding:.82rem .95rem;border-radius:10px;margin:.75rem 0}
+.notice{border-left:5px solid var(--amber);background:var(--amberSoft)}
+.key{border-left:5px solid var(--green);background:var(--greenSoft)}
+.purple{border-left:5px solid var(--purple);background:var(--purpleSoft)}
+.danger{border-left:5px solid var(--red);background:var(--redSoft)}
+.insight{border-left:5px solid var(--teal);background:#effafb}
+.eq{overflow:auto;background:#f8fafc;border:1px solid var(--line);border-left:5px solid var(--accent);padding:.9rem 1rem;border-radius:10px;font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:.93rem;line-height:1.58;white-space:pre-wrap}
+code{background:#eef2f7;padding:.08rem .3rem;border-radius:5px}
+.metric{border:1px solid var(--line);border-radius:10px;padding:.72rem;background:#fbfdff}
+.metric strong,.metric b{display:block;font-size:1.25rem;color:var(--header1)}
+.small{font-size:.9rem;color:var(--muted)}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.65rem}
+@media(max-width:850px){.kpi{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.kpi{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;margin:.8rem 0}
+th,td{border:1px solid var(--line);padding:.62rem;text-align:left;vertical-align:top}
+th{background:#f2f6fb}
+button,.btn{border:1px solid #9fb2cf;border-radius:9px;padding:.54rem .78rem;background:#fff;color:#17345e;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+button.primary,.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+button:hover,.btn:hover{background:#eef4ff}
+button.primary:hover,.btn.primary:hover{background:#123f87}
+.controls{display:flex;flex-wrap:wrap;align-items:end;gap:.68rem;margin:.75rem 0}
+.control{display:flex;flex-direction:column;gap:.22rem}
+label{font-weight:700;font-size:.9rem}
+select,input[type=number],input[type=text]{padding:.5rem;border:1px solid #657084;border-radius:8px;background:#fff;color:var(--text)}
+input[type=range]{min-width:145px}
+.diagram{background:#fbfdff;border:1px solid var(--line);border-radius:12px;padding:.9rem;overflow:auto;margin:.65rem 0}
+svg{max-width:100%;height:auto}
+.quiz{background:#fbfdff}
+.answer{display:none;border-top:1px solid var(--line);margin-top:.65rem;padding-top:.65rem}
+.answer.show{display:block}
+.timeline{display:flex;gap:.55rem;overflow-x:auto;padding:.6rem .1rem}
+.milestone{min-width:175px;border:1px solid var(--line);border-top:5px solid var(--accent);border-radius:10px;padding:.7rem;background:#fff}
+.milestone h4{margin:.1rem 0}
+.barwrap{display:grid;gap:.42rem;margin:.7rem 0}
+.barrow{display:grid;grid-template-columns:135px 1fr 70px;gap:.55rem;align-items:center}
+.barbg{height:18px;background:#e7edf5;border-radius:99px;overflow:hidden}
+.bar{height:100%;background:var(--accent);border-radius:99px}
+.archflow{display:flex;align-items:center;gap:.35rem;overflow-x:auto;padding:.75rem .1rem}
+.block{min-width:112px;text-align:center;border:2px solid var(--accent);background:var(--blueSoft);border-radius:9px;padding:.55rem}
+.block.pool{border-color:var(--amber);background:var(--amberSoft)}
+.block.fc{border-color:var(--green);background:var(--greenSoft)}
+.block.branch{border-color:var(--purple);background:var(--purpleSoft)}
+.arrow{font-size:1.7rem;color:var(--muted)}
+.branchgrid{display:grid;grid-template-columns:repeat(4,minmax(135px,1fr));gap:.6rem}
+@media(max-width:850px){.branchgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.branchgrid{grid-template-columns:1fr}}
+.branchcard{border:2px solid #b5c5dc;border-radius:10px;padding:.65rem;background:#fff;text-align:center}
+.fullnet{display:flex;gap:.75rem;align-items:stretch;overflow-x:auto;padding:.8rem .2rem}
+.netstage{min-width:180px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:.65rem;box-shadow:0 3px 10px rgba(23,32,51,.04)}
+.netstage h4{margin:.05rem 0 .5rem;color:var(--header1)}
+.netlayer{border:1px solid #b9c8db;border-radius:7px;padding:.38rem .45rem;margin:.32rem 0;background:var(--blueSoft);font-size:.84rem;text-align:center}
+.netlayer.pool{background:var(--amberSoft);border-color:#d8b77f}
+.netlayer.fc{background:var(--greenSoft);border-color:#9fceb9}
+.netlayer.head{background:var(--purpleSoft);border-color:#c4addf}
+.netlayer.input{background:#f8fafc;border-color:#9aa7ba}
+.netsub{font-size:.76rem;color:var(--muted);display:block;margin-top:.1rem}
+.netarrow{display:flex;align-items:center;font-size:1.8rem;color:var(--muted);font-weight:700}
+@media(max-width:850px){.fullnet{align-items:flex-start}.netstage{min-width:165px}}
+.compare{display:grid;grid-template-columns:1fr auto 1fr;gap:.8rem;align-items:center}
+@media(max-width:800px){.compare{grid-template-columns:1fr}.compare .vs{display:none}}
+.vs{font-size:1.5rem;font-weight:800;color:var(--muted)}
+.step{display:grid;grid-template-columns:34px 1fr;gap:.68rem;margin:.68rem 0}
+.stepnum{width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}
+.progressbar{height:12px;background:#dbe4f2;border-radius:99px;overflow:hidden}
+.progressbar>div{height:100%;background:var(--accent);width:0}
+details{border:1px solid var(--line);border-radius:10px;padding:.63rem .8rem;margin:.65rem 0;background:#fff}
+summary{font-weight:700;cursor:pointer}
+.sourcebox{background:#fbfdff}
+.sourcebox h3{margin-top:.1rem}
+.sourcebox a{word-break:break-word}
+footer{padding:2rem 1rem 3rem;text-align:center;color:var(--muted)}
+@media print{nav,.series,.controls,.reveal,.no-print{display:none!important}body{background:#fff}main{max-width:none;padding:0}.panel,.card,.activity,.quiz,.sourcebox{box-shadow:none;break-inside:avoid}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<header><div class="eyebrow">Deep Learning • CNN Architecture Evolution • Interactive Case Study</div><h1>CNN Case Study — Part 4: Mobile, Efficient and Hardware-Aware CNNs</h1><p class="lead">Extend the lecture’s efficiency readings into MobileNet, MobileNetV2/V3, GhostNet, EfficientNet/EfficientNetV2 and RegNet, with interactive compute and scaling experiments focused on deployment constraints.</p><div class="series"><a href="cnn_case_index.html">Index</a><a href="cnn_case_part1.html">Part 1</a><a href="cnn_case_part2.html">Part 2</a><a href="cnn_case_part3.html">Part 3</a><span class="current">Part 4</span><a href="cnn_case_part5.html">Part 5</a></div></header>
+<nav><div class="inner"><a href="#arc">Progression</a><a href="#mobilev1">MobileNet</a><a href="#mobilev2">MobileNetV2</a><a href="#mobilev3">MobileNetV3</a><a href="#ghost">GhostNet</a><a href="#efficientnet">EfficientNet</a><a href="#v2regnet">V2 & RegNet</a><a href="#decision">Decision</a><a href="#sources">Sources</a></div></nav>
+<main id="main">
+<section id="arc" class="panel">
+ <span class="src lecture">Core lecture path</span><span class="src modern">Modern extension: 2017–2021</span>
+ <h2>After accuracy: CNN design becomes a systems problem</h2>
+ <p>The lecture ends by pointing toward SqueezeNet, MobileNet, ShuffleNet, and GhostNet. This part extends that direction: once accuracy is strong, architecture design asks <strong>how much accuracy can we preserve under limits on latency, memory, energy, and training cost?</strong></p>
+</section>
+
+<section id="mobilev1" class="card">
+ <span class="src lecture">Core lecture path</span><span class="src modern">MobileNet 2017</span>
+ <h2>1. MobileNet: factor a standard convolution into spatial and channel mixing</h2>
+ <p>MobileNet’s core operation is the <strong>depthwise separable convolution</strong>. A standard K×K convolution simultaneously mixes spatial information and channels. MobileNet separates this into: (1) a K×K depthwise convolution independently per input channel, followed by (2) a 1×1 pointwise convolution that mixes channels.</p>
+
+ <h3>Full static network: MobileNetV1 stage-by-stage</h3>
+ <p>This shows the complete macro-architecture. After a stem convolution, MobileNetV1 repeatedly applies a <strong>depthwise 3×3</strong> followed by a <strong>pointwise 1×1</strong>. Read the network as a sequence of repeated mobile blocks with changing channel counts and occasional stride-2 downsampling.</p>
+ <div class="fullnet" aria-label="Full MobileNetV1 architecture">
+  <div class="netstage"><h4>Stem</h4>
+   <div class="netlayer input">Input<span class="netsub">224×224×3</span></div>
+   <div class="netlayer">3×3 conv, 32, s=2<span class="netsub">112×112×32</span></div>
+  </div><div class="netarrow">→</div>
+  <div class="netstage"><h4>Early blocks</h4>
+   <div class="netlayer head">DW 3×3 + PW 1×1 → 64</div>
+   <div class="netlayer head">DW 3×3 /2 + PW 1×1 → 128</div>
+   <div class="netlayer head">DW 3×3 + PW 1×1 → 128</div>
+   <span class="netsub">56×56 then 56×56</span>
+  </div><div class="netarrow">→</div>
+  <div class="netstage"><h4>Mid blocks</h4>
+   <div class="netlayer head">DW 3×3 /2 + PW 1×1 → 256</div>
+   <div class="netlayer head">DW 3×3 + PW 1×1 → 256</div>
+   <div class="netlayer head">DW 3×3 /2 + PW 1×1 → 512</div>
+   <span class="netsub">28×28 then 14×14</span>
+  </div><div class="netarrow">→</div>
+  <div class="netstage"><h4>512-channel group</h4>
+   <div class="netlayer head">[DW 3×3 + PW 1×1 → 512] ×5</div>
+   <span class="netsub">14×14×512 throughout</span>
+  </div><div class="netarrow">→</div>
+  <div class="netstage"><h4>Late blocks</h4>
+   <div class="netlayer head">DW 3×3 /2 + PW 1×1 → 1024</div>
+   <div class="netlayer head">DW 3×3 + PW 1×1 → 1024</div>
+   <span class="netsub">7×7×1024</span>
+  </div><div class="netarrow">→</div>
+  <div class="netstage"><h4>Head</h4>
+   <div class="netlayer pool">Global average pool</div>
+   <div class="netlayer fc">FC / Softmax</div>
+  </div>
+ </div>
+
+
+ <h3>Static diagram</h3>
+ <div class="diagram">
+  <svg viewBox="0 0 1040 300" role="img" aria-label="Standard convolution versus depthwise separable convolution">
+   <g font-family="Arial" text-anchor="middle">
+    <rect x="35" y="75" width="260" height="140" rx="12" fill="#fff7e8" stroke="#7a4308" stroke-width="3"/>
+    <text x="165" y="112" font-size="20" font-weight="700">Standard K×K Conv</text><text x="165" y="145" font-size="17">spatial + channel mixing</text><text x="165" y="177" font-size="17">cost ∝ K²·Cin·Cout</text>
+    <text x="375" y="150" font-size="34" fill="#556176">→ factor →</text>
+    <rect x="500" y="75" width="205" height="140" rx="12" fill="#eef4ff" stroke="#174ea6" stroke-width="3"/>
+    <text x="602" y="112" font-size="20" font-weight="700">Depthwise K×K</text><text x="602" y="145" font-size="17">one spatial filter</text><text x="602" y="174" font-size="17">per input channel</text>
+    <text x="740" y="150" font-size="30" fill="#556176">+</text>
+    <rect x="780" y="75" width="220" height="140" rx="12" fill="#eefaf5" stroke="#0b6b4b" stroke-width="3"/>
+    <text x="890" y="112" font-size="20" font-weight="700">Pointwise 1×1</text><text x="890" y="145" font-size="17">learned channel</text><text x="890" y="174" font-size="17">mixing</text>
+   </g>
+  </svg>
+ </div>
+
+ <h3>Interactive compute comparison</h3>
+ <div class="controls">
+  <div class="control"><label for="mK">Kernel K</label><select id="mK"><option>3</option><option>5</option><option>7</option></select></div>
+  <div class="control"><label for="mCin">Cin</label><input id="mCin" type="range" min="16" max="512" step="16" value="64"><output aria-live="polite" id="mCinOut">64</output></div>
+  <div class="control"><label for="mCout">Cout</label><input id="mCout" type="range" min="16" max="512" step="16" value="128"><output aria-live="polite" id="mCoutOut">128</output></div>
+  <div class="control"><label for="mN">Spatial N</label><input id="mN" type="range" min="7" max="112" step="7" value="56"><output aria-live="polite" id="mNOut">56</output></div>
+ </div>
+ <div class="kpi">
+  <div class="metric"><span class="small">Standard MACs</span><b id="mStd"></b></div>
+  <div class="metric"><span class="small">Depthwise-separable MACs</span><b id="mDS"></b></div>
+  <div class="metric"><span class="small">Reduction</span><b id="mReduce"></b></div>
+  <div class="metric"><span class="small">Core split</span><b>space → channels</b></div>
+ </div>
+</section>
+
+<section id="mobilev2" class="card">
+ <span class="src modern">MobileNetV2 2018</span>
+ <h2>2. MobileNetV2: inverted residual + linear bottleneck</h2>
+ <p>MobileNetV2 turns the bottleneck idea “inside out.” Instead of compressing before the main spatial convolution and expanding afterward as in a classical ResNet bottleneck, it starts from a narrow representation, <strong>expands</strong> channels, performs cheap depthwise spatial convolution in the expanded space, and then projects back to a narrow output.</p>
+
+ <h3>Full static network: MobileNetV2 stage-by-stage</h3>
+ <p>Here the network is shown in the standard <code>t, c, n, s</code> form: expansion factor <code>t</code>, output channels <code>c</code>, number of blocks <code>n</code>, and stride <code>s</code> for the first block in that stage.</p>
+ <div class="fullnet" aria-label="Full MobileNetV2 architecture">
+  <div class="netstage"><h4>Stem</h4>
+   <div class="netlayer input">Input<span class="netsub">224×224×3</span></div>
+   <div class="netlayer">3×3 conv, 32, s=2</div>
+  </div><div class="netarrow">→</div>
+  <div class="netstage"><h4>Block settings</h4>
+   <div class="netlayer head">t=1, c=16, n=1, s=1</div>
+   <div class="netlayer head">t=6, c=24, n=2, s=2</div>
+   <div class="netlayer head">t=6, c=32, n=3, s=2</div>
+   <div class="netlayer head">t=6, c=64, n=4, s=2</div>
+  </div><div class="netarrow">→</div>
+  <div class="netstage"><h4>Deeper stages</h4>
+   <div class="netlayer head">t=6, c=96, n=3, s=1</div>
+   <div class="netlayer head">t=6, c=160, n=3, s=2</div>
+   <div class="netlayer head">t=6, c=320, n=1, s=1</div>
+  </div><div class="netarrow">→</div>
+  <div class="netstage"><h4>Head</h4>
+   <div class="netlayer">1×1 conv, 1280</div>
+   <div class="netlayer pool">Global average pool</div>
+   <div class="netlayer fc">Classifier</div>
+  </div>
+ </div>
+ <p class="small"><strong>Legend:</strong> each stage is built from inverted residual blocks. The first block can downsample; later blocks in the same stage keep the same spatial size.</p>
+
+ <div class="archflow">
+  <div class="block">thin input<br><strong>C</strong></div><div class="arrow">→</div>
+  <div class="block fc">1×1 expand<br><strong>tC</strong></div><div class="arrow">→</div>
+  <div class="block">3×3 depthwise<br><strong>tC</strong></div><div class="arrow">→</div>
+  <div class="block fc">1×1 linear project<br><strong>C′</strong></div><div class="arrow">→</div>
+  <div class="block branch">optional skip</div>
+ </div>
+ <div class="purple"><strong>Why “linear” bottleneck?</strong> the narrow output projection omits an additional nonlinear activation so the low-dimensional representation is not unnecessarily distorted.</div>
+</section>
+
+<section id="mobilev3" class="card">
+ <span class="src modern">MobileNetV3 2019</span>
+ <h2>3. MobileNetV3: architecture design becomes hardware-aware</h2>
+ <p>MobileNetV3 combines mobile-friendly blocks with hardware-aware neural architecture search and NetAdapt-style refinement. The key conceptual shift is that FLOPs alone are not enough: <strong>actual latency on the target processor matters.</strong></p>
+
+ <h3>Full static network: MobileNetV3 family structure</h3>
+ <p>MobileNetV3 has Small and Large variants, but both follow the same macro-template: stem → sequence of mobile inverted bottleneck blocks (some with squeeze-and-excitation and different nonlinearities) → head conv → average pooling → classifier.</p>
+ <div class="fullnet" aria-label="Full MobileNetV3 family structure">
+  <div class="netstage"><h4>Stem</h4>
+   <div class="netlayer input">Input</div>
+   <div class="netlayer">3×3 conv, stride 2</div>
+  </div><div class="netarrow">→</div>
+  <div class="netstage"><h4>Early mobile blocks</h4>
+   <div class="netlayer head">bneck blocks with small channels</div>
+   <div class="netlayer head">some use ReLU</div>
+  </div><div class="netarrow">→</div>
+  <div class="netstage"><h4>Middle mobile blocks</h4>
+   <div class="netlayer head">channel expansion + depthwise conv</div>
+   <div class="netlayer head">selected blocks use SE</div>
+   <div class="netlayer head">downsampling occurs here</div>
+  </div><div class="netarrow">→</div>
+  <div class="netstage"><h4>Late mobile blocks</h4>
+   <div class="netlayer head">larger channels</div>
+   <div class="netlayer head">often h-swish / hardware-tuned settings</div>
+  </div><div class="netarrow">→</div>
+  <div class="netstage"><h4>Head</h4>
+   <div class="netlayer">1×1 head conv</div>
+   <div class="netlayer pool">Global average pool</div>
+   <div class="netlayer fc">Final projection + classifier</div>
+  </div>
+ </div>
+
+ <div class="grid3">
+  <div class="metric"><strong>Search</strong><span>architecture search is constrained by real mobile hardware behavior.</span></div>
+  <div class="metric"><strong>Two regimes</strong><span>Large and Small variants target different resource budgets.</span></div>
+  <div class="metric"><strong>Deployment metric</strong><span>optimize the actual accuracy–latency tradeoff, not only arithmetic count.</span></div>
+ </div>
+</section>
+
+<section id="ghost" class="card">
+ <span class="src lecture">Core lecture path</span><span class="src modern">GhostNet 2020</span>
+ <h2>4. GhostNet: do we need to compute every feature map expensively?</h2>
+ <p>GhostNet starts from the observation that many feature maps can be redundant. It generates a smaller set of intrinsic features with ordinary convolution and then creates additional “ghost” features using cheaper linear operations.</p>
+ <h3>Full static network: GhostNet family structure</h3>
+ <p>GhostNet follows the modern mobile blueprint: a stem, a stack of lightweight bottleneck-style stages, a late high-channel stage, then a compact classification head. What changes is how each block generates many of its output features cheaply.</p>
+ <div class="fullnet" aria-label="Full GhostNet family structure">
+  <div class="netstage"><h4>Stem</h4>
+   <div class="netlayer input">Input</div>
+   <div class="netlayer">Initial conv stem</div>
+  </div><div class="netarrow">→</div>
+  <div class="netstage"><h4>Ghost bottleneck stages</h4>
+   <div class="netlayer head">early low-channel ghost bottlenecks</div>
+   <div class="netlayer head">stride-2 downsampling blocks</div>
+   <div class="netlayer head">mid stages with larger expansion</div>
+  </div><div class="netarrow">→</div>
+  <div class="netstage"><h4>Late stages</h4>
+   <div class="netlayer head">high-channel ghost bottlenecks</div>
+   <div class="netlayer head">optional SE in selected blocks</div>
+  </div><div class="netarrow">→</div>
+  <div class="netstage"><h4>Head</h4>
+   <div class="netlayer">1×1 conv head</div>
+   <div class="netlayer pool">Global average pool</div>
+   <div class="netlayer fc">Classifier</div>
+  </div>
+ </div>
+ <div class="diagram">
+  <svg viewBox="0 0 1000 270" role="img" aria-label="GhostNet feature generation concept">
+   <g font-family="Arial" text-anchor="middle">
+    <rect x="50" y="70" width="170" height="120" rx="12" fill="#eef4ff" stroke="#174ea6" stroke-width="3"/><text x="135" y="112" font-size="19" font-weight="700">Input</text><text x="135" y="145" font-size="16">feature tensor</text>
+    <text x="275" y="138" font-size="30" fill="#556176">→</text>
+    <rect x="335" y="70" width="210" height="120" rx="12" fill="#eefaf5" stroke="#0b6b4b" stroke-width="3"/><text x="440" y="112" font-size="19" font-weight="700">Intrinsic maps</text><text x="440" y="145" font-size="16">ordinary convolution</text>
+    <text x="600" y="138" font-size="30" fill="#556176">→</text>
+    <rect x="665" y="45" width="280" height="75" rx="12" fill="#fff7e8" stroke="#7a4308" stroke-width="3"/><text x="805" y="78" font-size="18" font-weight="700">cheap transforms</text><text x="805" y="101" font-size="15">generate extra feature maps</text>
+    <rect x="665" y="150" width="280" height="75" rx="12" fill="#faf7ff" stroke="#65419a" stroke-width="3"/><text x="805" y="183" font-size="18" font-weight="700">concatenate</text><text x="805" y="206" font-size="15">intrinsic + ghost maps</text>
+   </g>
+  </svg>
+ </div>
+</section>
+
+<section id="efficientnet" class="activity">
+ <span class="src modern">EfficientNet 2019</span>
+ <h2>5. EfficientNet: scale depth, width, and resolution together</h2>
+ <p>Earlier scaling often changed one dimension at a time. EfficientNet proposes <strong>compound scaling</strong>: when more resources are available, increase network depth, width, and image resolution in a coordinated way.</p>
+
+ <h3>Full static network: EfficientNet-B0 stage-by-stage</h3>
+ <p>EfficientNet-B0 is the baseline model that the compound scaling rule expands into the B1–B7 family. The network uses MBConv blocks with increasing width/depth across stages.</p>
+ <div class="fullnet" aria-label="Full EfficientNet-B0 architecture">
+  <div class="netstage"><h4>Stem</h4>
+   <div class="netlayer input">Input</div>
+   <div class="netlayer">3×3 conv, 32, s=2</div>
+  </div><div class="netarrow">→</div>
+  <div class="netstage"><h4>Early MBConv stages</h4>
+   <div class="netlayer head">MBConv1, k3, c16, n1</div>
+   <div class="netlayer head">MBConv6, k3, c24, n2</div>
+   <div class="netlayer head">MBConv6, k5, c40, n2</div>
+  </div><div class="netarrow">→</div>
+  <div class="netstage"><h4>Middle MBConv stages</h4>
+   <div class="netlayer head">MBConv6, k3, c80, n3</div>
+   <div class="netlayer head">MBConv6, k5, c112, n3</div>
+  </div><div class="netarrow">→</div>
+  <div class="netstage"><h4>Late MBConv stages</h4>
+   <div class="netlayer head">MBConv6, k5, c192, n4</div>
+   <div class="netlayer head">MBConv6, k3, c320, n1</div>
+  </div><div class="netarrow">→</div>
+  <div class="netstage"><h4>Head</h4>
+   <div class="netlayer">1×1 head conv</div>
+   <div class="netlayer pool">Global average pool</div>
+   <div class="netlayer fc">Linear classifier</div>
+  </div>
+ </div>
+
+ <div class="eq">depth      d = α^φ
+width      w = β^φ
+resolution r = γ^φ
+
+subject to a resource constraint chosen so the three dimensions grow together.</div>
+ <div class="controls">
+  <div class="control"><label for="phi">Compound scale φ</label><input id="phi" type="range" min="0" max="7" value="1"><output aria-live="polite" id="phiOut">1</output></div>
+  <div class="control"><label for="alpha">α depth</label><input id="alpha" type="number" step=".05" value="1.2"></div>
+  <div class="control"><label for="beta">β width</label><input id="beta" type="number" step=".05" value="1.1"></div>
+  <div class="control"><label for="gamma">γ resolution</label><input id="gamma" type="number" step=".05" value="1.15"></div>
+ </div>
+ <div class="kpi">
+  <div class="metric"><span class="small">Depth multiplier</span><b id="ed"></b></div>
+  <div class="metric"><span class="small">Width multiplier</span><b id="ew"></b></div>
+  <div class="metric"><span class="small">Resolution multiplier</span><b id="er"></b></div>
+  <div class="metric"><span class="small">Teaching point</span><b>balanced scaling</b></div>
+ </div>
+</section>
+
+<section id="v2regnet" class="card">
+ <span class="src modern">EfficientNetV2 2021 • RegNet 2020</span>
+ <h2>6. Two newer efficiency ideas: training-aware scaling and design spaces</h2>
+ <div class="grid2">
+  <div class="card" style="margin:0">
+   <h3>EfficientNetV2</h3>
+   <p>Moves beyond inference efficiency to jointly improve <strong>training speed and parameter efficiency</strong>. The paper adds Fused-MBConv to the search space and uses progressive learning that changes image size and regularization during training.</p>
+  </div>
+  <div class="card" style="margin:0">
+   <h3>RegNet</h3>
+   <p>Rather than searching for one idiosyncratic network, RegNet studies a <strong>design space</strong> of regular architectures. The paper finds that widths of strong networks can be captured by a simple quantized linear parameterization.</p>
+  </div>
+ </div>
+ <div class="insight"><strong>Meta-shift:</strong> architecture research now asks not only “what block is best?” but also “what scaling law, search space, and training recipe produce a whole useful family of models?”</div>
+</section>
+
+<section id="decision" class="activity">
+ <h2>7. Deployment scenario chooser</h2>
+ <p>Select the dominant constraint. This is a conceptual teaching aid, not a benchmark recommendation.</p>
+ <div class="controls"><div class="control"><label for="deployGoal">Primary constraint</label>
+  <select id="deployGoal"><option value="mobile">phone / embedded latency</option><option value="tiny">very small model size</option><option value="scale">scale accuracy with resources</option><option value="train">training speed + efficiency</option><option value="regular">simple regular family design</option></select>
+ </div></div>
+ <div class="metric"><span class="small">Architecture idea to study first</span><b id="deployModel"></b><p id="deployWhy"></p></div>
+ <p><a class="btn" href="cnn_case_part3.html">← Part 3</a> <a class="btn primary" href="cnn_case_part5.html">Continue: ConvNeXt & modern ConvNets →</a></p>
+</section>
+
+<section id="sources" class="sourcebox">
+ <h3>Sources used in this part</h3>
+ <p><strong>Lecture-derived bridge:</strong> SqueezeNet and the “more readings” slide naming MobileNet, ShuffleNet, ShuffleNetV2, and GhostNet.</p>
+ <p><strong>Modern extension:</strong> MobileNet / MobileNetV2 / MobileNetV3, EfficientNet / EfficientNetV2, RegNet, and GhostNet are added from their primary papers.</p>
+</section>
+</main>
+<footer>CNN Architecture Evolution Case Study • lecture-grounded historical core + clearly labeled modern extensions</footer>
+<script>
+const fmt=n=>Math.round(n).toLocaleString();
+document.querySelectorAll('.reveal').forEach(btn=>btn.addEventListener('click',()=>{
+ const ans=btn.nextElementSibling,shown=ans.classList.toggle('show');
+ btn.textContent=shown?'Hide answer':'Show answer';btn.setAttribute('aria-expanded',shown?'true':'false');ans.setAttribute('aria-hidden',shown?'false':'true');
+}));
+
+function updMobile(){
+ const K=+mK.value,Ci=+mCin.value,Co=+mCout.value,N=+mN.value,std=N*N*K*K*Ci*Co,ds=N*N*(K*K*Ci+Ci*Co);
+ mCinOut.textContent=Ci;mCoutOut.textContent=Co;mNOut.textContent=N;mStd.textContent=fmt(std);mDS.textContent=fmt(ds);mReduce.textContent=((1-ds/std)*100).toFixed(1)+'%';
+}
+['mK','mCin','mCout','mN'].forEach(id=>document.getElementById(id).addEventListener('input',updMobile));updMobile();
+
+function updEff(){
+ const p=+phi.value,a=+alpha.value,b=+beta.value,g=+gamma.value;phiOut.textContent=p;ed.textContent=Math.pow(a,p).toFixed(2)+'×';ew.textContent=Math.pow(b,p).toFixed(2)+'×';er.textContent=Math.pow(g,p).toFixed(2)+'×';
+}
+['phi','alpha','beta','gamma'].forEach(id=>document.getElementById(id).addEventListener('input',updEff));updEff();
+
+const deploy={
+ mobile:['MobileNetV3','Hardware-aware search explicitly targets mobile CPU latency and creates Large/Small variants for different budgets.'],
+ tiny:['SqueezeNet / GhostNet','SqueezeNet aggressively reduces parameters; GhostNet reduces the cost of generating redundant-looking feature maps.'],
+ scale:['EfficientNet','Compound scaling coordinates depth, width, and input resolution as compute budget grows.'],
+ train:['EfficientNetV2','Training-aware search and progressive learning explicitly target training speed as well as model efficiency.'],
+ regular:['RegNet','RegNet focuses on simple, regular network families discovered by designing the architecture space rather than a single instance.']
+};
+function updDeploy(){const d=deploy[deployGoal.value];deployModel.textContent=d[0];deployWhy.textContent=d[1]}
+deployGoal.addEventListener('input',updDeploy);updDeploy();
+</script></body></html>

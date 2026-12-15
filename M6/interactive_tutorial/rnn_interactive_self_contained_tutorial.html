@@ -1,0 +1,1101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recurrent Neural Networks — Interactive Self-Contained Tutorial</title>
+<style>
+:root{
+  --bg:#f6f8fb; --card:#ffffff; --text:#172033; --muted:#596579;
+  --blue:#174ea6; --blue2:#2f6fd0; --green:#167a55; --purple:#6a3fb5;
+  --amber:#9a6500; --red:#b3261e; --border:#d9e1ee; --soft:#eef4ff;
+  --shadow:0 8px 24px rgba(28,55,90,.08); --radius:18px; --focus:#0b57d0;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.65 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+a{color:var(--blue)}
+.skip{position:absolute;left:-999px;top:8px;background:#fff;padding:10px 14px;border:2px solid var(--focus);z-index:99}
+.skip:focus{left:8px}
+header.hero{background:linear-gradient(135deg,#123f8d,#2d6ed0);color:#fff;padding:56px 20px 42px}
+.wrap{max-width:1180px;margin:auto}
+.hero h1{font-size:clamp(2rem,5vw,4.2rem);line-height:1.05;margin:0 0 16px}
+.hero p{max-width:900px;font-size:1.15rem;margin:0 0 18px;color:#eaf2ff}
+.badges{display:flex;gap:8px;flex-wrap:wrap}.badge{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.26);padding:7px 11px;border-radius:999px}
+.toolbar{position:sticky;top:0;z-index:30;background:rgba(246,248,251,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+.toolbar .wrap{display:flex;gap:8px;align-items:center;padding:10px 14px;flex-wrap:wrap}
+button,select,input{font:inherit}
+button{cursor:pointer;border:1px solid var(--border);background:#fff;color:var(--text);border-radius:10px;padding:9px 12px}
+button:hover{border-color:#9ab4da}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #8ab4f8;outline-offset:2px}
+button.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.progress-shell{flex:1;min-width:180px;height:10px;background:#dfe7f2;border-radius:999px;overflow:hidden}
+#progress{height:100%;width:0;background:linear-gradient(90deg,var(--blue),#6f9df0)}
+main{max-width:1180px;margin:26px auto;padding:0 18px 80px}
+nav.toc{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0 30px}
+nav.toc a{text-decoration:none;background:#fff;border:1px solid var(--border);padding:16px;border-radius:14px;box-shadow:var(--shadow);font-weight:700}
+@media(max-width:850px){nav.toc{grid-template-columns:1fr 1fr}}
+@media(max-width:540px){nav.toc{grid-template-columns:1fr}}
+.part{margin:44px 0}.part>h2{font-size:clamp(1.7rem,3vw,2.5rem);margin-bottom:6px}.part-intro{color:var(--muted);max-width:900px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px;margin:18px 0}
+.card h3{margin-top:0;font-size:1.45rem}.card h4{margin-bottom:6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:820px){.grid2,.grid3{grid-template-columns:1fr}}
+.callout{border-left:5px solid var(--blue);background:#f2f7ff;padding:14px 16px;border-radius:10px;margin:14px 0}
+.callout.green{border-left-color:var(--green);background:#effaf6}.callout.amber{border-left-color:#c48700;background:#fff8e7}.callout.purple{border-left-color:var(--purple);background:#f6f0ff}
+.eq{font-family:Cambria,Georgia,serif;font-size:1.25rem;text-align:center;padding:15px;margin:12px 0;background:#f8fafc;border:1px solid var(--border);border-radius:12px;overflow:auto}
+.symbols{display:grid;grid-template-columns:max-content 1fr;gap:8px 14px}
+.k{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#eef2f7;padding:2px 6px;border-radius:6px}
+.diagram{overflow:auto;border:1px solid var(--border);border-radius:14px;background:#fff;padding:10px}
+svg text{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;fill:#172033}
+details{border:1px solid var(--border);border-radius:12px;background:#fff;margin:10px 0}
+details summary{cursor:pointer;font-weight:700;padding:14px 16px}
+details .inside{padding:0 16px 16px}
+label{font-weight:650;display:block;margin:6px 0}
+input[type=range]{width:100%}
+.control-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:900px){.control-grid{grid-template-columns:1fr 1fr}} @media(max-width:520px){.control-grid{grid-template-columns:1fr}}
+.output{background:#0f172a;color:#e8eef9;border-radius:12px;padding:14px;min-height:52px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap}
+.pillrow{display:flex;flex-wrap:wrap;gap:8px}.pill{padding:6px 10px;border:1px solid var(--border);border-radius:999px;background:#fff}
+.step{display:inline-flex;align-items:center;justify-content:center;min-width:42px;height:42px;border-radius:10px;background:#e9f1ff;border:1px solid #bcd0ee;font-weight:800;margin:3px}
+.step.active{background:#c7dcff;outline:3px solid #79a6e8}
+.hstep{background:#ebf7f1;border-color:#b7ddc9}.ystep{background:#f0eafd;border-color:#d2c0ef}.lossstep{background:#fff2d8;border-color:#ecd39b}
+.flex{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.meter{height:18px;background:#e4eaf2;border-radius:999px;overflow:hidden}.meter>div{height:100%;background:var(--blue);width:0}
+table{width:100%;border-collapse:collapse}th,td{border:1px solid var(--border);padding:10px;text-align:left}th{background:#f3f6fa}
+.answer{background:#f7fbff;border-left:4px solid var(--green);padding:12px 14px;border-radius:8px}
+.check{padding:10px 12px;border-radius:10px;background:#f4f7fb;border:1px solid var(--border);margin:8px 0}
+.check.correct{border-color:#78bf9e;background:#eef9f4}.check.wrong{border-color:#e0a7a2;background:#fff3f2}
+.small{font-size:.92rem;color:var(--muted)}.center{text-align:center}
+hr{border:0;border-top:1px solid var(--border);margin:28px 0}
+.pipeline-stage{cursor:pointer}.pipeline-stage rect{transition:.2s}.pipeline-stage:hover rect,.pipeline-stage:focus rect{stroke:#174ea6;stroke-width:3}
+#pipelineExplain{min-height:120px}
+footer{color:var(--muted);text-align:center;padding:35px 20px 60px}
+.print-only{display:none}
+@media print{
+  .toolbar,button,.skip{display:none!important}.card{box-shadow:none;break-inside:avoid}.part{break-before:auto}
+  body{background:#fff;font-size:12pt}.print-only{display:block}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+.large-text{font-size:20px}.xl-text{font-size:23px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to tutorial content</a>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>Recurrent Neural Networks</h1>
+    <p>An interactive, self-contained tutorial on sequence modeling, vanilla RNN computation, sequence-to-sequence patterns, character-level language modeling, backpropagation through time, and truncated BPTT.</p>
+    <div class="badges">
+      <span class="badge">Zero prior RNN knowledge assumed</span>
+      <span class="badge">Worked mathematics</span>
+      <span class="badge">Static + interactive diagrams</span>
+      <span class="badge">Case study + complete answer</span>
+      <span class="badge">End-to-end pipeline</span>
+    </div>
+  </div>
+</header>
+
+<div class="toolbar" aria-label="Tutorial controls">
+  <div class="wrap">
+    <button id="textBtn" aria-label="Increase text size">Text size</button>
+    <button id="expandBtn">Expand explanations</button>
+    <button onclick="window.print()">Print / Save PDF</button>
+    <span class="small">Reading progress</span>
+    <div class="progress-shell" aria-hidden="true"><div id="progress"></div></div>
+    <span id="progressText" class="small" aria-live="polite">0%</span>
+  </div>
+</div>
+
+<main id="main" tabindex="-1">
+  <nav class="toc" aria-label="Tutorial parts">
+    <a href="#part1">Part I<br><span class="small">Why sequences need memory</span></a>
+    <a href="#part2">Part II<br><span class="small">How an RNN computes</span></a>
+    <a href="#part3">Part III<br><span class="small">Predictions & language modeling</span></a>
+    <a href="#part4">Part IV<br><span class="small">Training through time</span></a>
+  </nav>
+
+  <section class="card">
+    <h2>Learning map</h2>
+    <p>By the end, you should be able to explain <strong>why recurrent computation is useful</strong>, compute a vanilla RNN step by step, choose an RNN input/output pattern for a task, explain a character-level language model, describe BPTT and TBPTT, and design a complete sequence-learning pipeline.</p>
+    <div class="callout green"><strong>Running idea:</strong> an RNN repeatedly applies the <em>same</em> computation while carrying a hidden state forward. The hidden state acts as a compact, learned summary of what has been seen so far.</div>
+  </section>
+
+  <section id="part1" class="part">
+    <h2>Part I — Why sequences need memory</h2>
+    <p class="part-intro">A feedforward model sees a fixed vector and produces an output. A sequence model must also care about <strong>order</strong>, <strong>context</strong>, and often <strong>variable length</strong>.</p>
+
+    <article class="card">
+      <h3>1. What is sequential data?</h3>
+      <div class="grid2">
+        <div>
+          <p>A dataset is sequential when the position of an item changes its meaning or interpretation. Common examples include text, speech, sensor readings, financial time series, DNA, click streams, and video frames.</p>
+          <p>Consider the words <span class="k">dog bites man</span> and <span class="k">man bites dog</span>. The vocabulary is nearly identical, but the order changes the event.</p>
+          <div class="callout"><strong>Core requirement:</strong> the model needs a mechanism for information from earlier positions to influence later decisions.</div>
+        </div>
+        <div class="diagram">
+          <svg viewBox="0 0 620 270" role="img" aria-labelledby="seqTitle seqDesc">
+            <title id="seqTitle">Feedforward versus recurrent processing</title>
+            <desc id="seqDesc">A feedforward model maps one input vector to an output, while an RNN processes x1, x2, x3 over time and passes hidden state forward.</desc>
+            <text x="35" y="35" font-size="22" font-weight="700">Feedforward</text>
+            <rect x="35" y="70" width="90" height="55" rx="10" fill="#fde8e6" stroke="#b3261e"/>
+            <text x="80" y="104" text-anchor="middle">x</text>
+            <line x1="125" y1="98" x2="190" y2="98" stroke="#555" stroke-width="2"/>
+            <polygon points="190,98 180,92 180,104" fill="#555"/>
+            <rect x="200" y="70" width="95" height="55" rx="10" fill="#e8f2ea" stroke="#167a55"/>
+            <text x="248" y="104" text-anchor="middle">network</text>
+            <line x1="295" y1="98" x2="360" y2="98" stroke="#555" stroke-width="2"/>
+            <polygon points="360,98 350,92 350,104" fill="#555"/>
+            <rect x="370" y="70" width="75" height="55" rx="10" fill="#e8f0fe" stroke="#174ea6"/>
+            <text x="408" y="104" text-anchor="middle">y</text>
+
+            <text x="35" y="175" font-size="22" font-weight="700">Recurrent</text>
+            <g transform="translate(30,195)">
+              <rect x="0" y="0" width="65" height="42" rx="8" fill="#fde8e6" stroke="#b3261e"/><text x="33" y="27" text-anchor="middle">x₁</text>
+              <rect x="105" y="0" width="65" height="42" rx="8" fill="#e8f2ea" stroke="#167a55"/><text x="138" y="27" text-anchor="middle">h₁</text>
+              <rect x="210" y="0" width="65" height="42" rx="8" fill="#fde8e6" stroke="#b3261e"/><text x="243" y="27" text-anchor="middle">x₂</text>
+              <rect x="315" y="0" width="65" height="42" rx="8" fill="#e8f2ea" stroke="#167a55"/><text x="348" y="27" text-anchor="middle">h₂</text>
+              <rect x="420" y="0" width="65" height="42" rx="8" fill="#fde8e6" stroke="#b3261e"/><text x="453" y="27" text-anchor="middle">x₃</text>
+              <rect x="525" y="0" width="65" height="42" rx="8" fill="#e8f2ea" stroke="#167a55"/><text x="558" y="27" text-anchor="middle">h₃</text>
+              <g stroke="#555" stroke-width="2"><line x1="65" y1="21" x2="105" y2="21"/><line x1="170" y1="21" x2="210" y2="21"/><line x1="275" y1="21" x2="315" y2="21"/><line x1="380" y1="21" x2="420" y2="21"/><line x1="485" y1="21" x2="525" y2="21"/></g>
+            </g>
+          </svg>
+        </div>
+      </div>
+      <details><summary>Learn more: why “memory” is an informal but useful word</summary><div class="inside">
+        <p>The hidden state is not a database that stores every past token exactly. It is a learned vector that is updated at each time step. During training, the network learns what information is useful to preserve, transform, or discard for the task.</p>
+      </div></details>
+    </article>
+
+    <article class="card">
+      <h3>2. The variable-length problem and weight sharing</h3>
+      <p>A naive approach could pad every sentence to the maximum length and connect every possible position to a large dense network. That quickly creates huge inputs and makes the model tied to a chosen maximum length.</p>
+      <div class="grid2">
+        <div>
+          <h4>Naive fixed-length illustration</h4>
+          <div class="eq">input dimension = maximum sequence length × vocabulary size</div>
+          <p>For a maximum length of 20 and a 20,000-word vocabulary, one-hot concatenation produces a 400,000-dimensional input. A 10-unit dense hidden layer would already require about 4,000,000 input weights.</p>
+        </div>
+        <div>
+          <h4>RNN idea</h4>
+          <div class="eq">hₜ = f(hₜ₋₁, xₜ; W)</div>
+          <p>The same parameter set <strong>W</strong> is reused at every time step. Parameter count is therefore not multiplied by sequence length.</p>
+        </div>
+      </div>
+
+      <h4>Interactive parameter-count thought experiment</h4>
+      <div class="control-grid">
+        <div><label for="vocab">Vocabulary size</label><input id="vocab" type="range" min="1000" max="50000" step="1000" value="20000"><span id="vocabVal"></span></div>
+        <div><label for="maxlen">Maximum length</label><input id="maxlen" type="range" min="5" max="100" value="20"><span id="maxlenVal"></span></div>
+        <div><label for="hiddenN">Hidden units</label><input id="hiddenN" type="range" min="4" max="128" value="10"><span id="hiddenNVal"></span></div>
+        <div><label for="embedN">RNN input / embedding size</label><input id="embedN" type="range" min="4" max="128" value="32"><span id="embedNVal"></span></div>
+      </div>
+      <div id="paramOut" class="output" aria-live="polite"></div>
+      <p class="small">This is an illustrative comparison. Practical NLP systems normally use embeddings rather than concatenating one-hot vectors across every position.</p>
+    </article>
+
+    <article class="card">
+      <h3>3. Input/output patterns: what kind of sequence problem do you have?</h3>
+      <div class="grid2">
+        <div>
+          <label for="mapping">Choose a pattern</label>
+          <select id="mapping">
+            <option value="many1">Many-to-one</option>
+            <option value="1many">One-to-many</option>
+            <option value="manymanyeq">Many-to-many, aligned</option>
+            <option value="seq2seq">Many-to-many, different lengths</option>
+          </select>
+          <div id="mappingText" class="callout" aria-live="polite"></div>
+        </div>
+        <div id="mappingViz" class="diagram" aria-live="polite"></div>
+      </div>
+      <table>
+        <thead><tr><th>Pattern</th><th>Typical task</th><th>What is predicted?</th></tr></thead>
+        <tbody>
+          <tr><td>Many → one</td><td>Sentiment classification</td><td>One label for the whole sequence</td></tr>
+          <tr><td>One → many</td><td>Image captioning / sequence generation</td><td>A sequence from one source representation</td></tr>
+          <tr><td>Many → many (aligned)</td><td>Part-of-speech tagging, frame-level classification</td><td>One output per input step</td></tr>
+          <tr><td>Many → many (different lengths)</td><td>Translation, speech recognition</td><td>An output sequence with a different length or alignment</td></tr>
+        </tbody>
+      </table>
+    </article>
+  </section>
+
+  <section id="part2" class="part">
+    <h2>Part II — How a vanilla RNN computes</h2>
+    <p class="part-intro">Now we turn the recurrence idea into mathematics and follow one sequence through time.</p>
+
+    <article class="card">
+      <h3>4. One RNN time step</h3>
+      <div class="eq">hₜ = tanh(Wₕₕhₜ₋₁ + Wₓₕxₜ + bₕ)</div>
+      <div class="eq">zₜ = Wₕᵧhₜ + bᵧ &nbsp;&nbsp;&nbsp; and often &nbsp;&nbsp;&nbsp; ŷₜ = softmax(zₜ)</div>
+      <div class="grid2">
+        <div class="symbols">
+          <strong>xₜ</strong><span>input vector at time step t</span>
+          <strong>hₜ₋₁</strong><span>previous hidden state</span>
+          <strong>hₜ</strong><span>new hidden state</span>
+          <strong>Wₓₕ</strong><span>input-to-hidden weights</span>
+          <strong>Wₕₕ</strong><span>hidden-to-hidden recurrent weights</span>
+          <strong>Wₕᵧ</strong><span>hidden-to-output weights</span>
+          <strong>tanh</strong><span>nonlinearity that maps values into approximately [−1, 1]</span>
+        </div>
+        <div class="diagram">
+          <svg viewBox="0 0 560 330" role="img" aria-labelledby="cellTitle cellDesc">
+            <title id="cellTitle">Single RNN cell</title>
+            <desc id="cellDesc">Input x t and previous hidden state h t minus 1 are combined, passed through tanh to make h t, then projected to output logits z t.</desc>
+            <rect x="35" y="135" width="105" height="58" rx="12" fill="#fde8e6" stroke="#b3261e"/><text x="87" y="170" text-anchor="middle">xₜ</text>
+            <rect x="35" y="235" width="105" height="58" rx="12" fill="#ebf7f1" stroke="#167a55"/><text x="87" y="270" text-anchor="middle">hₜ₋₁</text>
+            <rect x="235" y="160" width="115" height="80" rx="14" fill="#eef4ff" stroke="#174ea6"/><text x="292" y="193" text-anchor="middle">weighted sum</text><text x="292" y="218" text-anchor="middle">+ tanh</text>
+            <rect x="425" y="160" width="95" height="60" rx="12" fill="#ebf7f1" stroke="#167a55"/><text x="472" y="196" text-anchor="middle">hₜ</text>
+            <rect x="425" y="45" width="95" height="60" rx="12" fill="#eee7fb" stroke="#6a3fb5"/><text x="472" y="80" text-anchor="middle">zₜ / ŷₜ</text>
+            <g stroke="#555" stroke-width="2" fill="none"><line x1="140" y1="164" x2="235" y2="188"/><line x1="140" y1="264" x2="235" y2="220"/><line x1="350" y1="200" x2="425" y2="190"/><line x1="472" y1="160" x2="472" y2="105"/></g>
+            <text x="165" y="145" font-size="14">Wₓₕ</text><text x="168" y="260" font-size="14">Wₕₕ</text><text x="485" y="135" font-size="14">Wₕᵧ</text>
+          </svg>
+        </div>
+      </div>
+      <div class="callout green"><strong>Weight sharing:</strong> Wₓₕ, Wₕₕ, and Wₕᵧ do not get a new copy for each position. The same matrices are reused across the whole sequence.</div>
+    </article>
+
+    <article class="card">
+      <h3>5. Unrolling: the same cell viewed across time</h3>
+      <p>“Unrolling” does not create different networks. It is a visualization of repeated use of the same recurrent cell.</p>
+      <div class="diagram">
+        <svg viewBox="0 0 940 270" role="img" aria-labelledby="unrollTitle unrollDesc">
+          <title id="unrollTitle">Unrolled RNN</title>
+          <desc id="unrollDesc">Four copies of the same conceptual RNN cell are shown across time with hidden states passed left to right and input vectors entering each cell.</desc>
+          <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#57606a"/></marker></defs>
+          <text x="30" y="32" font-size="19" font-weight="700">Same parameters W at every time step</text>
+          <g transform="translate(40,90)">
+            <g id="cells">
+              <rect x="0" y="0" width="120" height="70" rx="12" fill="#e8f2ea" stroke="#167a55"/><text x="60" y="42" text-anchor="middle">RNN cell</text>
+              <rect x="220" y="0" width="120" height="70" rx="12" fill="#e8f2ea" stroke="#167a55"/><text x="280" y="42" text-anchor="middle">RNN cell</text>
+              <rect x="440" y="0" width="120" height="70" rx="12" fill="#e8f2ea" stroke="#167a55"/><text x="500" y="42" text-anchor="middle">RNN cell</text>
+              <rect x="660" y="0" width="120" height="70" rx="12" fill="#e8f2ea" stroke="#167a55"/><text x="720" y="42" text-anchor="middle">RNN cell</text>
+            </g>
+            <g stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"><line x1="120" y1="35" x2="220" y2="35"/><line x1="340" y1="35" x2="440" y2="35"/><line x1="560" y1="35" x2="660" y2="35"/></g>
+            <g>
+              <rect x="25" y="115" width="70" height="42" rx="8" fill="#fde8e6" stroke="#b3261e"/><text x="60" y="142" text-anchor="middle">x₁</text>
+              <rect x="245" y="115" width="70" height="42" rx="8" fill="#fde8e6" stroke="#b3261e"/><text x="280" y="142" text-anchor="middle">x₂</text>
+              <rect x="465" y="115" width="70" height="42" rx="8" fill="#fde8e6" stroke="#b3261e"/><text x="500" y="142" text-anchor="middle">x₃</text>
+              <rect x="685" y="115" width="70" height="42" rx="8" fill="#fde8e6" stroke="#b3261e"/><text x="720" y="142" text-anchor="middle">x₄</text>
+              <g stroke="#57606a" stroke-width="2" marker-end="url(#arrow)"><line x1="60" y1="115" x2="60" y2="70"/><line x1="280" y1="115" x2="280" y2="70"/><line x1="500" y1="115" x2="500" y2="70"/><line x1="720" y1="115" x2="720" y2="70"/></g>
+            </g>
+          </g>
+        </svg>
+      </div>
+    </article>
+
+    <article class="card">
+      <h3>6. Interactive RNN stepper — compute a sequence yourself</h3>
+      <p>We use a one-dimensional teaching model so the arithmetic is visible:</p>
+      <div class="eq">hₜ = tanh(wₕhₜ₋₁ + wₓxₜ + b)</div>
+      <div class="control-grid">
+        <div><label for="wh">Recurrent weight wₕ</label><input id="wh" type="range" min="-1.5" max="1.5" step=".05" value=".8"><span id="whVal"></span></div>
+        <div><label for="wx">Input weight wₓ</label><input id="wx" type="range" min="-1.5" max="1.5" step=".05" value=".6"><span id="wxVal"></span></div>
+        <div><label for="bias">Bias b</label><input id="bias" type="range" min="-1" max="1" step=".05" value=".1"><span id="biasVal"></span></div>
+        <div><label for="seqInput">Input sequence</label><input id="seqInput" value="1, 0.5, -1, 0.25" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:8px"></div>
+      </div>
+      <div class="flex" style="margin:14px 0">
+        <button id="stepBtn" class="primary">Run next step</button>
+        <button id="runAllBtn">Run all</button>
+        <button id="resetRnnBtn">Reset</button>
+      </div>
+      <div id="rnnTimeline" aria-live="polite"></div>
+      <div id="rnnMath" class="output" aria-live="polite">Press “Run next step.”</div>
+      <div id="hiddenChart" class="diagram" style="margin-top:14px"></div>
+      <details><summary>Worked example with the default values</summary><div class="inside">
+        <p>With h₀ = 0, wₕ = 0.8, wₓ = 0.6, b = 0.1:</p>
+        <div class="eq">h₁ = tanh(0.8·0 + 0.6·1 + 0.1) = tanh(0.7) ≈ 0.604</div>
+        <div class="eq">h₂ = tanh(0.8·0.604 + 0.6·0.5 + 0.1) ≈ tanh(0.883) ≈ 0.708</div>
+        <p>The second hidden state depends on both <strong>x₂</strong> and the summary carried from the first step.</p>
+      </div></details>
+    </article>
+
+    <article class="card">
+      <h3>7. From hidden state to task output</h3>
+      <p>The recurrence creates a sequence of hidden states. The task determines which hidden states are connected to outputs.</p>
+      <div class="grid3">
+        <div class="callout"><strong>Many-to-one</strong><br>Use the final state (or pooled states) for one prediction. Example: sentiment.</div>
+        <div class="callout green"><strong>Many-to-many</strong><br>Predict at every time step. Example: part-of-speech tag for each word.</div>
+        <div class="callout purple"><strong>Encoder → decoder</strong><br>Encode an input sequence and then generate an output sequence. Classic sequence-to-sequence design.</div>
+      </div>
+    </article>
+  </section>
+
+  <section id="part3" class="part">
+    <h2>Part III — Predictions and character-level language modeling</h2>
+    <p class="part-intro">The supplied material uses the word “hello” to illustrate character-level next-token prediction. Here we turn that into a complete learning example.</p>
+
+    <article class="card">
+      <h3>8. Character-level language model: training pairs</h3>
+      <p>Suppose the vocabulary is <span class="k">[h, e, l, o]</span> and a training sequence is <span class="k">hello</span>. The model is trained to predict the <em>next</em> character.</p>
+      <table>
+        <thead><tr><th>Time</th><th>Input</th><th>Target</th><th>Meaning</th></tr></thead>
+        <tbody><tr><td>1</td><td>h</td><td>e</td><td>After h, predict e</td></tr><tr><td>2</td><td>e</td><td>l</td><td>After he, predict l</td></tr><tr><td>3</td><td>l</td><td>l</td><td>After hel, predict l</td></tr><tr><td>4</td><td>l</td><td>o</td><td>After hell, predict o</td></tr></tbody>
+      </table>
+      <div class="diagram" style="margin-top:14px">
+        <svg viewBox="0 0 920 300" role="img" aria-labelledby="lmTitle lmDesc">
+          <title id="lmTitle">Character language model training</title>
+          <desc id="lmDesc">Characters h e l l are inputs to recurrent cells; targets e l l o are predicted above them.</desc>
+          <defs><marker id="arr2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#57606a"/></marker></defs>
+          <g transform="translate(40,120)">
+            <g>
+              <rect x="0" y="0" width="120" height="70" rx="12" fill="#e8f2ea" stroke="#167a55"/><text x="60" y="42" text-anchor="middle">RNN</text>
+              <rect x="220" y="0" width="120" height="70" rx="12" fill="#e8f2ea" stroke="#167a55"/><text x="280" y="42" text-anchor="middle">RNN</text>
+              <rect x="440" y="0" width="120" height="70" rx="12" fill="#e8f2ea" stroke="#167a55"/><text x="500" y="42" text-anchor="middle">RNN</text>
+              <rect x="660" y="0" width="120" height="70" rx="12" fill="#e8f2ea" stroke="#167a55"/><text x="720" y="42" text-anchor="middle">RNN</text>
+              <g stroke="#57606a" stroke-width="2" marker-end="url(#arr2)"><line x1="120" y1="35" x2="220" y2="35"/><line x1="340" y1="35" x2="440" y2="35"/><line x1="560" y1="35" x2="660" y2="35"/></g>
+            </g>
+            <g font-size="18">
+              <text x="60" y="112" text-anchor="middle">input: h</text><text x="280" y="112" text-anchor="middle">input: e</text><text x="500" y="112" text-anchor="middle">input: l</text><text x="720" y="112" text-anchor="middle">input: l</text>
+              <text x="60" y="-35" text-anchor="middle">target: e</text><text x="280" y="-35" text-anchor="middle">target: l</text><text x="500" y="-35" text-anchor="middle">target: l</text><text x="720" y="-35" text-anchor="middle">target: o</text>
+            </g>
+            <g stroke="#57606a" stroke-width="2" marker-end="url(#arr2)"><line x1="60" y1="0" x2="60" y2="-20"/><line x1="280" y1="0" x2="280" y2="-20"/><line x1="500" y1="0" x2="500" y2="-20"/><line x1="720" y1="0" x2="720" y2="-20"/></g>
+          </g>
+        </svg>
+      </div>
+    </article>
+
+    <article class="card">
+      <h3>9. Softmax and cross-entropy</h3>
+      <p>The output layer first produces <strong>logits</strong>, arbitrary real-valued scores. Softmax converts them to probabilities.</p>
+      <div class="eq">P(class i) = exp(zᵢ) / Σⱼ exp(zⱼ)</div>
+      <p>If the correct next character is <strong>e</strong>, cross-entropy loss is:</p>
+      <div class="eq">L = −log P(e)</div>
+      <div class="callout amber"><strong>Interpretation:</strong> if the model gives the correct character high probability, the loss is small. If it gives the correct character low probability, the loss is large.</div>
+    </article>
+
+    <article class="card">
+      <h3>10. Interactive next-character sampler</h3>
+      <p>This toy sampler uses fixed teaching probabilities patterned after the sequence <span class="k">hello</span>. It is not a fully trained language model; it isolates the <strong>softmax sampling idea</strong>.</p>
+      <div class="control-grid">
+        <div><label for="temp">Temperature</label><input id="temp" type="range" min=".2" max="2" step=".1" value="1"><span id="tempVal"></span></div>
+        <div><label for="seedChar">Starting character</label><select id="seedChar"><option>h</option><option>e</option><option>l</option><option>o</option></select></div>
+        <div><label for="genLen">Characters to generate</label><input id="genLen" type="range" min="1" max="20" value="8"><span id="genLenVal"></span></div>
+        <div style="display:flex;align-items:end"><button id="generateBtn" class="primary" style="width:100%">Generate</button></div>
+      </div>
+      <div id="sampleOut" class="output" aria-live="polite"></div>
+      <div id="probOut" class="diagram" style="margin-top:12px"></div>
+      <details><summary>What does temperature do?</summary><div class="inside">
+        <p>A lower temperature sharpens the distribution and makes the highest-probability token more likely. A higher temperature flattens the distribution and increases randomness. In modern language models, temperature is one of several decoding controls.</p>
+      </div></details>
+    </article>
+
+    <article class="card">
+      <h3>11. Character-level language model: training vs testing (autoregressive generation)</h3>
+      <p>The slides showed two different stories that are both essential: during <strong>training</strong> we provide the true next context, but during <strong>testing / generation</strong> the model must feed back its own prediction. That feedback loop is what makes the process <strong>autoregressive</strong>.</p>
+      <div class="grid2">
+        <div>
+          <h4>Training (teacher forcing)</h4>
+          <p>Use the ground-truth sequence <span class="k">h → e → l → l</span> as inputs, and compare the model outputs to targets <span class="k">e → l → l → o</span>. Every step learns a next-character prediction from the real training prefix.</p>
+          <div class="diagram" style="margin-top:10px">
+            <svg viewBox="0 0 860 330" role="img" aria-labelledby="trainCLMTitle trainCLMDesc">
+              <title id="trainCLMTitle">Training diagram for a character-level language model</title>
+              <desc id="trainCLMDesc">A sequence of inputs h e l l is fed into recurrent cells. Targets e l l o are shown above. The ground-truth next character is used as the next input during training.</desc>
+              <defs>
+                <marker id="trainArr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#57606a"/></marker>
+              </defs>
+              <text x="18" y="28" font-size="20" font-weight="700">Ground-truth input sequence</text>
+              <text x="18" y="58" font-size="16" fill="#57606a">The model always sees the real previous character.</text>
+              <g transform="translate(40,120)">
+                <g font-size="18">
+                  <rect x="0" y="0" width="120" height="68" rx="12" fill="#e8f2ea" stroke="#167a55"/><text x="60" y="41" text-anchor="middle">RNN</text>
+                  <rect x="180" y="0" width="120" height="68" rx="12" fill="#e8f2ea" stroke="#167a55"/><text x="240" y="41" text-anchor="middle">RNN</text>
+                  <rect x="360" y="0" width="120" height="68" rx="12" fill="#e8f2ea" stroke="#167a55"/><text x="420" y="41" text-anchor="middle">RNN</text>
+                  <rect x="540" y="0" width="120" height="68" rx="12" fill="#e8f2ea" stroke="#167a55"/><text x="600" y="41" text-anchor="middle">RNN</text>
+                </g>
+                <g stroke="#57606a" stroke-width="2" marker-end="url(#trainArr)">
+                  <line x1="120" y1="34" x2="180" y2="34"/>
+                  <line x1="300" y1="34" x2="360" y2="34"/>
+                  <line x1="480" y1="34" x2="540" y2="34"/>
+                </g>
+                <g>
+                  <rect x="20" y="-92" width="80" height="42" rx="8" fill="#e7f0ff" stroke="#3a67b1"/><text x="60" y="-65" text-anchor="middle">target e</text>
+                  <rect x="200" y="-92" width="80" height="42" rx="8" fill="#e7f0ff" stroke="#3a67b1"/><text x="240" y="-65" text-anchor="middle">target l</text>
+                  <rect x="380" y="-92" width="80" height="42" rx="8" fill="#e7f0ff" stroke="#3a67b1"/><text x="420" y="-65" text-anchor="middle">target l</text>
+                  <rect x="560" y="-92" width="80" height="42" rx="8" fill="#e7f0ff" stroke="#3a67b1"/><text x="600" y="-65" text-anchor="middle">target o</text>
+                </g>
+                <g stroke="#57606a" stroke-width="2" marker-end="url(#trainArr)">
+                  <line x1="60" y1="0" x2="60" y2="-50"/>
+                  <line x1="240" y1="0" x2="240" y2="-50"/>
+                  <line x1="420" y1="0" x2="420" y2="-50"/>
+                  <line x1="600" y1="0" x2="600" y2="-50"/>
+                </g>
+                <g>
+                  <rect x="15" y="108" width="90" height="42" rx="8" fill="#fff2d8" stroke="#9a6500"/><text x="60" y="136" text-anchor="middle">input h</text>
+                  <rect x="195" y="108" width="90" height="42" rx="8" fill="#fff2d8" stroke="#9a6500"/><text x="240" y="136" text-anchor="middle">input e</text>
+                  <rect x="375" y="108" width="90" height="42" rx="8" fill="#fff2d8" stroke="#9a6500"/><text x="420" y="136" text-anchor="middle">input l</text>
+                  <rect x="555" y="108" width="90" height="42" rx="8" fill="#9a6500"/><text x="600" y="136" text-anchor="middle" fill="white">input l</text>
+                </g>
+                <g stroke="#57606a" stroke-width="2" marker-end="url(#trainArr)">
+                  <line x1="60" y1="108" x2="60" y2="70"/>
+                  <line x1="240" y1="108" x2="240" y2="70"/>
+                  <line x1="420" y1="108" x2="420" y2="70"/>
+                  <line x1="600" y1="108" x2="600" y2="70"/>
+                </g>
+                <text x="300" y="196" text-anchor="middle" font-size="18" fill="#57606a">Loss compares each prediction with the true next character.</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <h4>Testing / generation (autoregressive feedback)</h4>
+          <p>Start with a seed such as <span class="k">h</span>. The model predicts <span class="k">e</span>; that predicted <span class="k">e</span> is fed back as the next input. Then the model predicts <span class="k">l</span>, feeds back <span class="k">l</span>, and continues until the whole sequence is generated.</p>
+          <div class="diagram" style="margin-top:10px">
+            <svg viewBox="0 0 860 360" role="img" aria-labelledby="testCLMTitle testCLMDesc">
+              <title id="testCLMTitle">Testing diagram for a character-level language model using autoregressive generation</title>
+              <desc id="testCLMDesc">The model starts from h, predicts e, then feeds e back as input, predicts l, feeds l back, and continues. Curved arrows show autoregressive feedback.</desc>
+              <defs>
+                <marker id="testArr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#57606a"/></marker>
+              </defs>
+              <text x="18" y="28" font-size="20" font-weight="700">Autoregressive testing / sampling</text>
+              <text x="18" y="58" font-size="16" fill="#57606a">Now the model must use its own previous prediction as the next input.</text>
+              <g transform="translate(40,125)">
+                <g font-size="18">
+                  <rect x="0" y="0" width="120" height="68" rx="12" fill="#e8f2ea" stroke="#167a55"/><text x="60" y="41" text-anchor="middle">RNN</text>
+                  <rect x="180" y="0" width="120" height="68" rx="12" fill="#e8f2ea" stroke="#167a55"/><text x="240" y="41" text-anchor="middle">RNN</text>
+                  <rect x="360" y="0" width="120" height="68" rx="12" fill="#e8f2ea" stroke="#167a55"/><text x="420" y="41" text-anchor="middle">RNN</text>
+                  <rect x="540" y="0" width="120" height="68" rx="12" fill="#e8f2ea" stroke="#167a55"/><text x="600" y="41" text-anchor="middle">RNN</text>
+                </g>
+                <g stroke="#57606a" stroke-width="2" marker-end="url(#testArr)">
+                  <line x1="120" y1="34" x2="180" y2="34"/>
+                  <line x1="300" y1="34" x2="360" y2="34"/>
+                  <line x1="480" y1="34" x2="540" y2="34"/>
+                </g>
+                <g>
+                  <rect x="20" y="-92" width="80" height="42" rx="8" fill="#e7f0ff" stroke="#3a67b1"/><text x="60" y="-65" text-anchor="middle">output e</text>
+                  <rect x="200" y="-92" width="80" height="42" rx="8" fill="#e7f0ff" stroke="#3a67b1"/><text x="240" y="-65" text-anchor="middle">output l</text>
+                  <rect x="380" y="-92" width="80" height="42" rx="8" fill="#e7f0ff" stroke="#3a67b1"/><text x="420" y="-65" text-anchor="middle">output l</text>
+                  <rect x="560" y="-92" width="80" height="42" rx="8" fill="#e7f0ff" stroke="#3a67b1"/><text x="600" y="-65" text-anchor="middle">output o</text>
+                </g>
+                <g stroke="#57606a" stroke-width="2" marker-end="url(#testArr)">
+                  <line x1="60" y1="0" x2="60" y2="-50"/>
+                  <line x1="240" y1="0" x2="240" y2="-50"/>
+                  <line x1="420" y1="0" x2="420" y2="-50"/>
+                  <line x1="600" y1="0" x2="600" y2="-50"/>
+                </g>
+                <g>
+                  <rect x="15" y="108" width="90" height="42" rx="8" fill="#fff2d8" stroke="#9a6500"/><text x="60" y="136" text-anchor="middle">seed h</text>
+                  <rect x="195" y="108" width="90" height="42" rx="8" fill="#fff2d8" stroke="#9a6500"/><text x="240" y="136" text-anchor="middle">feed e</text>
+                  <rect x="375" y="108" width="90" height="42" rx="8" fill="#fff2d8" stroke="#9a6500"/><text x="420" y="136" text-anchor="middle">feed l</text>
+                  <rect x="555" y="108" width="90" height="42" rx="8" fill="#9a6500"/><text x="600" y="136" text-anchor="middle" fill="white">feed l</text>
+                </g>
+                <g stroke="#57606a" stroke-width="2" marker-end="url(#testArr)">
+                  <line x1="60" y1="108" x2="60" y2="70"/>
+                  <line x1="240" y1="108" x2="240" y2="70"/>
+                  <line x1="420" y1="108" x2="420" y2="70"/>
+                  <line x1="600" y1="108" x2="600" y2="70"/>
+                </g>
+                <path d="M60,-92 C60,-145 240,-145 240,108" fill="none" stroke="#7b61ff" stroke-width="3" marker-end="url(#testArr)"/>
+                <path d="M240,-92 C240,-145 420,-145 420,108" fill="none" stroke="#7b61ff" stroke-width="3" marker-end="url(#testArr)"/>
+                <path d="M420,-92 C420,-145 600,-145 600,108" fill="none" stroke="#7b61ff" stroke-width="3" marker-end="url(#testArr)"/>
+                <text x="315" y="215" text-anchor="middle" font-size="18" fill="#7b61ff">predicted character is fed back as the next input</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div class="callout purple"><strong>Why this matters:</strong> during inference, one small mistake can be fed back into the model and influence later characters. That is why autoregressive generation can drift over time, and why sampling strategies matter.</div>
+      <div class="grid2" style="margin-top:12px">
+        <div class="callout"><strong>Training summary</strong><br>Input = real token at each step.<br>Target = next real token.<br>Loss = compare predicted distribution with the true next token.</div>
+        <div class="callout green"><strong>Testing summary</strong><br>Input at step t+1 = model output from step t.<br>No ground-truth next token is available.<br>The sequence grows one token at a time.</div>
+      </div>
+    </article>
+  </section>
+
+  <section id="part4" class="part">
+    <h2>Part IV — Training through time</h2>
+    <p class="part-intro">An RNN is trained on an <strong>unrolled sequence</strong>. In the forward pass it processes one time step after another; in the backward pass it sends gradient information back through those same temporal links. This is why training recurrent networks is often described as <strong>training through time</strong>.</p>
+
+    <article class="card">
+      <h3>12. Training through time: what the forward pass does</h3>
+      <p>Suppose the input sequence is <span class="k">x₁, x₂, …, x_T</span>. At each time step the model updates its hidden state, produces an output, and may contribute a loss. The same recurrent parameters are reused at every time step.</p>
+      <div class="eq">hₜ = tanh(Wₕₕ hₜ₋₁ + Wₓₕ xₜ + bₕ), &nbsp;&nbsp; yₜ = Wₕy hₜ + b_y</div>
+      <div class="diagram">
+        <svg viewBox="0 0 980 320" role="img" aria-labelledby="trainTimeTitle trainTimeDesc">
+          <title id="trainTimeTitle">Training through time forward pass</title>
+          <desc id="trainTimeDesc">Inputs x1 to x4 feed hidden states h1 to h4, which produce outputs y1 to y4 and losses L1 to L4. The same recurrent weights are reused at each time step. A gray arrow shows time progressing left to right.</desc>
+          <defs>
+            <marker id="fwd2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#57606a"/></marker>
+          </defs>
+          <text x="26" y="28" font-size="20" font-weight="700">Forward pass over an unrolled sequence</text>
+          <text x="26" y="56" font-size="16" fill="#57606a">Each step computes a new hidden state from the current input and previous state.</text>
+          <g transform="translate(40,145)">
+            <g>
+              <rect x="0" y="0" width="110" height="64" rx="12" fill="#e8f2ea" stroke="#167a55"/><text x="55" y="38" text-anchor="middle">h₁</text>
+              <rect x="210" y="0" width="110" height="64" rx="12" fill="#e8f2ea" stroke="#167a55"/><text x="265" y="38" text-anchor="middle">h₂</text>
+              <rect x="420" y="0" width="110" height="64" rx="12" fill="#e8f2ea" stroke="#167a55"/><text x="475" y="38" text-anchor="middle">h₃</text>
+              <rect x="630" y="0" width="110" height="64" rx="12" fill="#e8f2ea" stroke="#167a55"/><text x="685" y="38" text-anchor="middle">h₄</text>
+            </g>
+            <g stroke="#57606a" stroke-width="2" marker-end="url(#fwd2)">
+              <line x1="110" y1="32" x2="210" y2="32"/>
+              <line x1="320" y1="32" x2="420" y2="32"/>
+              <line x1="530" y1="32" x2="630" y2="32"/>
+            </g>
+            <g>
+              <rect x="15" y="110" width="80" height="42" rx="8" fill="#fff2d8" stroke="#9a6500"/><text x="55" y="137" text-anchor="middle">x₁</text>
+              <rect x="225" y="110" width="80" height="42" rx="8" fill="#fff2d8" stroke="#9a6500"/><text x="265" y="137" text-anchor="middle">x₂</text>
+              <rect x="435" y="110" width="80" height="42" rx="8" fill="#fff2d8" stroke="#9a6500"/><text x="475" y="137" text-anchor="middle">x₃</text>
+              <rect x="645" y="110" width="80" height="42" rx="8" fill="#fff2d8" stroke="#9a6500"/><text x="685" y="137" text-anchor="middle">x₄</text>
+            </g>
+            <g stroke="#57606a" stroke-width="2" marker-end="url(#fwd2)">
+              <line x1="55" y1="110" x2="55" y2="65"/>
+              <line x1="265" y1="110" x2="265" y2="65"/>
+              <line x1="475" y1="110" x2="475" y2="65"/>
+              <line x1="685" y1="110" x2="685" y2="65"/>
+            </g>
+            <g>
+              <rect x="15" y="-72" width="80" height="42" rx="8" fill="#e7f0ff" stroke="#3a67b1"/><text x="55" y="-45" text-anchor="middle">y₁</text>
+              <rect x="225" y="-72" width="80" height="42" rx="8" fill="#e7f0ff" stroke="#3a67b1"/><text x="265" y="-45" text-anchor="middle">y₂</text>
+              <rect x="435" y="-72" width="80" height="42" rx="8" fill="#e7f0ff" stroke="#3a67b1"/><text x="475" y="-45" text-anchor="middle">y₃</text>
+              <rect x="645" y="-72" width="80" height="42" rx="8" fill="#e7f0ff" stroke="#3a67b1"/><text x="685" y="-45" text-anchor="middle">y₄</text>
+            </g>
+            <g stroke="#57606a" stroke-width="2" marker-end="url(#fwd2)">
+              <line x1="55" y1="0" x2="55" y2="-30"/>
+              <line x1="265" y1="0" x2="265" y2="-30"/>
+              <line x1="475" y1="0" x2="475" y2="-30"/>
+              <line x1="685" y1="0" x2="685" y2="-30"/>
+            </g>
+            <g>
+              <rect x="15" y="-132" width="80" height="38" rx="8" fill="#efe4ff" stroke="#6e41b6"/><text x="55" y="-107" text-anchor="middle">L₁</text>
+              <rect x="225" y="-132" width="80" height="38" rx="8" fill="#efe4ff" stroke="#6e41b6"/><text x="265" y="-107" text-anchor="middle">L₂</text>
+              <rect x="435" y="-132" width="80" height="38" rx="8" fill="#efe4ff" stroke="#6e41b6"/><text x="475" y="-107" text-anchor="middle">L₃</text>
+              <rect x="645" y="-132" width="80" height="38" rx="8" fill="#efe4ff" stroke="#6e41b6"/><text x="685" y="-107" text-anchor="middle">L₄</text>
+            </g>
+            <g stroke="#57606a" stroke-width="2" marker-end="url(#fwd2)">
+              <line x1="55" y1="-72" x2="55" y2="-94"/>
+              <line x1="265" y1="-72" x2="265" y2="-94"/>
+              <line x1="475" y1="-72" x2="475" y2="-94"/>
+              <line x1="685" y1="-72" x2="685" y2="-94"/>
+            </g>
+            <rect x="785" y="-132" width="120" height="38" rx="8" fill="#efe4ff" stroke="#6e41b6"/>
+            <text x="845" y="-107" text-anchor="middle">total loss L</text>
+            <g stroke="#6e41b6" stroke-width="2" marker-end="url(#fwd2)">
+              <line x1="95" y1="-113" x2="785" y2="-113"/>
+              <line x1="305" y1="-113" x2="785" y2="-113"/>
+              <line x1="515" y1="-113" x2="785" y2="-113"/>
+              <line x1="725" y1="-113" x2="785" y2="-113"/>
+            </g>
+          </g>
+          <line x1="70" y1="292" x2="920" y2="292" stroke="#57606a" stroke-width="4" marker-end="url(#fwd2)"/>
+          <text x="495" y="286" text-anchor="middle" font-size="18">time</text>
+        </svg>
+      </div>
+      <p>In many-to-many problems there may be a loss at each time step, while in many-to-one problems only the final output contributes to the loss. Either way, the hidden states are chained together over time.</p>
+      <div class="eq">L = Σₜ Lₜ  or  L = L_T (depending on the task)</div>
+      <div class="grid2">
+        <div class="callout"><strong>Key idea 1:</strong> the forward pass carries information <em>from left to right</em> through hidden states.</div>
+        <div class="callout green"><strong>Key idea 2:</strong> because the same weights are reused, one parameter update must reflect what happened at many different time steps.</div>
+      </div>
+    </article>
+
+    <article class="card">
+      <h3>13. Backpropagation Through Time (BPTT)</h3>
+      <p>BPTT means: first run the forward pass through the entire unrolled sequence, compute the loss, and then run backpropagation through that unrolled graph from the end back toward earlier time steps.</p>
+      <div class="diagram">
+        <svg viewBox="0 0 980 350" role="img" aria-labelledby="bptt2Title bptt2Desc">
+          <title id="bptt2Title">Backpropagation through time with forward and backward arrows</title>
+          <desc id="bptt2Desc">Four recurrent hidden states are connected left to right for the forward pass. Loss nodes sit above. Red arrows show gradients flowing backward from total loss through the sequence. The shared weights W are reused at each time step.</desc>
+          <defs>
+            <marker id="fw3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#57606a"/></marker>
+            <marker id="bw3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#b3261e"/></marker>
+          </defs>
+          <text x="26" y="28" font-size="20" font-weight="700">BPTT on the unrolled graph</text>
+          <text x="26" y="56" font-size="16" fill="#57606a">Forward computation goes left → right. Gradient signals go right → left.</text>
+          <g transform="translate(55,155)">
+            <g>
+              <rect x="0" y="0" width="110" height="64" rx="12" fill="#e8f2ea" stroke="#167a55"/><text x="55" y="38" text-anchor="middle">h₁</text>
+              <rect x="200" y="0" width="110" height="64" rx="12" fill="#e8f2ea" stroke="#167a55"/><text x="255" y="38" text-anchor="middle">h₂</text>
+              <rect x="400" y="0" width="110" height="64" rx="12" fill="#e8f2ea" stroke="#167a55"/><text x="455" y="38" text-anchor="middle">h₃</text>
+              <rect x="600" y="0" width="110" height="64" rx="12" fill="#e8f2ea" stroke="#167a55"/><text x="655" y="38" text-anchor="middle">h₄</text>
+            </g>
+            <g stroke="#57606a" stroke-width="2" marker-end="url(#fw3)">
+              <line x1="110" y1="32" x2="200" y2="32"/>
+              <line x1="310" y1="32" x2="400" y2="32"/>
+              <line x1="510" y1="32" x2="600" y2="32"/>
+            </g>
+            <g>
+              <rect x="10" y="105" width="90" height="42" rx="8" fill="#fff2d8" stroke="#9a6500"/><text x="55" y="133" text-anchor="middle">x₁</text>
+              <rect x="210" y="105" width="90" height="42" rx="8" fill="#fff2d8" stroke="#9a6500"/><text x="255" y="133" text-anchor="middle">x₂</text>
+              <rect x="410" y="105" width="90" height="42" rx="8" fill="#fff2d8" stroke="#9a6500"/><text x="455" y="133" text-anchor="middle">x₃</text>
+              <rect x="610" y="105" width="90" height="42" rx="8" fill="#fff2d8" stroke="#9a6500"/><text x="655" y="133" text-anchor="middle">x₄</text>
+            </g>
+            <g stroke="#57606a" stroke-width="2" marker-end="url(#fw3)">
+              <line x1="55" y1="105" x2="55" y2="65"/>
+              <line x1="255" y1="105" x2="255" y2="65"/>
+              <line x1="455" y1="105" x2="455" y2="65"/>
+              <line x1="655" y1="105" x2="655" y2="65"/>
+            </g>
+            <g>
+              <rect x="10" y="-65" width="90" height="42" rx="8" fill="#e7f0ff" stroke="#3a67b1"/><text x="55" y="-38" text-anchor="middle">y₁</text>
+              <rect x="210" y="-65" width="90" height="42" rx="8" fill="#e7f0ff" stroke="#3a67b1"/><text x="255" y="-38" text-anchor="middle">y₂</text>
+              <rect x="410" y="-65" width="90" height="42" rx="8" fill="#e7f0ff" stroke="#3a67b1"/><text x="455" y="-38" text-anchor="middle">y₃</text>
+              <rect x="610" y="-65" width="90" height="42" rx="8" fill="#e7f0ff" stroke="#3a67b1"/><text x="655" y="-38" text-anchor="middle">y₄</text>
+            </g>
+            <g stroke="#57606a" stroke-width="2" marker-end="url(#fw3)">
+              <line x1="55" y1="0" x2="55" y2="-23"/>
+              <line x1="255" y1="0" x2="255" y2="-23"/>
+              <line x1="455" y1="0" x2="455" y2="-23"/>
+              <line x1="655" y1="0" x2="655" y2="-23"/>
+            </g>
+            <g>
+              <rect x="10" y="-126" width="90" height="36" rx="8" fill="#efe4ff" stroke="#6e41b6"/><text x="55" y="-102" text-anchor="middle">L₁</text>
+              <rect x="210" y="-126" width="90" height="36" rx="8" fill="#efe4ff" stroke="#6e41b6"/><text x="255" y="-102" text-anchor="middle">L₂</text>
+              <rect x="410" y="-126" width="90" height="36" rx="8" fill="#efe4ff" stroke="#6e41b6"/><text x="455" y="-102" text-anchor="middle">L₃</text>
+              <rect x="610" y="-126" width="90" height="36" rx="8" fill="#efe4ff" stroke="#6e41b6"/><text x="655" y="-102" text-anchor="middle">L₄</text>
+              <rect x="785" y="-126" width="110" height="36" rx="8" fill="#efe4ff" stroke="#6e41b6"/><text x="840" y="-102" text-anchor="middle">total L</text>
+            </g>
+            <g stroke="#6e41b6" stroke-width="2" marker-end="url(#fw3)">
+              <line x1="100" y1="-108" x2="785" y2="-108"/>
+              <line x1="300" y1="-108" x2="785" y2="-108"/>
+              <line x1="500" y1="-108" x2="785" y2="-108"/>
+              <line x1="700" y1="-108" x2="785" y2="-108"/>
+            </g>
+            <rect x="-5" y="185" width="90" height="44" rx="10" fill="#fff5ec" stroke="#c27c2c"/>
+            <text x="40" y="213" text-anchor="middle">shared W</text>
+            <g stroke="#c27c2c" stroke-width="2">
+              <path d="M40,185 C40,130 55,120 55,105" fill="none"/>
+              <path d="M40,185 C170,170 255,160 255,105" fill="none"/>
+              <path d="M40,185 C350,170 455,160 455,105" fill="none"/>
+              <path d="M40,185 C560,170 655,160 655,105" fill="none"/>
+            </g>
+          </g>
+          <line x1="900" y1="318" x2="80" y2="318" stroke="#b3261e" stroke-width="5" marker-end="url(#bw3)"/>
+          <text x="494" y="312" text-anchor="middle" font-size="18" fill="#b3261e">backward gradient flow through time</text>
+        </svg>
+      </div>
+      <div class="grid2">
+        <div>
+          <h4>Conceptual steps</h4>
+          <ol>
+            <li>Unroll the network for <span class="k">T</span> time steps.</li>
+            <li>Run the forward pass and compute the total loss.</li>
+            <li>Start from the loss and backpropagate through outputs, hidden states, and recurrent connections.</li>
+            <li>Accumulate all gradient contributions for each shared parameter matrix.</li>
+          </ol>
+        </div>
+        <div>
+          <h4>Gradient recursion intuition</h4>
+          <p>The hidden state at time <span class="k">t</span> affects both the current loss and future hidden states. So its gradient has two sources:</p>
+          <div class="eq">∂L/∂hₜ = ∂Lₜ/∂hₜ + (∂L/∂hₜ₊₁)(∂hₜ₊₁/∂hₜ)</div>
+          <p>This equation says: the error at time <span class="k">t</span> plus the effect propagated from later time steps both influence learning at step <span class="k">t</span>.</p>
+        </div>
+      </div>
+      <details><summary>Why the same weight matrix gets many gradient contributions</summary><div class="inside">
+        <p>Because <span class="k">Wₕₕ</span> and <span class="k">Wₓₕ</span> are reused at every time step, the total gradient is the sum of the contributions from every place those matrices were used in the unrolled graph. That is exactly why RNNs can model variable-length sequences without introducing a separate parameter set for every position.</p>
+      </div></details>
+      <div class="callout purple"><strong>Training through time in one sentence:</strong> the model moves forward to build hidden states and losses, then moves backward to assign credit or blame across time.</div>
+    </article>
+
+    <article class="card">
+      <h3>14. Why gradients can vanish or explode</h3>
+      <p>Backpropagation through many recurrent steps multiplies many Jacobian terms together. In a simplified scalar linear recurrence <span class="k">hₜ = w·hₜ₋₁</span>, a long-range derivative contains repeated multiplication by <span class="k">w</span>:</p>
+      <div class="eq">∂h_T/∂hₜ = w^(T−t)</div>
+      <p>If <span class="k">|w| &lt; 1</span>, repeated multiplication tends toward zero. If <span class="k">|w| &gt; 1</span>, it can grow rapidly. With nonlinear activations such as <span class="k">tanh</span>, extra derivative terms are also multiplied in, which often strengthens the vanishing effect.</p>
+      <div class="control-grid">
+        <div><label for="gradW">|w|</label><input id="gradW" type="range" min=".2" max="1.8" step=".02" value=".8"><span id="gradWVal"></span></div>
+        <div><label for="gradSteps">Distance in time</label><input id="gradSteps" type="range" min="1" max="60" value="20"><span id="gradStepsVal"></span></div>
+        <div style="grid-column:span 2"><label>Approximate gradient multiplier</label><div class="meter"><div id="gradMeter"></div></div><div id="gradText" class="small"></div></div>
+      </div>
+      <div id="gradChart" class="diagram" style="margin-top:14px"></div>
+      <div class="grid2">
+        <div class="callout amber"><strong>Vanishing gradient:</strong> early time steps receive a tiny learning signal, so the model struggles to preserve long-range information.</div>
+        <div class="callout" style="border-left-color:var(--red);background:#fff3f2"><strong>Exploding gradient:</strong> gradients become too large, causing unstable parameter updates. A common mitigation is <strong>gradient clipping</strong>.</div>
+      </div>
+    </article>
+
+    <article class="card">
+      <h3>15. Truncated Backpropagation Through Time (TBPTT)</h3>
+      <p>For very long sequences, full BPTT can be expensive in memory and computation. TBPTT keeps the <strong>forward hidden state flowing</strong> through the whole sequence, but only lets gradients travel backward for a limited number of steps.</p>
+      <div class="diagram">
+        <svg viewBox="0 0 980 320" role="img" aria-labelledby="tbpttTitle tbpttDesc">
+          <title id="tbpttTitle">Truncated backpropagation through time</title>
+          <desc id="tbpttDesc">The sequence is divided into windows. Hidden states continue forward across windows, but red backward arrows are limited to the active window. This illustrates truncated backpropagation through time.</desc>
+          <defs>
+            <marker id="tbfw" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#57606a"/></marker>
+            <marker id="tbbw" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#b3261e"/></marker>
+          </defs>
+          <text x="26" y="28" font-size="20" font-weight="700">TBPTT: forward memory continues, backward window is limited</text>
+          <text x="26" y="56" font-size="16" fill="#57606a">Here the sequence is processed in chunks, but hidden state is carried from one chunk to the next.</text>
+          <g transform="translate(50,125)">
+            <rect x="0" y="-48" width="252" height="140" rx="14" fill="#fafafa" stroke="#d0d7de"/>
+            <rect x="286" y="-48" width="252" height="140" rx="14" fill="#fafafa" stroke="#d0d7de"/>
+            <rect x="572" y="-48" width="252" height="140" rx="14" fill="#f5f0ff" stroke="#b8a0e3"/>
+            <text x="126" y="-22" text-anchor="middle" font-size="17">chunk 1</text>
+            <text x="412" y="-22" text-anchor="middle" font-size="17">chunk 2</text>
+            <text x="698" y="-22" text-anchor="middle" font-size="17">active chunk</text>
+            <g>
+              <rect x="18" y="0" width="52" height="52" rx="10" fill="#e8f2ea" stroke="#167a55"/><text x="44" y="33" text-anchor="middle">h₁</text>
+              <rect x="92" y="0" width="52" height="52" rx="10" fill="#e8f2ea" stroke="#167a55"/><text x="118" y="33" text-anchor="middle">h₂</text>
+              <rect x="166" y="0" width="52" height="52" rx="10" fill="#e8f2ea" stroke="#167a55"/><text x="192" y="33" text-anchor="middle">h₃</text>
+              <rect x="304" y="0" width="52" height="52" rx="10" fill="#e8f2ea" stroke="#167a55"/><text x="330" y="33" text-anchor="middle">h₄</text>
+              <rect x="378" y="0" width="52" height="52" rx="10" fill="#e8f2ea" stroke="#167a55"/><text x="404" y="33" text-anchor="middle">h₅</text>
+              <rect x="452" y="0" width="52" height="52" rx="10" fill="#e8f2ea" stroke="#167a55"/><text x="478" y="33" text-anchor="middle">h₆</text>
+              <rect x="590" y="0" width="52" height="52" rx="10" fill="#e8f2ea" stroke="#167a55"/><text x="616" y="33" text-anchor="middle">h₇</text>
+              <rect x="664" y="0" width="52" height="52" rx="10" fill="#e8f2ea" stroke="#167a55"/><text x="690" y="33" text-anchor="middle">h₈</text>
+              <rect x="738" y="0" width="52" height="52" rx="10" fill="#e8f2ea" stroke="#167a55"/><text x="764" y="33" text-anchor="middle">h₉</text>
+            </g>
+            <g stroke="#57606a" stroke-width="2" marker-end="url(#tbfw)">
+              <line x1="70" y1="26" x2="92" y2="26"/><line x1="144" y1="26" x2="166" y2="26"/>
+              <line x1="218" y1="26" x2="304" y2="26"/><line x1="356" y1="26" x2="378" y2="26"/>
+              <line x1="430" y1="26" x2="452" y2="26"/><line x1="504" y1="26" x2="590" y2="26"/>
+              <line x1="642" y1="26" x2="664" y2="26"/><line x1="716" y1="26" x2="738" y2="26"/>
+            </g>
+            <line x1="790" y1="112" x2="590" y2="112" stroke="#b3261e" stroke-width="5" marker-end="url(#tbbw)"/>
+            <text x="690" y="105" text-anchor="middle" font-size="17" fill="#b3261e">backprop only through current window</text>
+            <text x="405" y="148" text-anchor="middle" font-size="17" fill="#57606a">hidden state still flows forward across chunk boundaries</text>
+          </g>
+        </svg>
+      </div>
+      <div class="grid2">
+        <div>
+          <h4>What is preserved?</h4>
+          <p>The hidden state at the end of one chunk is passed into the next chunk. So the forward computation can still carry some context across long streams.</p>
+        </div>
+        <div>
+          <h4>What is truncated?</h4>
+          <p>The backward gradient is cut after a chosen window size, so very early steps do not receive direct gradient information from far-future losses.</p>
+        </div>
+      </div>
+      <div class="control-grid">
+        <div><label for="tbLen">Sequence length</label><input id="tbLen" type="range" min="8" max="30" value="20"><span id="tbLenVal"></span></div>
+        <div><label for="tbWin">Backprop window</label><input id="tbWin" type="range" min="2" max="12" value="6"><span id="tbWinVal"></span></div>
+      </div>
+      <div id="tbViz" style="margin-top:12px" aria-live="polite"></div>
+      <div class="callout green"><strong>Key distinction:</strong> the model may <em>remember forward</em> beyond the truncation boundary, but it does not <em>learn backward</em> through the entire past in that update.</div>
+      <details><summary>Trade-off explained</summary><div class="inside"><p>Short windows reduce memory and computation and can make training faster, but they also reduce the direct training signal for very long dependencies. So TBPTT is a compromise between efficiency and long-range credit assignment.</p></div></details>
+    </article>
+
+    <article class="card">
+      <h3>16. Practical explanation and takeaway</h3>
+      <div class="grid2">
+        <div class="callout purple"><strong>Full BPTT</strong><br>Best when sequences are short enough to fit in memory and long-range dependencies matter.<br><br><strong>Workflow:</strong> unroll → forward pass → compute loss → backward through all steps → update weights.</div>
+        <div class="callout"><strong>TBPTT</strong><br>Useful when sequences are long or streaming, and full unrolling is too expensive.<br><br><strong>Workflow:</strong> process chunk → compute loss → backward only inside the recent window → carry hidden state forward.</div>
+      </div>
+      <p><strong>Big picture:</strong> training through time is what allows an RNN to learn how earlier inputs influence later outputs. BPTT gives exact temporal credit assignment on the unrolled graph, while TBPTT gives an efficient approximation by limiting the backward reach.</p>
+      <div class="callout amber"><strong>Connection to later models:</strong> LSTMs and GRUs were designed partly to improve information flow and gradient flow across time, while Transformers take a very different route using attention instead of recurrence.</div>
+    </article>
+  </section>
+  <section id="case" class="part">
+    <h2>Case Study — Build an RNN sentiment classifier</h2>
+    <p class="part-intro">Use the concepts above to design an end-to-end model for variable-length restaurant reviews.</p>
+
+    <article class="card">
+      <h3>Student problem</h3>
+      <p>You have short restaurant reviews and a binary label: <strong>positive</strong> or <strong>negative</strong>. Example inputs:</p>
+      <div class="grid2">
+        <div class="callout green">“Delightful place to have dinner.” → positive</div>
+        <div class="callout amber">“Food was nice but service wasn’t.” → mixed wording; target label depends on annotation policy.</div>
+      </div>
+      <ol>
+        <li>What RNN input/output pattern should you use?</li>
+        <li>How do raw words become vectors x₁, x₂, …, x_T?</li>
+        <li>Write the hidden-state recurrence.</li>
+        <li>Which representation should feed the sentiment classifier?</li>
+        <li>What loss should be used for binary classification?</li>
+        <li>How are the recurrent parameters trained?</li>
+        <li>What failure would you expect if decisive words occur very early in long reviews?</li>
+      </ol>
+      <details><summary>Hint</summary><div class="inside"><p>You need a sequence of inputs but only one output label. Think about what information the final hidden state is supposed to summarize.</p></div></details>
+      <details><summary>Show complete solution and explanation</summary><div class="inside answer">
+        <p><strong>1. Pattern:</strong> many-to-one. The review is a sequence of tokens and the task produces one sentiment label.</p>
+        <p><strong>2. Representation:</strong> tokenize the review, map tokens to integer IDs, then convert each token to a vector. For a teaching implementation, one-hot vectors work; in practical NLP, learned embeddings are far more efficient.</p>
+        <p><strong>3. Recurrence:</strong></p>
+        <div class="eq">hₜ = tanh(Wₕₕhₜ₋₁ + Wₓₕxₜ + bₕ)</div>
+        <p><strong>4. Classification representation:</strong> the simplest vanilla design uses h_T, the final hidden state, as a summary of the review. A linear layer maps h_T to a sentiment logit.</p>
+        <div class="eq">z = wᵀh_T + b &nbsp;&nbsp; and &nbsp;&nbsp; p(positive) = sigmoid(z)</div>
+        <p><strong>5. Loss:</strong> binary cross-entropy for a binary label.</p>
+        <p><strong>6. Training:</strong> run the forward pass through all review tokens, compute the classification loss, then backpropagate through the unrolled recurrent graph. For long sequences, TBPTT can limit the backward window.</p>
+        <p><strong>7. Expected failure:</strong> vanilla RNNs may have difficulty preserving a decisive early cue across a long review because gradients and state information can fade. This is one reason gated RNNs and attention-based models are useful.</p>
+        <hr>
+        <p><strong>Evaluation:</strong> split data into train/validation/test sets, monitor accuracy plus precision/recall/F1 when class balance matters, inspect errors containing negation or contrast (“good food but terrible service”), and compare against a simple baseline.</p>
+      </div></details>
+    </article>
+  </section>
+
+  <section id="pipeline" class="part">
+    <h2>End-to-end RNN pipeline</h2>
+    <p class="part-intro">Click any stage in the diagram to see what it contributes and what can go wrong.</p>
+
+    <article class="card">
+      <div class="diagram">
+        <svg id="pipelineSvg" viewBox="0 0 1120 350" role="img" aria-labelledby="pipeTitle pipeDesc">
+          <title id="pipeTitle">End-to-end RNN pipeline</title>
+          <desc id="pipeDesc">Raw sequence moves through tokenization, vectorization, recurrent processing, task head, loss, backpropagation through time, and parameter update.</desc>
+          <defs><marker id="pa" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#57606a"/></marker></defs>
+          <g stroke="#57606a" stroke-width="2" marker-end="url(#pa)">
+            <line x1="150" y1="95" x2="190" y2="95"/><line x1="320" y1="95" x2="360" y2="95"/><line x1="490" y1="95" x2="530" y2="95"/><line x1="660" y1="95" x2="700" y2="95"/><line x1="830" y1="95" x2="870" y2="95"/>
+            <line x1="935" y1="130" x2="935" y2="195"/><line x1="870" y1="235" x2="830" y2="235"/><line x1="700" y1="235" x2="660" y2="235"/>
+          </g>
+          <g class="pipeline-stage" tabindex="0" data-stage="raw"><rect x="20" y="55" width="130" height="80" rx="14" fill="#fde8e6" stroke="#b3261e"/><text x="85" y="90" text-anchor="middle" font-weight="700">1. Raw</text><text x="85" y="115" text-anchor="middle">sequence</text></g>
+          <g class="pipeline-stage" tabindex="0" data-stage="token"><rect x="190" y="55" width="130" height="80" rx="14" fill="#fff2d8" stroke="#9a6500"/><text x="255" y="90" text-anchor="middle" font-weight="700">2. Tokenize</text><text x="255" y="115" text-anchor="middle">/ segment</text></g>
+          <g class="pipeline-stage" tabindex="0" data-stage="vector"><rect x="360" y="55" width="130" height="80" rx="14" fill="#eef4ff" stroke="#174ea6"/><text x="425" y="90" text-anchor="middle" font-weight="700">3. Vectorize</text><text x="425" y="115" text-anchor="middle">x₁…x_T</text></g>
+          <g class="pipeline-stage" tabindex="0" data-stage="rnn"><rect x="530" y="55" width="130" height="80" rx="14" fill="#e8f2ea" stroke="#167a55"/><text x="595" y="90" text-anchor="middle" font-weight="700">4. RNN</text><text x="595" y="115" text-anchor="middle">h₁…h_T</text></g>
+          <g class="pipeline-stage" tabindex="0" data-stage="head"><rect x="700" y="55" width="130" height="80" rx="14" fill="#eee7fb" stroke="#6a3fb5"/><text x="765" y="90" text-anchor="middle" font-weight="700">5. Task head</text><text x="765" y="115" text-anchor="middle">ŷ</text></g>
+          <g class="pipeline-stage" tabindex="0" data-stage="loss"><rect x="870" y="55" width="130" height="80" rx="14" fill="#fff2d8" stroke="#9a6500"/><text x="935" y="90" text-anchor="middle" font-weight="700">6. Loss</text><text x="935" y="115" text-anchor="middle">L</text></g>
+          <g class="pipeline-stage" tabindex="0" data-stage="bptt"><rect x="870" y="195" width="130" height="80" rx="14" fill="#fde8e6" stroke="#b3261e"/><text x="935" y="230" text-anchor="middle" font-weight="700">7. BPTT</text><text x="935" y="255" text-anchor="middle">gradients</text></g>
+          <g class="pipeline-stage" tabindex="0" data-stage="update"><rect x="700" y="195" width="130" height="80" rx="14" fill="#eef4ff" stroke="#174ea6"/><text x="765" y="230" text-anchor="middle" font-weight="700">8. Update</text><text x="765" y="255" text-anchor="middle">shared W</text></g>
+          <g class="pipeline-stage" tabindex="0" data-stage="repeat"><rect x="530" y="195" width="130" height="80" rx="14" fill="#e8f2ea" stroke="#167a55"/><text x="595" y="230" text-anchor="middle" font-weight="700">9. Repeat</text><text x="595" y="255" text-anchor="middle">next batch</text></g>
+        </svg>
+      </div>
+      <div id="pipelineExplain" class="callout" aria-live="polite"><strong>Choose a stage.</strong> The explanation will appear here.</div>
+      <details open><summary>Pipeline explanation in one paragraph</summary><div class="inside">
+        <p>A raw sequence is segmented into tokens or time steps and converted into vectors. The RNN consumes those vectors in order, repeatedly updating its hidden state with shared parameters. A task-specific head turns hidden state information into predictions. Training compares predictions with targets to compute loss. BPTT sends gradients backward through the unrolled recurrence so the shared parameters can be updated. The process repeats over many examples. At inference time, the loss and backward pass disappear; the trained recurrent computation alone produces predictions or generated tokens.</p>
+      </div></details>
+    </article>
+  </section>
+
+  <section id="practice" class="part">
+    <h2>Practice and mastery check</h2>
+    <p class="part-intro">Try to answer before opening each solution.</p>
+    <article class="card">
+      <details><summary>Q1. Why is “The dog chased the cat” different from “The cat chased the dog” for a sequence model?</summary><div class="inside answer">Because order changes the relationships between tokens. A sequence model must preserve positional/contextual information rather than treating the sentence as an unordered bag of words.</div></details>
+      <details><summary>Q2. What is the main purpose of the hidden state hₜ?</summary><div class="inside answer">It is the learned state passed forward through time. It combines current input information with a transformed summary of previous context.</div></details>
+      <details><summary>Q3. Which weights are shared across time in a vanilla RNN?</summary><div class="inside answer">The same input-to-hidden, hidden-to-hidden, and hidden-to-output parameters are reused at each time step.</div></details>
+      <details><summary>Q4. Sentiment classification is usually which input/output pattern?</summary><div class="inside answer">Many-to-one: many tokens enter, one sequence-level label is predicted.</div></details>
+      <details><summary>Q5. POS tagging is usually which pattern?</summary><div class="inside answer">Many-to-many with aligned input and output positions: each word receives a tag.</div></details>
+      <details><summary>Q6. For the training word “hello,” what are the next-character targets for inputs h, e, l, l?</summary><div class="inside answer">e, l, l, o.</div></details>
+      <details><summary>Q7. What does BPTT mean conceptually?</summary><div class="inside answer">Unroll the recurrent computation across time, compute the forward loss, then apply backpropagation through the time-linked graph so shared parameters receive gradients from their uses across the sequence.</div></details>
+      <details><summary>Q8. If a simplified gradient contains 0.8²⁰, what problem does that illustrate?</summary><div class="inside answer">Vanishing gradients: repeated multiplication by a magnitude smaller than 1 drives the long-range gradient toward zero.</div></details>
+      <details><summary>Q9. What does TBPTT truncate: the forward hidden state or the backward gradient history?</summary><div class="inside answer">The backward gradient history. Hidden state can continue forward across chunks, while gradients are stopped at the truncation boundary.</div></details>
+      <details><summary>Q10. Why can autoregressive generation compound mistakes?</summary><div class="inside answer">At inference time, a generated token can become an input to the next step. A wrong prediction changes later context and can therefore influence subsequent predictions.</div></details>
+    </article>
+  </section>
+
+  <section class="part">
+    <h2>Compact formula sheet</h2>
+    <article class="card">
+      <table>
+        <thead><tr><th>Concept</th><th>Formula / rule</th><th>Interpretation</th></tr></thead>
+        <tbody>
+          <tr><td>Vanilla hidden state</td><td>hₜ = tanh(Wₕₕhₜ₋₁ + Wₓₕxₜ + bₕ)</td><td>Mix previous state and current input.</td></tr>
+          <tr><td>Output logits</td><td>zₜ = Wₕᵧhₜ + bᵧ</td><td>Map hidden state to task scores.</td></tr>
+          <tr><td>Softmax</td><td>P(i)=exp(zᵢ)/Σⱼexp(zⱼ)</td><td>Convert logits to class/token probabilities.</td></tr>
+          <tr><td>Cross-entropy</td><td>L = −log P(correct)</td><td>Penalize low probability on the true class.</td></tr>
+          <tr><td>Total sequence loss</td><td>L = ΣₜLₜ</td><td>Aggregate per-step losses for many-to-many prediction.</td></tr>
+          <tr><td>Simplified long-range derivative</td><td>∂h_T/∂h_t = w^(T−t)</td><td>Shows why repeated multiplication can vanish or explode.</td></tr>
+        </tbody>
+      </table>
+    </article>
+  </section>
+
+  <section class="part">
+    <h2>Final mental model</h2>
+    <article class="card">
+      <div class="callout green"><strong>One sentence:</strong> An RNN reads a sequence one step at a time, updates a shared hidden state using shared parameters, converts hidden states into predictions, and learns those parameters by propagating error backward through the unrolled sequence.</div>
+      <p>When you can explain that sentence, draw the unrolled graph, compute several hidden states numerically, distinguish many-to-one from many-to-many, and describe BPTT/TBPTT, you have the foundation needed for LSTM and GRU models.</p>
+    </article>
+  </section>
+</main>
+
+<footer>
+  Self-contained instructional tutorial. No institution or course identifiers are included.
+</footer>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
+function clamp(x,a,b){ return Math.max(a,Math.min(b,x)); }
+function fmt(n,d=3){ if(!Number.isFinite(n)) return String(n); return Math.abs(n)>=1000 ? n.toExponential(2) : n.toFixed(d); }
+
+// Reading progress
+function updateProgress(){
+  const h = document.documentElement;
+  const p = h.scrollTop / Math.max(1,(h.scrollHeight-h.clientHeight));
+  const pct = Math.round(100*p);
+  $('#progress').style.width = pct+'%'; $('#progressText').textContent=pct+'%';
+}
+addEventListener('scroll',updateProgress,{passive:true}); updateProgress();
+
+// Text size
+let ts=0;
+$('#textBtn').addEventListener('click',()=>{
+  ts=(ts+1)%3;
+  document.body.classList.toggle('large-text',ts===1);
+  document.body.classList.toggle('xl-text',ts===2);
+  $('#textBtn').textContent=['Text size','Text: large','Text: XL'][ts];
+});
+
+// expand/collapse
+let allOpen=false;
+$('#expandBtn').addEventListener('click',()=>{
+  allOpen=!allOpen; $$('details').forEach(d=>d.open=allOpen);
+  $('#expandBtn').textContent=allOpen?'Collapse explanations':'Expand explanations';
+});
+
+// Parameter calculator
+function updateParams(){
+  const V=+$('#vocab').value, T=+$('#maxlen').value, H=+$('#hiddenN').value, E=+$('#embedN').value;
+  $('#vocabVal').textContent=V.toLocaleString(); $('#maxlenVal').textContent=T; $('#hiddenNVal').textContent=H; $('#embedNVal').textContent=E;
+  const naive=V*T*H;
+  const rnn=E*H + H*H + H; // teaching cell excluding embedding table/output head
+  $('#paramOut').textContent =
+`Naive concatenated one-hot input:
+  input size = ${V.toLocaleString()} × ${T} = ${(V*T).toLocaleString()}
+  input→hidden weights ≈ ${(naive).toLocaleString()}
+
+RNN recurrent cell (excluding embedding table and task head):
+  E×H + H×H + H = ${E}×${H} + ${H}×${H} + ${H} = ${rnn.toLocaleString()}
+  This cell count does not grow with sequence length T.`;
+}
+['vocab','maxlen','hiddenN','embedN'].forEach(id=>$('#'+id).addEventListener('input',updateParams)); updateParams();
+
+// Mapping explorer
+const mapInfo={
+  many1:{title:'Many → one',desc:'Read a sequence, produce one final decision. Example: sentiment classification.',ins:['x₁','x₂','x₃','x₄'],outs:['','','','y']},
+  '1many':{title:'One → many',desc:'Start from one source representation, then produce a sequence. Example: caption generation.',ins:['x','','',''],outs:['y₁','y₂','y₃','y₄']},
+  manymanyeq:{title:'Many → many (aligned)',desc:'Each input time step has a corresponding output. Example: part-of-speech tagging.',ins:['x₁','x₂','x₃','x₄'],outs:['y₁','y₂','y₃','y₄']},
+  seq2seq:{title:'Many → many (different lengths)',desc:'Encode an input sequence, then decode an output sequence. Example: translation.',ins:['x₁','x₂','x₃',''],outs:['','y₁','y₂','y₃']}
+};
+function updateMapping(){
+  const m=mapInfo[$('#mapping').value];
+  $('#mappingText').innerHTML='<strong>'+m.title+'</strong><br>'+m.desc;
+  let s='<div class="center">';
+  for(let i=0;i<4;i++){
+    s += `<span style="display:inline-block;margin:6px;text-align:center">
+      <span class="step ystep">${m.outs[i]||'—'}</span><br>
+      <span class="step hstep">h${i+1}</span><br>
+      <span class="step">${m.ins[i]||'—'}</span>
+    </span>`;
+  }
+  s+='</div><p class="small center">Top = output, middle = hidden state, bottom = input</p>';
+  $('#mappingViz').innerHTML=s;
+}
+$('#mapping').addEventListener('change',updateMapping); updateMapping();
+
+// RNN stepper
+let rnnState={i:0,h:0,hs:[],xs:[]};
+function readSeq(){ return $('#seqInput').value.split(',').map(x=>+x.trim()).filter(Number.isFinite); }
+function updateRnnLabels(){
+  $('#whVal').textContent=(+$('#wh').value).toFixed(2);
+  $('#wxVal').textContent=(+$('#wx').value).toFixed(2);
+  $('#biasVal').textContent=(+$('#bias').value).toFixed(2);
+}
+function resetRnn(){
+  updateRnnLabels(); rnnState={i:0,h:0,hs:[],xs:readSeq()};
+  $('#rnnMath').textContent='Press “Run next step.”';
+  renderTimeline(); renderHiddenChart();
+}
+function renderTimeline(){
+  const xs=rnnState.xs; let h='<div class="flex"><span class="step hstep">h₀=0</span>';
+  xs.forEach((x,i)=>{
+    const done=i<rnnState.i;
+    h+=`<span aria-hidden="true">→</span><span class="step ${done?'active':''}">x${i+1}=${x}</span><span aria-hidden="true">→</span><span class="step hstep ${done?'active':''}">h${i+1}${done?'='+fmt(rnnState.hs[i]):''}</span>`;
+  }); h+='</div>'; $('#rnnTimeline').innerHTML=h;
+}
+function stepRnn(){
+  if(rnnState.i>=rnnState.xs.length) return;
+  const wh=+$('#wh').value, wx=+$('#wx').value, b=+$('#bias').value;
+  const x=rnnState.xs[rnnState.i], prev=rnnState.h;
+  const a=wh*prev+wx*x+b, h=Math.tanh(a);
+  rnnState.h=h; rnnState.hs.push(h); rnnState.i++;
+  $('#rnnMath').textContent=`t = ${rnnState.i}
+aₜ = wₕ·hₜ₋₁ + wₓ·xₜ + b
+   = ${wh.toFixed(2)}·${prev.toFixed(3)} + ${wx.toFixed(2)}·${x.toFixed(3)} + ${b.toFixed(2)}
+   = ${a.toFixed(4)}
+hₜ = tanh(${a.toFixed(4)}) = ${h.toFixed(4)}`;
+  renderTimeline(); renderHiddenChart();
+}
+function renderHiddenChart(){
+  const hs=[0,...rnnState.hs], W=760,H=220,pad=38;
+  let pts='';
+  hs.forEach((v,i)=>{
+    const x=pad+i*(W-2*pad)/Math.max(1,rnnState.xs.length);
+    const y=H/2 - v*(H/2-28);
+    pts+=`${x},${y} `;
+  });
+  $('#hiddenChart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Hidden state values over time">
+    <line x1="${pad}" y1="${H/2}" x2="${W-pad}" y2="${H/2}" stroke="#9aa7b5"/>
+    <line x1="${pad}" y1="20" x2="${pad}" y2="${H-20}" stroke="#9aa7b5"/>
+    <polyline points="${pts}" fill="none" stroke="#174ea6" stroke-width="4"/>
+    ${hs.map((v,i)=>{const x=pad+i*(W-2*pad)/Math.max(1,rnnState.xs.length);const y=H/2-v*(H/2-28);return `<circle cx="${x}" cy="${y}" r="5" fill="#174ea6"/><text x="${x}" y="${y-10}" text-anchor="middle" font-size="13">${v.toFixed(2)}</text>`}).join('')}
+    <text x="${W/2}" y="${H-5}" text-anchor="middle" font-size="14">time</text>
+  </svg>`;
+}
+['wh','wx','bias'].forEach(id=>$('#'+id).addEventListener('input',resetRnn));
+$('#seqInput').addEventListener('change',resetRnn);
+$('#stepBtn').addEventListener('click',stepRnn);
+$('#runAllBtn').addEventListener('click',()=>{while(rnnState.i<rnnState.xs.length) stepRnn();});
+$('#resetRnnBtn').addEventListener('click',resetRnn); resetRnn();
+
+// Character sampler
+const base = {
+  h:{h:.03,e:.84,l:.10,o:.03},
+  e:{h:.05,e:.10,l:.78,o:.07},
+  l:{h:.03,e:.07,l:.35,o:.55},
+  o:{h:.55,e:.18,l:.17,o:.10}
+};
+function tempDist(obj,T){
+  const keys=Object.keys(obj); const vals=keys.map(k=>Math.pow(obj[k],1/T)); const s=vals.reduce((a,b)=>a+b,0);
+  return Object.fromEntries(keys.map((k,i)=>[k,vals[i]/s]));
+}
+function sampleObj(obj){
+  let r=Math.random(), acc=0; for(const [k,p] of Object.entries(obj)){acc+=p;if(r<=acc)return k} return Object.keys(obj).at(-1);
+}
+function renderProb(d){
+  const keys=Object.keys(d);
+  $('#probOut').innerHTML='<strong>Final-step probability distribution</strong>'+keys.map(k=>`<div style="display:grid;grid-template-columns:28px 1fr 60px;gap:8px;align-items:center;margin:7px 0"><span>${k}</span><div class="meter"><div style="width:${(d[k]*100).toFixed(1)}%"></div></div><span>${(100*d[k]).toFixed(1)}%</span></div>`).join('');
+}
+function generate(){
+  const T=+$('#temp').value, n=+$('#genLen').value; let c=$('#seedChar').value, text=c, log=[], d=base[c];
+  for(let i=0;i<n;i++){ d=tempDist(base[c],T); const next=sampleObj(d); log.push(`${c} → ${next}`); text+=next; c=next; }
+  $('#sampleOut').textContent=`Generated: ${text}\nTransitions: ${log.join(' | ')}`;
+  renderProb(d);
+}
+function updateSamplerLabels(){ $('#tempVal').textContent=(+$('#temp').value).toFixed(1); $('#genLenVal').textContent=$('#genLen').value; }
+['temp','genLen'].forEach(id=>$('#'+id).addEventListener('input',updateSamplerLabels)); updateSamplerLabels();
+$('#generateBtn').addEventListener('click',generate); generate();
+
+// Gradient simulator
+function updateGrad(){
+  const w=+$('#gradW').value, K=+$('#gradSteps').value;
+  $('#gradWVal').textContent=w.toFixed(2); $('#gradStepsVal').textContent=K;
+  const g=Math.pow(w,K);
+  let label=g<1e-3?'strongly vanishing':g<.1?'vanishing':g<10?'moderate':g<1e3?'exploding':'strongly exploding';
+  $('#gradText').textContent=`|w|^K = ${g.toExponential(3)} → ${label}`;
+  const pct=clamp((Math.log10(g)+6)/12*100,0,100); $('#gradMeter').style.width=pct+'%';
+  const W=780,H=230,pad=42; let pts='';
+  let vals=[];
+  for(let k=0;k<=K;k++){const v=Math.pow(w,k);vals.push(v)}
+  const logs=vals.map(v=>Math.log10(Math.max(v,1e-12)));
+  const min=Math.min(-6,...logs),max=Math.max(2,...logs),span=max-min||1;
+  logs.forEach((v,i)=>{const x=pad+i*(W-2*pad)/Math.max(1,K);const y=H-pad-(v-min)/span*(H-2*pad);pts+=`${x},${y} `});
+  $('#gradChart').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gradient multiplier on a logarithmic scale across temporal distance">
+    <line x1="${pad}" y1="${H-pad}" x2="${W-pad}" y2="${H-pad}" stroke="#9aa7b5"/><line x1="${pad}" y1="${pad}" x2="${pad}" y2="${H-pad}" stroke="#9aa7b5"/>
+    <polyline points="${pts}" fill="none" stroke="#174ea6" stroke-width="4"/>
+    <text x="${W/2}" y="${H-7}" text-anchor="middle" font-size="14">distance K</text>
+    <text x="16" y="${H/2}" transform="rotate(-90 16 ${H/2})" text-anchor="middle" font-size="14">log₁₀ gradient multiplier</text>
+  </svg>`;
+}
+['gradW','gradSteps'].forEach(id=>$('#'+id).addEventListener('input',updateGrad)); updateGrad();
+
+// TBPTT
+function updateTb(){
+  const N=+$('#tbLen').value, K=+$('#tbWin').value; $('#tbLenVal').textContent=N; $('#tbWinVal').textContent=K;
+  let h='<div class="flex" style="gap:3px">';
+  for(let i=1;i<=N;i++){const active=i>N-K;h+=`<span class="step hstep ${active?'active':''}" title="time ${i}">h${i}</span>`}
+  h+='</div><p class="small">Highlighted states are inside the current backward window. Earlier state values may still have influenced the forward pass, but gradients are not propagated through the entire earlier history.</p>';
+  $('#tbViz').innerHTML=h;
+}
+['tbLen','tbWin'].forEach(id=>$('#'+id).addEventListener('input',updateTb)); updateTb();
+
+// Pipeline explorer
+const stageText={
+ raw:'<strong>1. Raw sequence:</strong> text, speech frames, sensor values, or other ordered observations. The essential property is that order matters.',
+ token:'<strong>2. Tokenize / segment:</strong> decide what one time step means: a character, word/subword, audio frame, or sensor sample.',
+ vector:'<strong>3. Vectorize:</strong> map each step to numbers. Text may use one-hot vectors for teaching or embeddings in practical systems.',
+ rnn:'<strong>4. Recurrent processing:</strong> compute hₜ from xₜ and hₜ₋₁ with the same learned parameters at every step.',
+ head:'<strong>5. Task head:</strong> turn hidden state information into logits, a class probability, a token distribution, or a regression value.',
+ loss:'<strong>6. Loss:</strong> compare prediction with target. Classification often uses cross-entropy; regression may use squared error or another task loss.',
+ bptt:'<strong>7. BPTT:</strong> propagate derivatives backward through the unrolled recurrent dependencies.',
+ update:'<strong>8. Parameter update:</strong> an optimizer changes the shared weights using the accumulated gradients.',
+ repeat:'<strong>9. Repeat:</strong> training continues over batches/epochs. At inference, the backward and update stages are removed.'
+};
+$$('.pipeline-stage').forEach(g=>{
+  const fn=()=>$('#pipelineExplain').innerHTML=stageText[g.dataset.stage];
+  g.addEventListener('click',fn); g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn()}});
+});
+</script>
+</body>
+</html>

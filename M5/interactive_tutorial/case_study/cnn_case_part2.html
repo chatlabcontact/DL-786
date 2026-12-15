@@ -1,0 +1,407 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CNN Case Study — Part 2: VGG, Inception and the Race for Depth</title><style>
+:root{
+ --bg:#f6f8fb;--surface:#fff;--text:#172033;--muted:#374151;--line:#cbd5e1;
+ --accent:#174ea6;--green:#0b6b4b;--red:#a61b1b;--purple:#65419a;--amber:#7a4308;
+ --blueSoft:#eef4ff;--greenSoft:#eefaf5;--purpleSoft:#faf7ff;--amberSoft:#fff7e8;--redSoft:#fff2f2;
+ --focus:#ffbf47;--header1:#123a75;--header2:#175a9b;--teal:#176b72;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;line-height:1.62}
+button,input,select{font:inherit}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{
+ outline:3px solid #0b3d91;outline-offset:2px;box-shadow:0 0 0 5px var(--focus)
+}
+.skip{position:absolute;left:-9999px;top:0;background:#fff;padding:.7rem 1rem;z-index:999}
+.skip:focus{left:1rem;top:1rem}
+header{background:linear-gradient(135deg,var(--header1),var(--header2));color:#fff;padding:2.15rem max(1rem,calc((100vw - 1260px)/2))}
+header h1{margin:.12rem 0 .55rem;font-size:clamp(2rem,4vw,3.15rem);line-height:1.08}
+header .lead{max-width:1100px;font-size:1.04rem;margin:.25rem 0}
+.eyebrow{font-size:.82rem;text-transform:uppercase;letter-spacing:.1em;font-weight:700;opacity:.9}
+.series{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:1rem}
+.series a,.series span{border:1px solid rgba(255,255,255,.48);border-radius:999px;padding:.28rem .65rem;color:#fff;text-decoration:none;background:rgba(255,255,255,.08);font-size:.88rem}
+.series .current{background:#fff;color:var(--header1);font-weight:700}
+nav{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.97);border-bottom:1px solid var(--line)}
+nav .inner{max-width:1260px;margin:auto;padding:.58rem 1rem;display:flex;gap:.32rem;overflow-x:auto}
+nav a{white-space:nowrap;text-decoration:none;color:#17345e;font-weight:700;font-size:.86rem;padding:.42rem .63rem;border-radius:8px}
+nav a:hover{background:var(--blueSoft)}
+main{max-width:1260px;margin:auto;padding:1.2rem}
+.panel,.card,.activity,.quiz,.sourcebox{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:clamp(1rem,2.2vw,1.55rem);margin:1rem 0;box-shadow:0 4px 16px rgba(23,32,51,.06)}
+h2{font-size:clamp(1.45rem,3vw,2.05rem);margin:.2rem 0 .75rem}
+h3{margin:1.25rem 0 .45rem}
+h4{margin:.75rem 0 .35rem}
+p{margin:.5rem 0 .88rem}
+ul,ol{padding-left:1.35rem}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem}
+@media(max-width:900px){.grid2,.grid3,.grid4{grid-template-columns:1fr}}
+.pill,.src,.year{display:inline-block;border:1px solid #b9c5d5;border-radius:999px;padding:.14rem .48rem;background:#f8fafc;font-size:.78rem;font-weight:700;color:#17345e;margin-right:.28rem}
+.src.lecture{background:var(--blueSoft);border-color:#b4c9ea}
+.src.modern{background:var(--greenSoft);border-color:#b9ddce;color:var(--green)}
+.year{background:var(--purpleSoft);color:var(--purple)}
+.notice,.key,.purple,.danger,.insight{padding:.82rem .95rem;border-radius:10px;margin:.75rem 0}
+.notice{border-left:5px solid var(--amber);background:var(--amberSoft)}
+.key{border-left:5px solid var(--green);background:var(--greenSoft)}
+.purple{border-left:5px solid var(--purple);background:var(--purpleSoft)}
+.danger{border-left:5px solid var(--red);background:var(--redSoft)}
+.insight{border-left:5px solid var(--teal);background:#effafb}
+.eq{overflow:auto;background:#f8fafc;border:1px solid var(--line);border-left:5px solid var(--accent);padding:.9rem 1rem;border-radius:10px;font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:.93rem;line-height:1.58;white-space:pre-wrap}
+code{background:#eef2f7;padding:.08rem .3rem;border-radius:5px}
+.metric{border:1px solid var(--line);border-radius:10px;padding:.72rem;background:#fbfdff}
+.metric strong,.metric b{display:block;font-size:1.25rem;color:var(--header1)}
+.small{font-size:.9rem;color:var(--muted)}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.65rem}
+@media(max-width:850px){.kpi{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.kpi{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;margin:.8rem 0}
+th,td{border:1px solid var(--line);padding:.62rem;text-align:left;vertical-align:top}
+th{background:#f2f6fb}
+button,.btn{border:1px solid #9fb2cf;border-radius:9px;padding:.54rem .78rem;background:#fff;color:#17345e;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+button.primary,.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+button:hover,.btn:hover{background:#eef4ff}
+button.primary:hover,.btn.primary:hover{background:#123f87}
+.controls{display:flex;flex-wrap:wrap;align-items:end;gap:.68rem;margin:.75rem 0}
+.control{display:flex;flex-direction:column;gap:.22rem}
+label{font-weight:700;font-size:.9rem}
+select,input[type=number],input[type=text]{padding:.5rem;border:1px solid #657084;border-radius:8px;background:#fff;color:var(--text)}
+input[type=range]{min-width:145px}
+.diagram{background:#fbfdff;border:1px solid var(--line);border-radius:12px;padding:.9rem;overflow:auto;margin:.65rem 0}
+svg{max-width:100%;height:auto}
+.quiz{background:#fbfdff}
+.answer{display:none;border-top:1px solid var(--line);margin-top:.65rem;padding-top:.65rem}
+.answer.show{display:block}
+.timeline{display:flex;gap:.55rem;overflow-x:auto;padding:.6rem .1rem}
+.milestone{min-width:175px;border:1px solid var(--line);border-top:5px solid var(--accent);border-radius:10px;padding:.7rem;background:#fff}
+.milestone h4{margin:.1rem 0}
+.barwrap{display:grid;gap:.42rem;margin:.7rem 0}
+.barrow{display:grid;grid-template-columns:135px 1fr 70px;gap:.55rem;align-items:center}
+.barbg{height:18px;background:#e7edf5;border-radius:99px;overflow:hidden}
+.bar{height:100%;background:var(--accent);border-radius:99px}
+.archflow{display:flex;align-items:center;gap:.35rem;overflow-x:auto;padding:.75rem .1rem}
+.block{min-width:112px;text-align:center;border:2px solid var(--accent);background:var(--blueSoft);border-radius:9px;padding:.55rem}
+.block.pool{border-color:var(--amber);background:var(--amberSoft)}
+.block.fc{border-color:var(--green);background:var(--greenSoft)}
+.block.branch{border-color:var(--purple);background:var(--purpleSoft)}
+.arrow{font-size:1.7rem;color:var(--muted)}
+.branchgrid{display:grid;grid-template-columns:repeat(4,minmax(135px,1fr));gap:.6rem}
+@media(max-width:850px){.branchgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.branchgrid{grid-template-columns:1fr}}
+.branchcard{border:2px solid #b5c5dc;border-radius:10px;padding:.65rem;background:#fff;text-align:center}
+.fullnet{display:flex;gap:.75rem;align-items:stretch;overflow-x:auto;padding:.8rem .2rem}
+.netstage{min-width:180px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:.65rem;box-shadow:0 3px 10px rgba(23,32,51,.04)}
+.netstage h4{margin:.05rem 0 .5rem;color:var(--header1)}
+.netlayer{border:1px solid #b9c8db;border-radius:7px;padding:.38rem .45rem;margin:.32rem 0;background:var(--blueSoft);font-size:.84rem;text-align:center}
+.netlayer.pool{background:var(--amberSoft);border-color:#d8b77f}
+.netlayer.fc{background:var(--greenSoft);border-color:#9fceb9}
+.netlayer.head{background:var(--purpleSoft);border-color:#c4addf}
+.netlayer.input{background:#f8fafc;border-color:#9aa7ba}
+.netsub{font-size:.76rem;color:var(--muted);display:block;margin-top:.1rem}
+.netarrow{display:flex;align-items:center;font-size:1.8rem;color:var(--muted);font-weight:700}
+@media(max-width:850px){.fullnet{align-items:flex-start}.netstage{min-width:165px}}
+.compare{display:grid;grid-template-columns:1fr auto 1fr;gap:.8rem;align-items:center}
+@media(max-width:800px){.compare{grid-template-columns:1fr}.compare .vs{display:none}}
+.vs{font-size:1.5rem;font-weight:800;color:var(--muted)}
+.step{display:grid;grid-template-columns:34px 1fr;gap:.68rem;margin:.68rem 0}
+.stepnum{width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800}
+.progressbar{height:12px;background:#dbe4f2;border-radius:99px;overflow:hidden}
+.progressbar>div{height:100%;background:var(--accent);width:0}
+details{border:1px solid var(--line);border-radius:10px;padding:.63rem .8rem;margin:.65rem 0;background:#fff}
+summary{font-weight:700;cursor:pointer}
+.sourcebox{background:#fbfdff}
+.sourcebox h3{margin-top:.1rem}
+.sourcebox a{word-break:break-word}
+footer{padding:2rem 1rem 3rem;text-align:center;color:var(--muted)}
+@media print{nav,.series,.controls,.reveal,.no-print{display:none!important}body{background:#fff}main{max-width:none;padding:0}.panel,.card,.activity,.quiz,.sourcebox{box-shadow:none;break-inside:avoid}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<header><div class="eyebrow">Deep Learning • CNN Architecture Evolution • Interactive Case Study</div><h1>CNN Case Study — Part 2: VGG, Inception and the Race for Depth</h1><p class="lead">Compare two 2014 answers to deeper vision: VGG’s regular 3×3 stacks versus GoogLeNet’s efficient multi-branch Inception modules, with receptive-field, parameter, memory, concatenation, and bottleneck-compute simulations.</p><div class="series"><a href="cnn_case_index.html">Index</a><a href="cnn_case_part1.html">Part 1</a><span class="current">Part 2</span><a href="cnn_case_part3.html">Part 3</a><a href="cnn_case_part4.html">Part 4</a><a href="cnn_case_part5.html">Part 5</a></div></header>
+<nav><div class="inner"><a href="#arc">Progression</a><a href="#vgg">VGG idea</a><a href="#vgg16">VGG16 cost</a><a href="#inception">Inception</a><a href="#bottleneck">1×1 bottleneck</a><a href="#compare">Compare</a><a href="#sources">Sources</a></div></nav>
+<main id="main">
+<section id="arc" class="panel">
+ <span class="src lecture">Core lecture path</span><span class="year">2014</span>
+ <h2>Two answers to the same question: how do we go deeper?</h2>
+ <p>After AlexNet and ZFNet, the lecture’s ImageNet chart highlights a new stage: <strong>depth</strong>. VGG and GoogLeNet both become much deeper than AlexNet, but they solve the cost problem in very different ways.</p>
+ <div class="compare">
+  <div class="metric"><strong>VGG</strong><span>Make the architecture regular: many 3×3 convolutions, straightforward stage-by-stage depth.</span></div>
+  <div class="vs">VS</div>
+  <div class="metric"><strong>GoogLeNet</strong><span>Make each stage multi-scale and computationally efficient with Inception + 1×1 bottlenecks.</span></div>
+ </div>
+</section>
+
+<section id="vgg" class="card">
+ <span class="src lecture">Core lecture path</span><span class="year">2014</span>
+ <h2>1. VGG: depth through small, regular filters</h2>
+ <p>The lecture’s core VGG idea is one of the cleanest architectural arguments in deep learning: instead of a single large spatial filter, stack several 3×3 convolutions. Three stride-1 3×3 layers produce a 7×7 effective receptive field while adding more nonlinear transformations.</p>
+
+ <h3>Full static network: VGG16 layer by layer</h3>
+ <p>This now follows the complete VGG16 path used in the case study rather than compressing each stage into labels such as “Conv 512 ×3.” Every convolution, pooling layer, and fully connected layer is visible, together with the major tensor sizes.</p>
+ <div class="fullnet" aria-label="Full VGG16 layer-by-layer architecture">
+  <div class="netstage"><h4>Input + Block 1</h4>
+   <div class="netlayer input">Input<span class="netsub">224×224×3</span></div>
+   <div class="netlayer">conv1-1: 3×3, 64<span class="netsub">224×224×64</span></div>
+   <div class="netlayer">conv1-2: 3×3, 64<span class="netsub">224×224×64</span></div>
+   <div class="netlayer pool">pool1: 2×2, s=2<span class="netsub">112×112×64</span></div>
+  </div><div class="netarrow">→</div>
+  <div class="netstage"><h4>Block 2</h4>
+   <div class="netlayer">conv2-1: 3×3, 128<span class="netsub">112×112×128</span></div>
+   <div class="netlayer">conv2-2: 3×3, 128<span class="netsub">112×112×128</span></div>
+   <div class="netlayer pool">pool2: 2×2, s=2<span class="netsub">56×56×128</span></div>
+  </div><div class="netarrow">→</div>
+  <div class="netstage"><h4>Block 3</h4>
+   <div class="netlayer">conv3-1: 3×3, 256<span class="netsub">56×56×256</span></div>
+   <div class="netlayer">conv3-2: 3×3, 256<span class="netsub">56×56×256</span></div>
+   <div class="netlayer">conv3-3: 3×3, 256<span class="netsub">56×56×256</span></div>
+   <div class="netlayer pool">pool3: 2×2, s=2<span class="netsub">28×28×256</span></div>
+  </div><div class="netarrow">→</div>
+  <div class="netstage"><h4>Block 4</h4>
+   <div class="netlayer">conv4-1: 3×3, 512<span class="netsub">28×28×512</span></div>
+   <div class="netlayer">conv4-2: 3×3, 512<span class="netsub">28×28×512</span></div>
+   <div class="netlayer">conv4-3: 3×3, 512<span class="netsub">28×28×512</span></div>
+   <div class="netlayer pool">pool4: 2×2, s=2<span class="netsub">14×14×512</span></div>
+  </div><div class="netarrow">→</div>
+  <div class="netstage"><h4>Block 5</h4>
+   <div class="netlayer">conv5-1: 3×3, 512<span class="netsub">14×14×512</span></div>
+   <div class="netlayer">conv5-2: 3×3, 512<span class="netsub">14×14×512</span></div>
+   <div class="netlayer">conv5-3: 3×3, 512<span class="netsub">14×14×512</span></div>
+   <div class="netlayer pool">pool5: 2×2, s=2<span class="netsub">7×7×512</span></div>
+  </div><div class="netarrow">→</div>
+  <div class="netstage"><h4>Classifier</h4>
+   <div class="netlayer fc">fc6: 4096<span class="netsub">7×7×512 → 4096</span></div>
+   <div class="netlayer head">ReLU + Dropout</div>
+   <div class="netlayer fc">fc7: 4096</div>
+   <div class="netlayer head">ReLU + Dropout</div>
+   <div class="netlayer fc">fc8: 1000</div>
+   <div class="netlayer head">Softmax</div>
+  </div>
+ </div>
+ <div class="key"><strong>Why it is called VGG16:</strong> the conventional count is 13 convolution layers + 3 fully connected layers = 16 learnable layers. Pooling and ReLU layers are not included in that count.</div>
+
+ <h3>Static receptive-field diagram</h3>
+ <div class="diagram">
+  <svg viewBox="0 0 1020 270" role="img" aria-label="Three 3 by 3 convolutions compared with one 7 by 7 convolution">
+   <g font-family="Arial" text-anchor="middle">
+    <rect x="40" y="75" width="155" height="110" rx="12" fill="#fff7e8" stroke="#7a4308" stroke-width="3"/><text x="117" y="110" font-size="20" font-weight="700">One 7×7 Conv</text><text x="117" y="142" font-size="16">1 nonlinearity</text>
+    <text x="265" y="140" font-size="32" fill="#556176">VS</text>
+    <rect x="350" y="75" width="130" height="110" rx="12" fill="#eef4ff" stroke="#174ea6" stroke-width="3"/><text x="415" y="110" font-size="19" font-weight="700">3×3 Conv</text><text x="415" y="142" font-size="15">RF 3×3</text>
+    <text x="505" y="140" font-size="28" fill="#556176">→</text>
+    <rect x="545" y="75" width="130" height="110" rx="12" fill="#eefaf5" stroke="#0b6b4b" stroke-width="3"/><text x="610" y="110" font-size="19" font-weight="700">3×3 Conv</text><text x="610" y="142" font-size="15">RF 5×5</text>
+    <text x="700" y="140" font-size="28" fill="#556176">→</text>
+    <rect x="740" y="75" width="130" height="110" rx="12" fill="#faf7ff" stroke="#65419a" stroke-width="3"/><text x="805" y="110" font-size="19" font-weight="700">3×3 Conv</text><text x="805" y="142" font-size="15">RF 7×7</text>
+    <text x="920" y="111" font-size="17" font-weight="700">3 nonlinearities</text><text x="920" y="142" font-size="17">fewer weights</text>
+   </g>
+  </svg>
+ </div>
+
+ <h3>Interactive: one 7×7 vs three 3×3 convolutions</h3>
+ <div class="controls"><div class="control"><label for="vggC">Channels C</label><input id="vggC" type="range" min="16" max="512" step="16" value="64"><output aria-live="polite" id="vggCout">64</output></div></div>
+ <div class="kpi">
+  <div class="metric"><span class="small">1 × 7×7 params</span><b id="vgg7"></b></div>
+  <div class="metric"><span class="small">3 × 3×3 params</span><b id="vgg3"></b></div>
+  <div class="metric"><span class="small">Parameter reduction</span><b id="vggReduce"></b></div>
+  <div class="metric"><span class="small">Effective RF</span><b>7×7 both</b></div>
+ </div>
+ <div class="eq" id="vggExplain"></div>
+</section>
+
+<section id="vgg16" class="activity">
+ <span class="src lecture">Core lecture path</span>
+ <h2>2. VGG16: follow the shape, memory, and parameter burden</h2>
+ <p>The lecture provides an unusually useful layer-by-layer accounting of VGG16. It reveals a key systems lesson: <strong>early convolution layers dominate activation memory, while the late fully connected layers dominate parameter count.</strong></p>
+ <div class="controls"><div class="control"><label for="vggStage">VGG16 stage</label><input id="vggStage" type="range" min="0" max="7" value="0"><output aria-live="polite" id="vggStageOut"></output></div></div>
+ <div class="kpi">
+   <div class="metric"><span class="small">Stage</span><b id="vggName"></b></div>
+   <div class="metric"><span class="small">Shape</span><b id="vggShape"></b></div>
+   <div class="metric"><span class="small">Activation count</span><b id="vggAct"></b></div>
+   <div class="metric"><span class="small">Illustrative params</span><b id="vggP"></b></div>
+ </div>
+
+ <h3>Static systems view: where does the cost live?</h3>
+ <div class="diagram">
+  <svg viewBox="0 0 1040 270" role="img" aria-label="VGG early layers high activation memory and late fully connected layers high parameters">
+    <g font-family="Arial">
+      <text x="170" y="35" text-anchor="middle" font-size="20" font-weight="700">Early CONV stages</text>
+      <rect x="45" y="60" width="250" height="140" rx="12" fill="#eef4ff" stroke="#174ea6" stroke-width="3"/>
+      <rect x="75" y="90" width="190" height="80" rx="8" fill="#fff" stroke="#174ea6" stroke-width="2"/>
+      <text x="170" y="123" text-anchor="middle" font-size="18">large H×W feature maps</text><text x="170" y="151" text-anchor="middle" font-size="18" font-weight="700">high activation memory</text>
+      <text x="520" y="135" text-anchor="middle" font-size="36" fill="#556176">→ deeper →</text>
+      <text x="855" y="35" text-anchor="middle" font-size="20" font-weight="700">Late FC stages</text>
+      <rect x="740" y="60" width="245" height="140" rx="12" fill="#fff7e8" stroke="#7a4308" stroke-width="3"/>
+      <text x="862" y="115" text-anchor="middle" font-size="18">7×7×512 → 4096</text><text x="862" y="148" text-anchor="middle" font-size="18" font-weight="700">~103M weights in FC6</text>
+    </g>
+  </svg>
+ </div>
+ <div class="notice"><strong>Lecture takeaway:</strong> VGG16 is conceptually clean but computationally and memory intensive; the slide deck cites about 138M parameters, with most parameters concentrated in the late FC layers.</div>
+</section>
+
+<section id="inception" class="card">
+ <span class="src lecture">Core lecture path</span><span class="year">2014</span>
+ <h2>3. GoogLeNet: depth with computational efficiency</h2>
+ <p>GoogLeNet takes a different route. Instead of choosing one filter size at each stage, an Inception module processes the same input through parallel branches—1×1, 3×3, 5×5, and pooling—and concatenates their outputs depth-wise.</p>
+
+ <h3>Full static network: GoogLeNet module sequence</h3>
+ <p>The complete network is easiest to understand as a stem followed by nine named Inception modules. The diagram below keeps each module visible instead of grouping 4a–4e or 5a–5b into a single box.</p>
+ <div class="fullnet" aria-label="Full GoogLeNet module-level architecture">
+  <div class="netstage"><h4>Stem</h4>
+   <div class="netlayer input">Input<span class="netsub">224×224×3</span></div>
+   <div class="netlayer">7×7 conv, 64, s=2</div>
+   <div class="netlayer pool">3×3 max pool, s=2</div>
+   <div class="netlayer">1×1 conv, 64</div>
+   <div class="netlayer">3×3 conv, 192</div>
+   <div class="netlayer pool">3×3 max pool, s=2</div>
+  </div><div class="netarrow">→</div>
+  <div class="netstage"><h4>Inception 3</h4>
+   <div class="netlayer head">Inception 3a</div>
+   <div class="netlayer head">Inception 3b</div>
+   <div class="netlayer pool">Max pool, s=2</div>
+  </div><div class="netarrow">→</div>
+  <div class="netstage"><h4>Inception 4</h4>
+   <div class="netlayer head">Inception 4a</div>
+   <div class="netlayer head">Inception 4b</div>
+   <div class="netlayer head">Inception 4c</div>
+   <div class="netlayer head">Inception 4d</div>
+   <div class="netlayer head">Inception 4e</div>
+   <div class="netlayer pool">Max pool, s=2</div>
+  </div><div class="netarrow">→</div>
+  <div class="netstage"><h4>Inception 5</h4>
+   <div class="netlayer head">Inception 5a</div>
+   <div class="netlayer head">Inception 5b</div>
+   <div class="netlayer pool">7×7 average pool</div>
+  </div><div class="netarrow">→</div>
+  <div class="netstage"><h4>Classifier</h4>
+   <div class="netlayer head">Dropout</div>
+   <div class="netlayer fc">Linear 1000</div>
+   <div class="netlayer head">Softmax</div>
+  </div>
+ </div>
+ <div class="notice"><strong>Important:</strong> “full network” and “full Inception module” are two different views. This diagram shows every module in the network; the next diagram opens one module and shows its four internal branches.</div>
+
+ <h3>Static diagram: the Inception idea</h3>
+ <div class="diagram">
+  <svg viewBox="0 0 1040 390" role="img" aria-label="Inception module with parallel branches and concatenation">
+   <g font-family="Arial" text-anchor="middle">
+    <rect x="420" y="315" width="200" height="55" rx="10" fill="#eef4ff" stroke="#174ea6" stroke-width="3"/><text x="520" y="349" font-size="18" font-weight="700">Previous layer</text>
+    <rect x="70" y="170" width="175" height="85" rx="10" fill="#eefaf5" stroke="#0b6b4b" stroke-width="3"/><text x="157" y="205" font-size="18" font-weight="700">1×1 Conv</text><text x="157" y="231" font-size="15">local channel mixing</text>
+    <rect x="300" y="170" width="175" height="85" rx="10" fill="#fff7e8" stroke="#7a4308" stroke-width="3"/><text x="387" y="205" font-size="18" font-weight="700">3×3 Conv</text><text x="387" y="231" font-size="15">medium RF</text>
+    <rect x="565" y="170" width="175" height="85" rx="10" fill="#faf7ff" stroke="#65419a" stroke-width="3"/><text x="652" y="205" font-size="18" font-weight="700">5×5 Conv</text><text x="652" y="231" font-size="15">larger RF</text>
+    <rect x="795" y="170" width="175" height="85" rx="10" fill="#fff2f2" stroke="#a61b1b" stroke-width="3"/><text x="882" y="205" font-size="18" font-weight="700">3×3 Pool</text><text x="882" y="231" font-size="15">robust summary</text>
+    <rect x="360" y="25" width="320" height="65" rx="12" fill="#f8fafc" stroke="#172033" stroke-width="3"/><text x="520" y="65" font-size="20" font-weight="700">Depth-wise concatenation</text>
+    <g stroke="#556176" stroke-width="2.5" fill="none">
+      <path d="M520 315 C400 290,200 285,157 255"/><path d="M520 315 C465 285,405 280,387 255"/><path d="M520 315 C570 285,630 280,652 255"/><path d="M520 315 C680 290,840 285,882 255"/>
+      <path d="M157 170 C250 125,400 105,440 90"/><path d="M387 170 C430 130,470 115,490 90"/><path d="M652 170 C610 130,570 115,550 90"/><path d="M882 170 C780 125,640 105,600 90"/>
+    </g>
+   </g>
+  </svg>
+ </div>
+
+ <h3>Naive Inception branch calculator</h3>
+ <p>Defaults reproduce the lecture example with input 28×28×256 and branch depths 128, 192, 96, plus pooled 256 channels.</p>
+ <div class="controls">
+  <div class="control"><label for="incN">Spatial N</label><input id="incN" type="number" value="28"></div>
+  <div class="control"><label for="incCin">Input depth</label><input id="incCin" type="number" value="256"></div>
+  <div class="control"><label for="inc1">1×1 filters</label><input id="inc1" type="number" value="128"></div>
+  <div class="control"><label for="inc3">3×3 filters</label><input id="inc3" type="number" value="192"></div>
+  <div class="control"><label for="inc5">5×5 filters</label><input id="inc5" type="number" value="96"></div>
+ </div>
+ <div class="branchgrid">
+  <div class="branchcard"><strong>1×1 branch</strong><div id="b1"></div></div>
+  <div class="branchcard"><strong>3×3 branch</strong><div id="b3"></div></div>
+  <div class="branchcard"><strong>5×5 branch</strong><div id="b5"></div></div>
+  <div class="branchcard"><strong>Pool branch</strong><div id="bp"></div></div>
+ </div>
+ <div class="kpi" style="margin-top:.7rem">
+  <div class="metric"><span class="small">Concatenated depth</span><b id="incDepth"></b></div>
+  <div class="metric"><span class="small">Naive conv ops</span><b id="incOps"></b></div>
+  <div class="metric"><span class="small">Output shape</span><b id="incShape"></b></div>
+  <div class="metric"><span class="small">Core problem</span><b>depth + compute growth</b></div>
+ </div>
+</section>
+
+<section id="bottleneck" class="activity">
+ <span class="src lecture">Core lecture path</span>
+ <h2>4. The 1×1 bottleneck changes the economics of Inception</h2>
+ <p>The lecture explicitly computes the cost of a naive Inception module at about 854M operations, then inserts 1×1 projections before the expensive 3×3 and 5×5 branches and reports roughly 358M operations.</p>
+ <div class="compare">
+  <div class="metric"><strong>Naive module</strong><span>large 3×3 and 5×5 filters consume all 256 input channels.</span><b>≈854M ops</b></div>
+  <div class="vs">→</div>
+  <div class="metric"><strong>With bottlenecks</strong><span>1×1 layers project depth to 64 before expensive spatial convolution.</span><b>≈358M ops</b></div>
+ </div>
+ <h3>Interactive bottleneck compute lab</h3>
+ <div class="controls">
+  <div class="control"><label for="botCin">Input channels</label><input id="botCin" type="range" min="64" max="512" step="32" value="256"><output aria-live="polite" id="botCinOut">256</output></div>
+  <div class="control"><label for="botR">Reduced depth</label><input id="botR" type="range" min="16" max="192" step="16" value="64"><output aria-live="polite" id="botROut">64</output></div>
+ </div>
+ <div class="kpi">
+  <div class="metric"><span class="small">Naive 3×3+5×5 cost</span><b id="botNaive"></b></div>
+  <div class="metric"><span class="small">Bottlenecked cost</span><b id="botReduced"></b></div>
+  <div class="metric"><span class="small">Saved</span><b id="botSave"></b></div>
+  <div class="metric"><span class="small">Idea</span><b>cheap channel projection</b></div>
+ </div>
+ <div class="key"><strong>Architectural pattern unlocked:</strong> 1×1 convolutions become a reusable tool for controlling channel dimension. This pattern reappears later in ResNet bottlenecks, MobileNet-style blocks, EfficientNet, and modern ConvNets.</div>
+</section>
+
+<section id="compare" class="card">
+ <h2>5. VGG vs GoogLeNet: two design philosophies</h2>
+ <table>
+  <thead><tr><th>Dimension</th><th>VGG</th><th>GoogLeNet</th></tr></thead>
+  <tbody>
+   <tr><td>Core idea</td><td>Regular stacks of 3×3 convolutions</td><td>Parallel multi-scale branches</td></tr>
+   <tr><td>Depth</td><td>16–19 layers in the lecture</td><td>22 weighted layers in the lecture</td></tr>
+   <tr><td>Efficiency mechanism</td><td>Small kernels</td><td>1×1 bottlenecks + branch design</td></tr>
+   <tr><td>Classifier head</td><td>Large fully connected layers</td><td>Removes expensive large FC layers</td></tr>
+   <tr><td>Lecture-reported top-5 error</td><td>7.3%</td><td>6.7%</td></tr>
+  </tbody>
+ </table>
+ <div class="quiz"><strong>Predict:</strong> Which model would you expect to have the heavier parameter burden in its classifier head?
+  <button class="reveal">Show answer</button><div class="answer">VGG. The lecture’s VGG accounting shows enormous FC parameter counts, while GoogLeNet intentionally removes the expensive large FC head.</div></div>
+ <p><a class="btn" href="cnn_case_part1.html">← Part 1</a> <a class="btn primary" href="cnn_case_part3.html">Continue: ResNet & post-ResNet →</a></p>
+</section>
+
+<section id="sources" class="sourcebox"><h3>Sources used in this part</h3><p><strong>Lecture-derived:</strong> VGG16/VGG19, parameter/memory accounting, Inception branches, naive-versus-bottleneck operation counts, GoogLeNet architecture and auxiliary outputs.</p></section>
+</main>
+<footer>CNN Architecture Evolution Case Study • lecture-grounded historical core + clearly labeled modern extensions</footer>
+<script>
+const fmt=n=>Math.round(n).toLocaleString();
+document.querySelectorAll('.reveal').forEach(btn=>btn.addEventListener('click',()=>{
+ const ans=btn.nextElementSibling,shown=ans.classList.toggle('show');
+ btn.textContent=shown?'Hide answer':'Show answer';btn.setAttribute('aria-expanded',shown?'true':'false');ans.setAttribute('aria-hidden',shown?'false':'true');
+}));
+
+function updVGG(){
+ const C=+vggC.value,p7=49*C*C,p3=3*9*C*C;vggCout.textContent=C;vgg7.textContent=fmt(p7);vgg3.textContent=fmt(p3);vggReduce.textContent=((1-p3/p7)*100).toFixed(1)+'%';
+ vggExplain.textContent=`1×7×7: 7×7×C×C = 49C² = ${p7.toLocaleString()}\n3×3×3 stack: 3×(3×3×C×C) = 27C² = ${p3.toLocaleString()}\nBoth reach an effective 7×7 receptive field when stride=1.`;
+}
+vggC.addEventListener('input',updVGG);updVGG();
+
+const vstages=[
+ ['Input','224×224×3',224*224*3,0],
+ ['Conv block 1','224×224×64',224*224*64,36864],
+ ['Pool 1','112×112×64',112*112*64,0],
+ ['Conv block 2','112×112×128',112*112*128,147456],
+ ['Conv block 3','56×56×256',56*56*256,589824],
+ ['Conv block 4','28×28×512',28*28*512,2359296],
+ ['Conv block 5','14×14×512',14*14*512,2359296],
+ ['FC6','4096',4096,102760448]
+];
+function updVStage(){const i=+vggStage.value,d=vstages[i];vggStageOut.textContent=`${i+1}/${vstages.length}`;vggName.textContent=d[0];vggShape.textContent=d[1];vggAct.textContent=fmt(d[2]);vggP.textContent=fmt(d[3])}
+vggStage.addEventListener('input',updVStage);updVStage();
+
+function updInc(){
+ const N=+incN.value,C=+incCin.value,a=+inc1.value,b=+inc3.value,c=+inc5.value;
+ b1.textContent=`${N}×${N}×${a}`;b3.textContent=`${N}×${N}×${b}`;b5.textContent=`${N}×${N}×${c}`;bp.textContent=`${N}×${N}×${C}`;
+ const depth=a+b+c+C,ops=N*N*(a*C + b*9*C + c*25*C);
+ incDepth.textContent=depth;incOps.textContent=fmt(ops);incShape.textContent=`${N}×${N}×${depth}`;
+}
+['incN','incCin','inc1','inc3','inc5'].forEach(id=>document.getElementById(id).addEventListener('input',updInc));updInc();
+
+function updBot(){
+ const N=28,C=+botCin.value,R=+botR.value,out3=192,out5=96;
+ const naive=N*N*(out3*9*C + out5*25*C);
+ const reduced=N*N*(R*C + R*C + out3*9*R + out5*25*R);
+ botCinOut.textContent=C;botROut.textContent=R;botNaive.textContent=fmt(naive);botReduced.textContent=fmt(reduced);botSave.textContent=((1-reduced/naive)*100).toFixed(1)+'%';
+}
+['botCin','botR'].forEach(id=>document.getElementById(id).addEventListener('input',updBot));updBot();
+</script></body></html>

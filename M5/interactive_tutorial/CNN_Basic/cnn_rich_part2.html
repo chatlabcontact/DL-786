@@ -1,0 +1,391 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Convolutional Neural Networks — Part 2: Filters, Activation Maps and Feature Hierarchies</title><style>
+:root{
+ --bg:#f6f8fb;--surface:#fff;--text:#172033;--muted:#556176;--line:#cbd5e1;
+ --accent:#174ea6;--green:#0b6b4b;--red:#a61b1b;--purple:#65419a;--amber:#7a4308;
+ --blueSoft:#eef4ff;--greenSoft:#eefaf5;--purpleSoft:#faf7ff;--amberSoft:#fff7e8;--redSoft:#fff2f2;
+ --focus:#ffbf47;--header1:#123a75;--header2:#175a9b;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;line-height:1.62}
+button,input,select,textarea{font:inherit}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{
+ outline:3px solid #0b3d91;outline-offset:2px;box-shadow:0 0 0 5px var(--focus)
+}
+.skip{position:absolute;left:-9999px;top:0;background:#fff;padding:.7rem 1rem;z-index:999}
+.skip:focus{left:1rem;top:1rem}
+header{background:linear-gradient(135deg,var(--header1),var(--header2));color:#fff;padding:2.15rem max(1rem,calc((100vw - 1240px)/2))}
+header h1{margin:.12rem 0 .55rem;font-size:clamp(2rem,4vw,3.15rem);line-height:1.08}
+header .lead{max-width:1030px;font-size:1.04rem;margin:.25rem 0}
+.eyebrow{font-size:.82rem;text-transform:uppercase;letter-spacing:.1em;font-weight:700;opacity:.9}
+.series{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:1rem}
+.series a,.series span{border:1px solid rgba(255,255,255,.48);border-radius:999px;padding:.28rem .65rem;color:#fff;text-decoration:none;background:rgba(255,255,255,.08);font-size:.88rem}
+.series .current{background:#fff;color:var(--header1);font-weight:700}
+nav{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.97);border-bottom:1px solid var(--line)}
+nav .inner{max-width:1240px;margin:auto;padding:.58rem 1rem;display:flex;gap:.32rem;overflow-x:auto}
+nav a{white-space:nowrap;text-decoration:none;color:#17345e;font-weight:700;font-size:.86rem;padding:.42rem .63rem;border-radius:8px}
+nav a:hover{background:var(--blueSoft)}
+main{max-width:1240px;margin:auto;padding:1.2rem}
+.panel,.card,.activity,.quiz{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:clamp(1rem,2.2vw,1.6rem);margin:1rem 0;box-shadow:0 4px 16px rgba(23,32,51,.06)}
+.card h2,.panel h2,.activity h2{font-size:clamp(1.45rem,3vw,2.05rem);margin:.2rem 0 .75rem}
+h3{margin:1.25rem 0 .45rem}
+h4{margin:.75rem 0 .35rem}
+p{margin:.5rem 0 .88rem}
+ul,ol{padding-left:1.35rem}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem}
+@media(max-width:900px){.grid2,.grid3,.grid4{grid-template-columns:1fr}}
+.pill,.slidebadge{display:inline-block;border:1px solid #b9c5d5;border-radius:999px;padding:.14rem .48rem;background:#f8fafc;font-size:.78rem;font-weight:700;color:#17345e;margin-right:.28rem}
+.slidebadge{background:var(--blueSoft);border-color:#b4c9ea}
+.notice,.key,.purple,.danger{padding:.82rem .95rem;border-radius:10px;margin:.75rem 0}
+.notice{border-left:5px solid var(--amber);background:var(--amberSoft)}
+.key{border-left:5px solid var(--green);background:var(--greenSoft)}
+.purple{border-left:5px solid var(--purple);background:var(--purpleSoft)}
+.danger{border-left:5px solid var(--red);background:var(--redSoft)}
+.guidance{padding:.65rem .8rem;background:var(--blueSoft);border-left:4px solid var(--accent);border-radius:8px;margin:.65rem 0}
+.eq{overflow:auto;background:#f8fafc;border:1px solid var(--line);border-left:5px solid var(--accent);padding:.9rem 1rem;border-radius:10px;font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:.93rem;line-height:1.58;white-space:pre-wrap}
+code{background:#eef2f7;padding:.08rem .3rem;border-radius:5px}
+.metric{border:1px solid var(--line);border-radius:10px;padding:.72rem;background:#fbfdff}
+.metric strong,.metric b{display:block;font-size:1.28rem;color:var(--header1)}
+.small{font-size:.9rem;color:var(--muted)}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem}
+@media(max-width:800px){.kpi{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;margin:.8rem 0}
+th,td{border:1px solid var(--line);padding:.65rem;text-align:left;vertical-align:top}
+th{background:#f2f6fb}
+button,.btn{border:1px solid #9fb2cf;border-radius:9px;padding:.55rem .78rem;background:#fff;color:#17345e;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+button.primary,.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+button:hover,.btn:hover{background:#eef4ff}
+button.primary:hover,.btn.primary:hover{background:#123f87}
+.controls{display:flex;flex-wrap:wrap;align-items:end;gap:.68rem;margin:.75rem 0}
+.control{display:flex;flex-direction:column;gap:.22rem}
+label{font-weight:700;font-size:.91rem}
+select,input[type=number],input[type=text],textarea{padding:.5rem;border:1px solid #657084;border-radius:8px;background:#fff;color:var(--text)}
+input[type=range]{min-width:150px}
+.diagram{background:#fbfdff;border:1px solid var(--line);border-radius:12px;padding:.9rem;overflow:auto}
+svg{max-width:100%;height:auto}
+.matrix{display:grid;gap:3px;width:max-content;background:#cbd5e1;padding:3px;border-radius:7px}
+.cell{display:flex;align-items:center;justify-content:center;width:42px;height:42px;background:#fff;border-radius:3px;font-variant-numeric:tabular-nums;font-size:.88rem}
+.cell.patch{background:#fff3bf;border:2px solid var(--amber)}
+.cell.outsel{background:#dff4eb;border:2px solid var(--green);font-weight:700}
+.cell.pad{background:#edf1f6;color:#6b7280}
+.cell.kpos{background:#eef4ff;border:2px solid var(--accent)}
+.matrix.compact .cell{width:34px;height:34px;font-size:.8rem}
+.vizrow{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.arrow{font-size:1.9rem;font-weight:700;color:var(--muted)}
+details{border:1px solid var(--line);border-radius:10px;padding:.63rem .8rem;margin:.65rem 0;background:#fff}
+summary{font-weight:700;cursor:pointer}
+.quiz{background:#fbfdff}
+.answer{display:none;border-top:1px solid var(--line);margin-top:.65rem;padding-top:.65rem}
+.answer.show{display:block}
+.step{display:grid;grid-template-columns:36px 1fr;gap:.72rem;margin:.8rem 0}
+.stepnum{width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.progressbar{height:12px;background:#dbe4f2;border-radius:99px;overflow:hidden}
+.progressbar>div{height:100%;background:var(--accent);width:0}
+.rf-stage{display:flex;gap:.35rem;align-items:flex-end;flex-wrap:wrap}
+.rfbox{border:2px solid var(--accent);background:var(--blueSoft);padding:.5rem .65rem;border-radius:8px;text-align:center}
+.heat{display:grid;gap:2px;width:max-content;padding:3px;background:#cbd5e1;border-radius:8px}
+.heat div{width:30px;height:30px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:.68rem}
+.legend{display:flex;gap:.75rem;flex-wrap:wrap;font-size:.88rem;color:var(--muted)}
+.swatch{width:13px;height:13px;display:inline-block;border-radius:2px;vertical-align:-2px;margin-right:.3rem}
+.callout-title{font-size:.84rem;text-transform:uppercase;letter-spacing:.05em;font-weight:700;color:var(--muted)}
+footer{padding:2rem 1rem 3rem;text-align:center;color:var(--muted)}
+@media print{nav,.series,.controls,.reveal,.no-print{display:none!important}body{background:#fff}main{max-width:none;padding:0}.panel,.card,.activity,.quiz{box-shadow:none;break-inside:avoid}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<header><div class="eyebrow">Deep Learning • Convolutional Neural Networks • Interactive Tutorial</div>
+<h1>Convolutional Neural Networks — Part 2: Filters, Activation Maps and Feature Hierarchies</h1><p class="lead">Build the full convolution operation from repeated local dot products: sliding filters, activation maps, multiple filters, edge detection, cross-correlation, ReLU, and hierarchical features.</p><div class="series"><a href="cnn_rich_part1.html">Part 1</a><span class="current">Part 2</span><a href="cnn_rich_part3.html">Part 3</a><a href="cnn_rich_part4.html">Part 4</a></div></header>
+<nav><div class="inner"><a href="#map">Roadmap</a><a href="#slide">Sliding filter</a><a href="#maps">Activation maps</a><a href="#edge">Edge detection</a><a href="#corrconv">Correlation vs conv</a><a href="#relu">CONV + ReLU</a><a href="#hierarchy">Feature hierarchy</a><a href="#practice">Practice</a></div></nav>
+<main id="main">
+<section id="map" class="panel">
+ <span class="pill">Part 2</span><span class="slidebadge">Lecture slides 10–21</span>
+ <h2>From one local dot product to full feature maps and feature hierarchies</h2>
+ <p>This part expands the central visual sequence in the lecture: slide the filter over all spatial locations, obtain one activation map, repeat with multiple filters, stack maps into a new volume, and then repeat convolution + activation to construct increasingly complex representations.</p>
+ <div class="grid4">
+  <div class="metric"><strong>One patch</strong>one scalar response</div>
+  <div class="metric"><strong>One filter</strong>one activation map</div>
+  <div class="metric"><strong>Many filters</strong>many output channels</div>
+  <div class="metric"><strong>Many layers</strong>feature hierarchy</div>
+ </div>
+</section>
+
+<section id="slide" class="activity">
+ <span class="slidebadge">Slides 10–15</span>
+ <h2>1. Slide the filter over every valid spatial location</h2>
+ <p>The slide sequence first fixes a 32×32×3 image and a 5×5×3 filter. One placement produces one scalar. Moving the same filter over all valid locations produces a 28×28 activation map when stride = 1 and padding = 0.</p>
+ <div class="eq">For N = 32, F = 5, S = 1, P = 0:
+output spatial size = (32 − 5)/1 + 1 = 28
+
+one filter → 28×28×1 activation map</div>
+
+ <h3>Interactive sliding-window simulator</h3>
+ <h3>Static diagram: scanning one filter across the image</h3>
+ <div class="diagram">
+  <svg viewBox="0 0 1000 300" role="img" aria-label="Single filter reused across multiple image locations">
+   <g font-family="Arial">
+    <rect x="40" y="55" width="220" height="170" rx="12" fill="#eef4ff" stroke="#174ea6" stroke-width="3"/>
+    <rect x="65" y="80" width="60" height="60" rx="8" fill="#fff7e8" stroke="#7a4308" stroke-width="3"/>
+    <rect x="135" y="80" width="60" height="60" rx="8" fill="#fff7e8" stroke="#7a4308" stroke-width="3" opacity=".8"/>
+    <rect x="135" y="145" width="60" height="60" rx="8" fill="#fff7e8" stroke="#7a4308" stroke-width="3" opacity=".6"/>
+    <text x="150" y="250" text-anchor="middle" font-size="18" font-weight="700">same learned filter</text>
+    <text x="350" y="140" text-anchor="middle" font-size="40" fill="#556176">→</text>
+    <rect x="440" y="65" width="165" height="150" rx="12" fill="#eefaf5" stroke="#0b6b4b" stroke-width="3"/>
+    <g fill="#0b6b4b">
+      <circle cx="480" cy="105" r="10"/><circle cx="525" cy="105" r="10"/><circle cx="570" cy="105" r="10"/>
+      <circle cx="480" cy="145" r="10"/><circle cx="525" cy="145" r="10"/><circle cx="570" cy="145" r="10"/>
+      <circle cx="480" cy="185" r="10"/><circle cx="525" cy="185" r="10"/><circle cx="570" cy="185" r="10"/>
+    </g>
+    <text x="520" y="250" text-anchor="middle" font-size="18" font-weight="700">one activation map</text>
+    <text x="690" y="140" text-anchor="middle" font-size="40" fill="#556176">→</text>
+    <rect x="755" y="70" width="58" height="145" rx="8" fill="#eef4ff" stroke="#174ea6" stroke-width="3"/>
+    <rect x="785" y="55" width="58" height="145" rx="8" fill="#eefaf5" stroke="#0b6b4b" stroke-width="3"/>
+    <rect x="815" y="40" width="58" height="145" rx="8" fill="#faf7ff" stroke="#65419a" stroke-width="3"/>
+    <text x="835" y="250" text-anchor="middle" font-size="18" font-weight="700">stack maps across depth</text>
+   </g>
+  </svg>
+ </div>
+
+ <p>Use the slider or Play button to move a 3×3 filter over a 6×6 input. The selected patch, current dot product, and corresponding output cell are highlighted.</p>
+ <div class="controls">
+  <div class="control"><label for="p2Kernel">Filter</label><select id="p2Kernel"><option value="vertical">Vertical edge</option><option value="horizontal">Horizontal edge</option><option value="sharp">Sharpen</option><option value="blur">Blur</option></select></div>
+  <div class="control"><label for="p2Step">Window position</label><input id="p2Step" type="range" min="0" max="15" value="0"><output id="p2StepOut">1 / 16</output></div>
+  <button id="p2Prev">← Previous</button><button class="primary" id="p2Play">Play</button><button id="p2Next">Next →</button>
+ </div>
+ <div class="vizrow">
+  <div><h4>Input</h4><div id="p2Input" class="matrix"></div></div>
+  <div><h4>Filter</h4><div id="p2Kmat" class="matrix compact"></div></div>
+  <div><h4>Activation map</h4><div id="p2Out" class="matrix"></div></div>
+ </div>
+ <div id="p2Calc" class="eq"></div>
+</section>
+
+<section id="maps" class="card">
+ <span class="slidebadge">Slides 14–17, 20</span>
+ <h2>2. One filter produces one map; multiple filters create output depth</h2>
+ <p>The lecture next introduces a second filter, then generalizes to six 5×5×3 filters. Each complete filter independently scans the image, producing its own 28×28 activation map. The maps are stacked to form a new volume of size <strong>28×28×6</strong>.</p>
+ <div class="diagram">
+  <svg viewBox="0 0 980 330" role="img" aria-label="Multiple filters producing multiple activation maps">
+   <g font-family="Arial">
+    <rect x="25" y="62" width="190" height="190" rx="12" fill="#eef4ff" stroke="#174ea6" stroke-width="3"/>
+    <text x="120" y="282" text-anchor="middle" font-size="18" font-weight="700">32×32×3 input</text>
+    <g>
+     <rect x="300" y="60" width="88" height="88" rx="7" fill="#fff7e8" stroke="#7a4308" stroke-width="3"/>
+     <rect x="320" y="80" width="88" height="88" rx="7" fill="#eefaf5" stroke="#0b6b4b" stroke-width="3"/>
+     <rect x="340" y="100" width="88" height="88" rx="7" fill="#faf7ff" stroke="#65419a" stroke-width="3"/>
+     <text x="360" y="224" text-anchor="middle" font-size="17" font-weight="700">6 filters</text>
+    </g>
+    <text x="475" y="155" text-anchor="middle" font-size="38" fill="#556176">→</text>
+    <g>
+     <rect x="555" y="45" width="190" height="190" rx="12" fill="#eef4ff" stroke="#174ea6" stroke-width="3"/>
+     <rect x="570" y="60" width="190" height="190" rx="12" fill="#eefaf5" stroke="#0b6b4b" stroke-width="3"/>
+     <rect x="585" y="75" width="190" height="190" rx="12" fill="#faf7ff" stroke="#65419a" stroke-width="3"/>
+     <text x="665" y="292" text-anchor="middle" font-size="18" font-weight="700">28×28×6 output</text>
+    </g>
+    <text x="860" y="110" text-anchor="middle" font-size="16">Each filter asks a</text>
+    <text x="860" y="133" text-anchor="middle" font-size="16">different learned question</text>
+    <text x="860" y="156" text-anchor="middle" font-size="16">at every location.</text>
+   </g>
+  </svg>
+ </div>
+ <div class="purple"><strong>Representation caution:</strong> slides often show “one filter = one visual pattern,” which is useful intuition. D2L adds a useful nuance: output channels are learned jointly; a human-interpretable feature may be represented across multiple channels rather than living in exactly one channel.</div>
+
+ <h3>Interactive: compare filter responses on the same image</h3>
+ <h3>Static diagram: how different filters ask different questions</h3>
+ <div class="diagram">
+  <svg viewBox="0 0 980 280" role="img" aria-label="Different filters detect different local patterns">
+   <g font-family="Arial" text-anchor="middle">
+    <rect x="35" y="70" width="150" height="130" rx="10" fill="#eef4ff" stroke="#174ea6" stroke-width="3"/>
+    <text x="110" y="105" font-size="18" font-weight="700">Same input</text>
+    <text x="110" y="135" font-size="16">all filters scan</text>
+    <text x="110" y="160" font-size="16">the identical image</text>
+    <rect x="255" y="50" width="130" height="70" rx="8" fill="#fff7e8" stroke="#7a4308" stroke-width="3"/>
+    <text x="320" y="92" font-size="16" font-weight="700">vertical edge</text>
+    <rect x="255" y="140" width="130" height="70" rx="8" fill="#eefaf5" stroke="#0b6b4b" stroke-width="3"/>
+    <text x="320" y="182" font-size="16" font-weight="700">horizontal edge</text>
+    <rect x="455" y="50" width="150" height="70" rx="8" fill="#faf7ff" stroke="#65419a" stroke-width="3"/>
+    <text x="530" y="92" font-size="16" font-weight="700">texture / sharpen</text>
+    <rect x="455" y="140" width="150" height="70" rx="8" fill="#fff2f2" stroke="#a61b1b" stroke-width="3"/>
+    <text x="530" y="182" font-size="16" font-weight="700">smoothing / blur</text>
+    <rect x="680" y="70" width="245" height="130" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3"/>
+    <text x="802" y="102" font-size="18" font-weight="700">Different feature maps</text>
+    <text x="802" y="130" font-size="16">each channel responds to</text>
+    <text x="802" y="154" font-size="16">different local patterns</text>
+    <text x="802" y="178" font-size="16">learned during training</text>
+   </g>
+  </svg>
+ </div>
+
+ <p>All four filters scan the identical input. Notice how each produces a different activation pattern.</p>
+ <div class="grid2">
+  <div><h4>Vertical-edge response</h4><div id="mapV" class="heat"></div></div>
+  <div><h4>Horizontal-edge response</h4><div id="mapH" class="heat"></div></div>
+  <div><h4>Sharpen response</h4><div id="mapS" class="heat"></div></div>
+  <div><h4>Blur response</h4><div id="mapB" class="heat"></div></div>
+ </div>
+ <div class="legend"><span><span class="swatch" style="background:#174ea6"></span>positive response</span><span><span class="swatch" style="background:#a61b1b"></span>negative response</span></div>
+</section>
+
+<section id="edge" class="activity">
+ <span class="slidebadge">D2L enrichment: edge detection</span>
+ <h2>3. Why a simple kernel can detect an edge</h2>
+ <p>To make “filter as pattern detector” concrete, consider an image whose left half is bright and right half is dark. A small horizontal kernel [1, −1] responds strongly where adjacent pixels change from 1 to 0.</p>
+ <div class="eq">K = [ 1  -1 ]
+
+If local pair = [1,1], response = 1−1 = 0
+If local pair = [0,0], response = 0−0 = 0
+If local pair = [1,0], response = 1−0 = +1  ← edge</div>
+ <div class="controls">
+  <div class="control"><label for="edgePos">Move vertical edge</label><input id="edgePos" type="range" min="1" max="6" value="4"><output id="edgePosOut">column 4</output></div>
+ </div>
+ <div class="vizrow"><div><h4>Binary image</h4><div id="edgeInput" class="matrix compact"></div></div><div class="arrow">→</div><div><h4>[1,−1] response</h4><div id="edgeOut" class="heat"></div></div></div>
+</section>
+
+<section id="corrconv" class="card">
+ <span class="slidebadge">Slide 20 + D2L enrichment</span>
+ <h2>4. Cross-correlation versus mathematical convolution</h2>
+ <p>The lecture calls the operation “convolution,” as deep-learning literature normally does. Strict mathematical convolution flips the kernel before sliding; most neural-network libraries compute cross-correlation without that flip.</p>
+ <table>
+  <thead><tr><th>Operation</th><th>Formula idea</th><th>In CNN practice</th></tr></thead>
+  <tbody>
+   <tr><td>Cross-correlation</td><td>Use K[u,v] as stored</td><td>What standard Conv2D implementations usually compute</td></tr>
+   <tr><td>Convolution</td><td>Flip the kernel spatially before correlation</td><td>Name retained historically/conventionally</td></tr>
+  </tbody>
+ </table>
+ <div class="key"><strong>Why this does not hurt learning:</strong> because the kernel weights are learned, the network can learn whichever orientation of weights is useful. The distinction matters for mathematical precision, not for the basic expressive role of the layer.</div>
+</section>
+
+<section id="relu" class="card">
+ <span class="slidebadge">Slides 16–17, 21</span>
+ <h2>5. Convolution + nonlinearity: the beginning of a hierarchy</h2>
+ <p>The lecture previews a ConvNet as a sequence of convolutional layers interspersed with activation functions. If the first layer maps 32×32×3 to 28×28×6 using six 5×5×3 filters, then a second convolution may use kernels of depth 6 because its input now has six channels.</p>
+ <div class="eq">Layer 1:
+32×32×3  --(6 filters, 5×5×3)-->  28×28×6  --ReLU-->
+
+Layer 2:
+28×28×6  --(10 filters, 5×5×6)--> 24×24×10  --ReLU--></div>
+ <p>ReLU is applied elementwise:</p>
+ <div class="eq">ReLU(z) = max(0, z)</div>
+ <div class="grid3">
+  <div class="metric"><strong>Low level</strong>local contrast, oriented edges, simple textures</div>
+  <div class="metric"><strong>Mid level</strong>combinations of edges, corners, motifs, parts</div>
+  <div class="metric"><strong>High level</strong>larger task-dependent patterns useful for classification</div>
+ </div>
+ <div class="notice"><strong>Why nonlinearities matter:</strong> without nonlinear activations, stacking linear convolutions would still be one overall linear operator. ReLU lets layers compose nonlinear feature transformations.</div>
+</section>
+
+<section id="hierarchy" class="card">
+ <span class="slidebadge">Slides 18–21</span>
+ <h2>6. Understanding the feature-visualization slides</h2>
+ <p>The VGG visualizations in the lecture are meant to communicate a progression: early layers tend to respond to simpler visual structures, whereas deeper layers combine many earlier features into more complex and task-specific representations. The car example likewise shows successive CONV, ReLU, and POOL stages followed by class scores.</p>
+ <h3>Static diagram: feature hierarchy intuition</h3>
+ <div class="diagram">
+  <svg viewBox="0 0 1020 240" role="img" aria-label="Low-level to high-level feature hierarchy">
+   <g font-family="Arial" text-anchor="middle">
+    <rect x="25" y="60" width="175" height="105" rx="12" fill="#eef4ff" stroke="#174ea6" stroke-width="3"/>
+    <text x="112" y="97" font-size="19" font-weight="700">Layer 1</text>
+    <text x="112" y="126" font-size="16">edges / contrast</text>
+    <rect x="245" y="60" width="175" height="105" rx="12" fill="#eefaf5" stroke="#0b6b4b" stroke-width="3"/>
+    <text x="332" y="97" font-size="19" font-weight="700">Layer 2–3</text>
+    <text x="332" y="126" font-size="16">corners / motifs</text>
+    <rect x="465" y="60" width="175" height="105" rx="12" fill="#faf7ff" stroke="#65419a" stroke-width="3"/>
+    <text x="552" y="97" font-size="19" font-weight="700">Deeper layers</text>
+    <text x="552" y="126" font-size="16">parts / textures</text>
+    <rect x="685" y="60" width="175" height="105" rx="12" fill="#fff7e8" stroke="#7a4308" stroke-width="3"/>
+    <text x="772" y="97" font-size="19" font-weight="700">Task-specific</text>
+    <text x="772" y="126" font-size="16">object evidence</text>
+    <rect x="905" y="60" width="90" height="105" rx="12" fill="#fff2f2" stroke="#a61b1b" stroke-width="3"/>
+    <text x="950" y="97" font-size="19" font-weight="700">Class</text>
+    <text x="950" y="126" font-size="16">score</text>
+    <g fill="#556176" font-size="30"><text x="222" y="122">→</text><text x="442" y="122">→</text><text x="662" y="122">→</text><text x="882" y="122">→</text></g>
+   </g>
+  </svg>
+ </div>
+
+ <div class="diagram">
+  <svg viewBox="0 0 1040 235" role="img" aria-label="Conceptual feature hierarchy">
+   <g font-family="Arial" text-anchor="middle">
+    <rect x="20" y="55" width="175" height="110" rx="12" fill="#eef4ff" stroke="#174ea6" stroke-width="3"/><text x="107" y="95" font-size="20" font-weight="700">Pixels</text><text x="107" y="125" font-size="15">local color / intensity</text>
+    <rect x="230" y="55" width="175" height="110" rx="12" fill="#eefaf5" stroke="#0b6b4b" stroke-width="3"/><text x="317" y="95" font-size="20" font-weight="700">Low-level</text><text x="317" y="125" font-size="15">edges / textures</text>
+    <rect x="440" y="55" width="175" height="110" rx="12" fill="#faf7ff" stroke="#65419a" stroke-width="3"/><text x="527" y="95" font-size="20" font-weight="700">Mid-level</text><text x="527" y="125" font-size="15">motifs / parts</text>
+    <rect x="650" y="55" width="175" height="110" rx="12" fill="#fff7e8" stroke="#7a4308" stroke-width="3"/><text x="737" y="95" font-size="20" font-weight="700">High-level</text><text x="737" y="125" font-size="15">task-specific patterns</text>
+    <rect x="860" y="55" width="155" height="110" rx="12" fill="#fff2f2" stroke="#a61b1b" stroke-width="3"/><text x="937" y="95" font-size="20" font-weight="700">Classifier</text><text x="937" y="125" font-size="15">class scores</text>
+    <g fill="#556176" font-size="30"><text x="212" y="120">→</text><text x="422" y="120">→</text><text x="632" y="120">→</text><text x="842" y="120">→</text></g>
+   </g>
+  </svg>
+ </div>
+</section>
+
+<section id="practice" class="card">
+ <h2>7. Practice and prediction-before-reveal</h2>
+ <div class="quiz"><strong>Q1.</strong> A 32×32×3 input is convolved with one 5×5×3 filter, stride 1, no padding. What shape is the activation map?
+  <button class="reveal">Show answer</button><div class="answer"><strong>28×28×1.</strong> The filter has 28 valid horizontal positions and 28 valid vertical positions.</div></div>
+ <div class="quiz"><strong>Q2.</strong> If we use six such filters, what changes?
+  <button class="reveal">Show answer</button><div class="answer">Each filter creates its own 28×28 map, so stacking them gives 28×28×6.</div></div>
+ <div class="quiz"><strong>Q3.</strong> The second convolution receives 28×28×6. Why does each second-layer filter need depth 6?
+  <button class="reveal">Show answer</button><div class="answer">Because a standard filter spans every input channel. Its spatial size may be 5×5, but its full shape is 5×5×6.</div></div>
+ <div class="quiz"><strong>Q4.</strong> Why is the feature hierarchy not simply “one channel = one object part”?
+  <button class="reveal">Show answer</button><div class="answer">Channels are optimized jointly. Useful information can be distributed across combinations/directions in channel space rather than isolated in one channel.</div></div>
+ <p><a class="btn" href="cnn_rich_part1.html">← Part 1</a> <a class="btn primary" href="cnn_rich_part3.html">Continue to Part 3 →</a></p>
+</section>
+</main>
+<footer>CNN Interactive Tutorial Series • visual theme aligned with the Feedforward Neural Network course materials</footer>
+<script>
+const fmt=n=>Math.round(n).toLocaleString();
+function renderMatrix(el,data,highlight=[],outSel=null,padMask=[]){
+ el.innerHTML=''; el.style.gridTemplateColumns=`repeat(${data[0].length},42px)`;
+ data.forEach((row,r)=>row.forEach((v,c)=>{
+   const d=document.createElement('div'); d.className='cell';
+   if(highlight.some(([a,b])=>a===r&&b===c))d.classList.add('patch');
+   if(outSel&&outSel[0]===r&&outSel[1]===c)d.classList.add('outsel');
+   if(padMask.some(([a,b])=>a===r&&b===c))d.classList.add('pad');
+   d.textContent=Number.isInteger(v)?v:(Math.round(v*100)/100);
+   el.appendChild(d);
+ }));
+}
+function renderHeat(el,data){
+ const flat=data.flat(); const max=Math.max(...flat.map(x=>Math.abs(x)),1);
+ el.innerHTML=''; el.style.gridTemplateColumns=`repeat(${data[0].length},30px)`;
+ data.forEach(row=>row.forEach(v=>{
+   const n=Math.max(-1,Math.min(1,v/max));
+   const a=Math.abs(n);
+   const bg=n>=0?`rgba(23,78,166,${0.12+0.78*a})`:`rgba(166,27,27,${0.12+0.78*a})`;
+   const d=document.createElement('div'); d.style.background=bg; d.style.color=a>.58?'#fff':'#172033';
+   d.textContent=Math.round(v*10)/10; el.appendChild(d);
+ }));
+}
+document.querySelectorAll('.reveal').forEach(btn=>btn.addEventListener('click',()=>{
+ const ans=btn.nextElementSibling,shown=ans.classList.toggle('show');
+ btn.textContent=shown?'Hide answer':'Show answer'; btn.setAttribute('aria-expanded',shown?'true':'false');
+}));
+
+const p2X=[[0,0,0,0,0,0],[0,1,1,1,0,0],[0,1,1,1,0,0],[0,0,0,1,1,1],[0,0,0,1,1,1],[0,0,0,0,0,0]];
+const p2Ks={vertical:[[-1,0,1],[-1,0,1],[-1,0,1]],horizontal:[[-1,-1,-1],[0,0,0],[1,1,1]],sharp:[[0,-1,0],[-1,5,-1],[0,-1,0]],blur:[[1/9,1/9,1/9],[1/9,1/9,1/9],[1/9,1/9,1/9]]};
+function corr(A,K){const oh=A.length-K.length+1,ow=A[0].length-K[0].length+1,O=[];for(let i=0;i<oh;i++){let row=[];for(let j=0;j<ow;j++){let s=0;for(let u=0;u<K.length;u++)for(let v=0;v<K[0].length;v++)s+=A[i+u][j+v]*K[u][v];row.push(s)}O.push(row)}return O}
+let p2Timer=null;
+function updP2(){
+ const st=+document.getElementById('p2Step').value,r=Math.floor(st/4),c=st%4,K=p2Ks[document.getElementById('p2Kernel').value],O=corr(p2X,K);
+ const hi=[];for(let u=0;u<3;u++)for(let v=0;v<3;v++)hi.push([r+u,c+v]);
+ renderMatrix(document.getElementById('p2Input'),p2X,hi);renderMatrix(document.getElementById('p2Kmat'),K);renderMatrix(document.getElementById('p2Out'),O,[],[r,c]);
+ let s=0,t=[];for(let u=0;u<3;u++)for(let v=0;v<3;v++){s+=p2X[r+u][c+v]*K[u][v];t.push(`${p2X[r+u][c+v]}×${Math.round(K[u][v]*100)/100}`)}
+ document.getElementById('p2StepOut').textContent=`${st+1} / 16`;document.getElementById('p2Calc').textContent=`output[${r},${c}] = ${t.join(' + ')}\n= ${Math.round(s*100)/100}`;
+ ['mapV','mapH','mapS','mapB'].forEach((id,idx)=>{const key=['vertical','horizontal','sharp','blur'][idx];renderHeat(document.getElementById(id),corr(p2X,p2Ks[key]))});
+}
+document.getElementById('p2Step').addEventListener('input',updP2);document.getElementById('p2Kernel').addEventListener('input',updP2);
+document.getElementById('p2Prev').onclick=()=>{let e=document.getElementById('p2Step');e.value=Math.max(0,+e.value-1);updP2()};
+document.getElementById('p2Next').onclick=()=>{let e=document.getElementById('p2Step');e.value=Math.min(15,+e.value+1);updP2()};
+document.getElementById('p2Play').onclick=()=>{
+ const b=document.getElementById('p2Play');if(p2Timer){clearInterval(p2Timer);p2Timer=null;b.textContent='Play';return}
+ b.textContent='Pause';p2Timer=setInterval(()=>{let e=document.getElementById('p2Step');e.value=(+e.value+1)%16;updP2()},650);
+};updP2();
+
+function updEdge(){
+ const pos=+document.getElementById('edgePos').value,A=[];for(let r=0;r<6;r++){let row=[];for(let c=0;c<8;c++)row.push(c<pos?1:0);A.push(row)}
+ const O=[];for(let r=0;r<6;r++){let row=[];for(let c=0;c<7;c++)row.push(A[r][c]-A[r][c+1]);O.push(row)}
+ renderMatrix(document.getElementById('edgeInput'),A);renderHeat(document.getElementById('edgeOut'),O);document.getElementById('edgePosOut').textContent=`between columns ${pos} and ${pos+1}`;
+}
+document.getElementById('edgePos').addEventListener('input',updEdge);updEdge();
+</script></body></html>

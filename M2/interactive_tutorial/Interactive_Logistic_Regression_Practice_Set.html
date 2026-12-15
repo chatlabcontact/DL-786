@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Practice Set: Logistic Regression, Softmax, and Neural Networks</title>
+<style>
+:root{
+  --bg:#f7f8fb; --surface:#ffffff; --text:#172033; --muted:#536176;
+  --border:#d8dfeb; --accent:#174ea6; --accent2:#0b6b4b; --warn:#8a4b08;
+  --good:#0b6b4b; --bad:#a61b1b; --soft:#eef4ff; --soft2:#eefaf5;
+  --shadow:0 6px 22px rgba(23,32,51,.08); --radius:14px;
+  --font:100%;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;font-size:var(--font)}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;font-size:1rem;line-height:1.62;color:var(--text);background:var(--bg)}
+a{color:var(--accent)}
+a:focus,button:focus,input:focus,select:focus,summary:focus,textarea:focus{outline:3px solid #ffbf47;outline-offset:3px}
+.skip-link{position:absolute;left:-999px;top:0;background:#000;color:#fff;padding:.7rem 1rem;z-index:9999}
+.skip-link:focus{left:.5rem;top:.5rem}
+header{background:linear-gradient(135deg,#123a75,#175a9b);color:#fff;padding:2.2rem max(1rem,calc((100vw - 1200px)/2))}
+header h1{margin:0 0 .4rem;font-size:clamp(1.8rem,4vw,3rem);line-height:1.12}
+header p{max-width:900px;margin:.4rem 0}
+.topbar{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-top:1rem}
+button,.button{border:1px solid #9fb2cf;background:#fff;color:#17345e;padding:.5rem .8rem;border-radius:10px;font-weight:700;cursor:pointer;font-size:.92rem}
+button:hover{background:#f1f5fb}
+button.primary{background:#174ea6;color:#fff;border-color:#174ea6}
+button.primary:hover{background:#123f88}
+button.quiet{border-color:#c6d3e4;font-weight:400;color:var(--muted)}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);max-width:1250px;margin:0 auto}
+nav.side{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--border);padding:1rem}
+nav.side h2{font-size:1rem;margin:.25rem 0 .6rem}
+nav.side a{display:block;text-decoration:none;padding:.4rem .5rem;border-radius:8px;color:#26344b}
+nav.side a:hover{background:#eef4ff}
+.mini{font-size:.88rem;color:var(--muted)}
+main{padding:1.4rem 2rem 4rem;max-width:920px;width:100%}
+section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:1.4rem;margin:0 0 1.4rem}
+h2{font-size:1.6rem;line-height:1.25;margin-top:0}
+h3{font-size:1.2rem;margin-top:1.4rem}
+h4{font-size:1.02rem;margin:.9rem 0 .3rem}
+.set-meta{display:flex;gap:.5rem 1rem;flex-wrap:wrap;align-items:center;margin:-.35rem 0 .9rem;font-size:.88rem;color:var(--muted)}
+.badge{display:inline-block;padding:.18rem .5rem;border-radius:99px;background:#e9eef6;font-size:.84rem;font-weight:700}
+.math{font-family:"Courier New",monospace;background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:.7rem .9rem;overflow:auto;margin:.7rem 0}
+.math-inline{font-family:"Courier New",monospace;background:#f8fafc;border:1px solid var(--border);border-radius:5px;padding:.03rem .3rem}
+code{font-family:"Courier New",monospace;background:#f3f6fb;border-radius:4px;padding:.05rem .25rem}
+pre{font-family:"Courier New",monospace;background:#f8fafc;border:1px solid var(--border);border-left:5px solid #6d43a6;border-radius:10px;padding:.8rem 1rem;overflow:auto;font-size:.92rem;line-height:1.5;margin:.8rem 0}
+.key{background:#eefaf5;border-left:5px solid #0b6b4b;padding:.9rem 1rem;border-radius:12px;margin:.9rem 0}
+.warning{background:#fff7eb;border-left:5px solid #8a4b08;padding:.9rem 1rem;border-radius:12px;margin:.9rem 0}
+.note{background:#f5f7fa;border-left:5px solid #667085;padding:.9rem 1rem;border-radius:12px;margin:.9rem 0}
+table{border-collapse:collapse;width:100%;margin:.9rem 0}
+th,td{border:1px solid #cbd5e1;padding:.5rem .6rem;text-align:left;vertical-align:top}
+th{background:#eef4ff}
+caption{text-align:left;font-weight:700;margin-bottom:.4rem}
+.scenario{background:#f6f0ff;border:1px solid #d3c2ef;border-left:5px solid #6d43a6;border-radius:12px;padding:.9rem 1rem;margin:.9rem 0}
+.item{border:1px solid var(--border);border-radius:12px;padding:1rem;margin:1rem 0;background:#fff}
+.item>h3:first-child,.item-head h3{margin-top:0;font-size:1.12rem}
+.item-head{display:flex;justify-content:space-between;gap:.8rem;flex-wrap:wrap;align-items:baseline}
+.item-head .ref{font-size:.85rem;color:var(--muted)}
+.parts{margin:.8rem 0 0}
+.part{display:grid;grid-template-columns:minmax(0,1fr) 9rem auto;gap:.6rem;align-items:start;padding:.55rem 0;border-top:1px dashed #e3e9f2}
+.part:first-child{border-top:0}
+.part label{font-weight:400;margin:0;padding-top:.35rem}
+.part .num{margin-right:.35rem;font-weight:700;color:var(--muted)}
+.part input[type="number"],.part input[type="text"],select{width:100%;padding:.45rem;border:1px solid #aab6c7;border-radius:8px;background:#fff;color:#172033;font-size:.95rem}
+.part .fb{grid-column:1/-1;font-size:.9rem;font-weight:700;margin:.1rem 0 0}
+.part .hintbox{grid-column:1/-1;font-size:.9rem;color:var(--muted);background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:.5rem .7rem;margin-top:.25rem}
+.good{color:var(--good)}
+.bad{color:var(--bad)}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.9rem}
+label{font-weight:700;display:block;margin:.7rem 0 .2rem}
+textarea{width:100%;padding:.6rem;border:1px solid #aab6c7;border-radius:8px;font-family:inherit;font-size:.95rem;line-height:1.5}
+fieldset{border:0;padding:0;margin:.6rem 0 0;min-width:0}
+legend{font-weight:700;padding:0;display:block}
+.opt{display:block;padding:.4rem .5rem;margin:.2rem 0;border-radius:8px;font-weight:400}
+.opt:hover{background:#f3f6fb}
+.verdicts{display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0}
+.verdicts button[aria-pressed="true"]{background:#174ea6;color:#fff;border-color:#174ea6}
+details{border:1px solid var(--border);border-radius:10px;padding:.6rem .8rem;margin:.7rem 0;background:#fbfdff}
+summary{font-weight:700;cursor:pointer}
+.rubric{margin:.5rem 0 0;padding:0;list-style:none}
+.rubric li{display:flex;gap:.55rem;align-items:flex-start;padding:.3rem 0}
+.rubric input{margin-top:.35rem;width:1.05rem;height:1.05rem;flex:0 0 auto}
+.rubric label{font-weight:400;margin:0}
+.steps{list-style:none;margin:.7rem 0;padding:0;counter-reset:step}
+.steps li{display:flex;gap:.6rem;align-items:flex-start;border:1px solid var(--border);border-radius:10px;padding:.55rem .7rem;margin:.4rem 0;background:#fff}
+.steps li .txt{flex:1}
+.steps li .pos{font-weight:700;color:var(--muted);min-width:1.4rem}
+.steps .movers{display:flex;flex-direction:column;gap:.2rem}
+.steps .movers button{padding:.1rem .45rem;font-size:.85rem;line-height:1.2}
+.scorecard{background:#eef4ff;border:1px solid #bdd0ee;border-radius:12px;padding:1rem;margin:1rem 0}
+.scorecard .big{font-size:1.5rem;font-weight:800}
+.score-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.7rem;margin-top:.6rem}
+.score-grid div{background:#fff;border:1px solid var(--border);border-radius:10px;padding:.55rem .7rem;font-size:.9rem}
+.score-grid b{display:block;font-size:1.15rem}
+.progress-wrap{background:#dbe4f2;border-radius:99px;overflow:hidden;height:12px;margin:.5rem 0}
+.progress-bar{height:100%;width:0;background:#174ea6;transition:width .25s}
+.print-only{display:none}
+footer{max-width:920px;margin:0 auto;padding:1rem 2rem 3rem;color:var(--muted)}
+.small{font-size:.9rem;color:var(--muted)}
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr}
+  nav.side{position:relative;max-height:none;border-right:0;border-bottom:1px solid var(--border)}
+  main{padding:1rem}
+  .part{grid-template-columns:1fr;gap:.35rem}
+  .part input[type="number"]{max-width:10rem}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.progress-bar{transition:none}}
+@media print{
+  nav.side,.topbar,.no-print,.movers{display:none!important}
+  .layout{display:block}main{max-width:none}
+  section,.item{box-shadow:none;break-inside:avoid}
+  details>*{display:block!important}
+  .print-only{display:block}
+  textarea{display:none}
+  .print-answer{border:1px solid #cbd5e1;border-radius:8px;padding:.5rem .7rem;white-space:pre-wrap;background:#fff;min-height:2.2rem}
+  a[href^="#"]{text-decoration:none;color:inherit}
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to the practice sets</a>
+<header>
+<h1>Practice Set: from a linear score to a trained classifier</h1>
+<p><strong>Companion problem set.</strong> Five kinds of work the tutorial cannot ask for: computations carried through several stages, claims that must be judged, broken setups that must be diagnosed, open scenarios answered against a rubric, and derivations reconstructed from their pieces.</p>
+<p class="mini">Every problem links back to the unit it depends on. Work the tutorial first, then come here.</p>
+<div aria-label="Display controls" class="topbar no-print" role="group">
+<button id="fontDown" type="button">A−</button>
+<button id="fontUp" type="button">A+</button>
+<button class="primary" id="printAttempt" type="button">Print my attempt</button>
+<button id="resetAll" type="button">Reset everything</button>
+</div>
+</header>
+<div class="layout">
+<nav aria-label="Practice set navigation" class="side no-print">
+<h2>Your score</h2>
+<div aria-label="Practice completion" aria-valuemax="100" aria-valuemin="0" aria-valuenow="0" class="progress-wrap" id="progressMeter" role="progressbar">
+<div class="progress-bar" id="progressBar"></div>
+</div>
+<div aria-live="polite" class="mini" id="progressText">Nothing attempted yet</div>
+<details id="navList" open="">
+<summary>Jump to a set</summary>
+<a href="#start">How to use this set</a>
+<a href="#setA">A. Multi-part problems</a>
+<a href="#setB">B. Claim clinic</a>
+<a href="#setC">C. Debugging clinic</a>
+<a href="#setD">D. Case studies</a>
+<a href="#setE">E. Rebuild a derivation</a>
+<a href="#summary">Score summary</a>
+</details>
+<p class="mini">Tutorial: <a href="Interactive_Logistic_Regression_Tutorial.html">open in this folder</a>.</p>
+</nav>
+<main id="main" tabindex="-1">
+<section id="start">
+<h2>How to use this set</h2>
+<p>The tutorial asks you to recognize the right answer. This set asks you to produce one. That is a different skill, and the gap between them is where most exam marks are lost.</p>
+<ul>
+<li><strong>Set A</strong> is arithmetic, graded automatically against a tolerance. Each problem has a <em>New numbers</em> button, so you can work the same skill repeatedly and never see the same figures twice.</li>
+<li><strong>Set B</strong> gives you a claim a classmate might make. Judge it, write down why, then compare with the rebuttal.</li>
+<li><strong>Set C</strong> gives you a broken setup and a symptom. Name the fault and the fix.</li>
+<li><strong>Set D</strong> is open-ended. Nothing here can be graded by a web page, so each question comes with a rubric: write your answer first, then tick the criteria you actually met. Ticking honestly is the entire value.</li>
+<li><strong>Set E</strong> asks you to put the steps of a derivation back in order.</li>
+</ul>
+<div class="key"><strong>Suggested route.</strong> Set A after Unit 10, Sets B and C after Unit 14, Sets D and E as exam revision. Sets A, C and E are auto-graded; Sets B and D depend on your own honesty, so treat the score as a map of what to reread rather than a grade.</div>
+<div class="note">Everything you type is kept in this browser only. Nothing is uploaded, and nobody else can see it. <em>Print my attempt</em> produces a clean copy of your answers, rubric ticks and score if you need to hand something in.</div>
+</section>
+<section id="setA">
+<h2>Set A. Multi-part problems</h2>
+<div class="set-meta"><span class="badge">Auto-graded</span><span>6 problems, 32 parts</span><span>About 50 minutes</span></div>
+<p>Each part is marked against a tolerance, so round sensibly rather than exactly. Later parts tell you the correct earlier value once you have answered, so one slip does not cost you the whole problem.</p>
+<div id="setAHost"></div>
+</section>
+<section id="setB">
+<h2>Set B. Claim clinic</h2>
+<div class="set-meta"><span class="badge">Verdict auto-graded</span><span>10 claims</span><span>About 35 minutes</span></div>
+<p>Each of these is something a capable student has actually said. Decide whether it is right, wrong, or right for the wrong reason, write your reasoning, then open the rebuttal and tick whether you got there.</p>
+<div id="setBHost"></div>
+</section>
+<section id="setC">
+<h2>Set C. Debugging clinic</h2>
+<div class="set-meta"><span class="badge">Auto-graded</span><span>6 broken setups</span><span>About 30 minutes</span></div>
+<p>You are handed a symptom and the code or numbers that produced it. Identify the fault, then write the change you would make before opening the answer.</p>
+<div id="setCHost"></div>
+</section>
+<section id="setD">
+<h2>Set D. Case studies</h2>
+<div class="set-meta"><span class="badge">Rubric self-assessed</span><span>4 cases, 18 questions</span><span>About 70 minutes</span></div>
+<p>Write a paragraph for each question before you open its rubric. The rubric lists the specific things a complete answer contains; tick only what you actually wrote.</p>
+<div id="setDHost"></div>
+</section>
+<section id="setE">
+<h2>Set E. Rebuild a derivation</h2>
+<div class="set-meta"><span class="badge">Auto-graded</span><span>2 derivations</span><span>About 15 minutes</span></div>
+<p>The steps are shuffled. Move them into an order in which each line follows from the one above it.</p>
+<div id="setEHost"></div>
+</section>
+<section id="summary">
+<h2>Score summary</h2>
+<div class="scorecard">
+<div><strong>Auto-graded:</strong> <span class="big" id="autoScore">0 / 0</span></div>
+<div class="small">Set A parts, Set B verdicts, Set C diagnoses, Set E orderings.</div>
+<div><strong>Self-assessed:</strong> <span class="big" id="selfScore">0 / 0</span></div>
+<div class="small">Set B reasoning ticks, Set C fix ticks, Set D rubric criteria.</div>
+<div class="score-grid" id="scoreGrid"></div>
+</div>
+<div id="weakSpots"></div>
+<p class="small no-print">Reopening this page restores everything you typed, ticked and answered.</p>
+</section>
+</main>
+</div>
+<footer>
+<p><strong>Practice set</strong> for Logistic Regression, Softmax, and the Bridge to Neural Networks.</p>
+<p class="small">Version 1.0 · September 2026. Released for classroom use under a Creative Commons Attribution 4.0 International (CC BY 4.0) licence.</p>
+<p class="small">Answers are stored only in this browser under keys prefixed <code>logreg-exercises:</code>, separate from the tutorial's own progress.</p>
+</footer>
+<script>
+/* =================================================================
+   Practice set: shared helpers
+==================================================================*/
+const STORE = 'logreg-exercises:';
+const get = k => { try { return localStorage.getItem(STORE + k); } catch (e) { return null; } };
+const put = (k, v) => { try { localStorage.setItem(STORE + k, v); } catch (e) {} };
+const el = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+const sigmoid = z => 1 / (1 + Math.exp(-z));
+const fmt = (x, d = 3) => Number(x).toFixed(d);
+const logit = p => Math.log(p / (1 - p));
+function bceFromLogit(z, y) { return Math.max(z, 0) - z * y + Math.log1p(Math.exp(-Math.abs(z))); }
+
+function rng(seed) {
+  let s = (seed >>> 0) || 1;
+  return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+}
+const pick = (r, arr) => arr[Math.floor(r() * arr.length)];
+const rnd = (r, lo, hi, step) => {
+  const n = Math.round((hi - lo) / step);
+  return Math.round((lo + Math.floor(r() * (n + 1)) * step) * 1e6) / 1e6;
+};
+const unitLink = (n, label) =>
+  `<a href="Interactive_Logistic_Regression_Tutorial.html#u${n}">${label}</a>`;
+
+/* =================================================================
+   SET A — multi-part computational problems
+==================================================================*/
+const setA = [
+{
+  id: 'A1',
+  title: 'A part arrives on the inspection line',
+  ref: 'Units 2 to 5',
+  refHtml: unitLink(2, 'Unit 2') + ', ' + unitLink(3, 'Unit 3') + ', ' + unitLink(4, 'Unit 4') + ', ' + unitLink(5, 'Unit 5'),
+  gen(r) {
+    const pm = {
+      x1: rnd(r, 0.8, 3.0, 0.1), x2: rnd(r, -1.2, 2.0, 0.1),
+      w1: rnd(r, 0.4, 1.6, 0.1), w2: rnd(r, -0.8, 1.2, 0.1),
+      b: rnd(r, -2.0, 0.4, 0.1)
+    };
+    pm.z = pm.w1 * pm.x1 + pm.w2 * pm.x2 + pm.b;
+    pm.p = sigmoid(pm.z);
+    return pm;
+  },
+  story: pm => `A defect detector has weights <span class="math-inline">w = (${fmt(pm.w1,1)}, ${fmt(pm.w2,1)})</span> and bias
+    <span class="math-inline">b = ${fmt(pm.b,1)}</span>. A part arrives with features
+    <span class="math-inline">x = (${fmt(pm.x1,1)}, ${fmt(pm.x2,1)})</span>.`,
+  parts: [
+    { q: 'The linear score z', hint: 'z = w₁x₁ + w₂x₂ + b. Nothing is transformed yet.', ans: pm => pm.z, tol: 0.006, dp: 3 },
+    { q: 'The predicted probability p', hint: 'p = 1 / (1 + e^(−z)).', ans: pm => pm.p, tol: 0.004, dp: 3 },
+    { q: 'The odds in favour of class 1', hint: 'odds = p / (1 − p), and also e^z.', ans: pm => Math.exp(pm.z), tol: 0.02, rel: true, dp: 3 },
+    { q: 'The predicted class at threshold 0.5 (enter 1 or 0)', hint: 'Compare p with 0.5, or just check the sign of z.', ans: pm => (pm.p >= 0.5 ? 1 : 0), tol: 0, dp: 0 },
+    { q: 'What would the bias have to become to put this part exactly on the boundary?', hint: 'You need the new score to be zero, so subtract the current score from b.', ans: pm => pm.b - pm.z, tol: 0.006, dp: 3 }
+  ],
+  solution: pm => `<div class="math">z = ${fmt(pm.w1,1)}(${fmt(pm.x1,1)}) + ${fmt(pm.w2,1)}(${fmt(pm.x2,1)}) + (${fmt(pm.b,1)}) = ${fmt(pm.z,3)}</div>
+    <p>p = σ(${fmt(pm.z,3)}) = ${fmt(pm.p,3)}, and the odds are e<sup>z</sup> = ${fmt(Math.exp(pm.z),3)}, which is the same as p/(1−p).
+    The sign of z alone settles the class: ${pm.z >= 0 ? 'z is positive, so the part is flagged' : 'z is negative, so the part passes'} at threshold 0.5.</p>
+    <p>For the boundary, you need w₁x₁ + w₂x₂ + b<sub>new</sub> = 0. The first two terms contribute ${fmt(pm.z - pm.b,3)}, so b<sub>new</sub> = −${fmt(pm.z - pm.b,3)} = ${fmt(pm.b - pm.z,3)}. Notice this is just b − z: the bias absorbs the whole score.</p>`
+},
+{
+  id: 'A2',
+  title: 'One gradient step, by hand',
+  ref: 'Units 9 and 10',
+  refHtml: unitLink(9, 'Unit 9') + ', ' + unitLink(10, 'Unit 10'),
+  gen(r) {
+    const pm = {
+      x1: rnd(r, 0.5, 3.0, 0.1), x2: rnd(r, -1.5, 2.0, 0.1),
+      w1: rnd(r, -1.2, 1.6, 0.1), w2: rnd(r, -1.0, 1.4, 0.1),
+      b: rnd(r, -1.2, 0.8, 0.1), y: pick(r, [0, 1]), eta: pick(r, [0.05, 0.1, 0.2, 0.5])
+    };
+    pm.z = pm.w1 * pm.x1 + pm.w2 * pm.x2 + pm.b;
+    pm.p = sigmoid(pm.z);
+    pm.err = pm.p - pm.y;
+    pm.g1 = pm.err * pm.x1; pm.g2 = pm.err * pm.x2;
+    pm.nw1 = pm.w1 - pm.eta * pm.g1;
+    pm.nw2 = pm.w2 - pm.eta * pm.g2;
+    pm.nb = pm.b - pm.eta * pm.err;
+    pm.nz = pm.nw1 * pm.x1 + pm.nw2 * pm.x2 + pm.nb;
+    pm.np = sigmoid(pm.nz);
+    return pm;
+  },
+  story: pm => `Same detector, now learning. Current parameters are <span class="math-inline">w = (${fmt(pm.w1,1)}, ${fmt(pm.w2,1)})</span>,
+    <span class="math-inline">b = ${fmt(pm.b,1)}</span>. One training part has <span class="math-inline">x = (${fmt(pm.x1,1)}, ${fmt(pm.x2,1)})</span>
+    and true label <span class="math-inline">y = ${pm.y}</span>. The learning rate is <span class="math-inline">η = ${pm.eta}</span>.`,
+  parts: [
+    { q: 'The predicted probability p', hint: 'Forward pass first: score, then sigmoid.', ans: pm => pm.p, tol: 0.004, dp: 3 },
+    { q: 'The error signal p − y', hint: 'A single subtraction. The sign tells you which way the logit must move.', ans: pm => pm.err, tol: 0.005, dp: 3 },
+    { q: 'The gradient ∂ℓ/∂w₁', hint: 'Error times the input that feeds that weight.', ans: pm => pm.g1, tol: 0.008, dp: 3 },
+    { q: 'The updated weight w₁', hint: 'Subtract η times the gradient. Descent means moving against the gradient.', ans: pm => pm.nw1, tol: 0.008, dp: 3 },
+    { q: 'The updated bias b', hint: 'The bias gradient is the error signal itself, since ∂z/∂b = 1.', ans: pm => pm.nb, tol: 0.006, dp: 3 },
+    { q: 'The new probability for this same part', hint: 'Recompute the score with the updated parameters, then apply the sigmoid.', ans: pm => pm.np, tol: 0.006, dp: 3 }
+  ],
+  solution: pm => `<p>p = σ(${fmt(pm.z,3)}) = ${fmt(pm.p,3)}, so the error signal is ${fmt(pm.p,3)} − ${pm.y} = ${fmt(pm.err,3)}.</p>
+    <div class="math">∂ℓ/∂w = (${fmt(pm.err,3)})(${fmt(pm.x1,1)}, ${fmt(pm.x2,1)}) = (${fmt(pm.g1,3)}, ${fmt(pm.g2,3)}),   ∂ℓ/∂b = ${fmt(pm.err,3)}</div>
+    <div class="math">w ← (${fmt(pm.w1,1)}, ${fmt(pm.w2,1)}) − ${pm.eta}(${fmt(pm.g1,3)}, ${fmt(pm.g2,3)}) = (${fmt(pm.nw1,3)}, ${fmt(pm.nw2,3)}),   b ← ${fmt(pm.nb,3)}</div>
+    <p>The new score is ${fmt(pm.nz,3)} and the new probability is ${fmt(pm.np,3)}, which has moved
+    ${Math.abs(pm.np - pm.y) < Math.abs(pm.p - pm.y) ? 'toward' : 'away from'} the true label ${pm.y}. The size of that move is set by the error and by how large the feature values are.</p>`
+},
+{
+  id: 'A3',
+  title: 'What a confident mistake costs',
+  ref: 'Units 7 and 8',
+  refHtml: unitLink(7, 'Unit 7') + ', ' + unitLink(8, 'Unit 8'),
+  gen(r) {
+    const pm = { y: pick(r, [0, 1]), pa: pick(r, [0.80, 0.85, 0.90, 0.75]), pb: pick(r, [0.02, 0.03, 0.05, 0.01]) };
+    if (pm.y === 0) { pm.pa = 1 - pm.pa; pm.pb = 1 - pm.pb; }
+    pm.la = -(pm.y * Math.log(pm.pa) + (1 - pm.y) * Math.log(1 - pm.pa));
+    pm.lb = -(pm.y * Math.log(pm.pb) + (1 - pm.y) * Math.log(1 - pm.pb));
+    pm.errb = pm.pb - pm.y;
+    pm.mse = 2 * pm.errb * pm.pb * (1 - pm.pb);
+    return pm;
+  },
+  story: pm => `Two parts share the true label <span class="math-inline">y = ${pm.y}</span>. The model predicts
+    <span class="math-inline">p = ${fmt(pm.pa,2)}</span> for the first and <span class="math-inline">p = ${fmt(pm.pb,2)}</span> for the second.
+    Use natural logarithms throughout.`,
+  parts: [
+    { q: 'Binary cross-entropy for the first part', hint: 'For y = 1 the loss is −log p; for y = 0 it is −log(1 − p).', ans: pm => pm.la, tol: 0.01, dp: 3 },
+    { q: 'Binary cross-entropy for the second part', hint: 'Same formula. Ask what probability was assigned to the label that actually happened.', ans: pm => pm.lb, tol: 0.02, dp: 3 },
+    { q: 'How much larger is the second loss than the first?', hint: 'A subtraction, not a ratio.', ans: pm => pm.lb - pm.la, tol: 0.02, dp: 3 },
+    { q: 'For the second part, the gradient ∂ℓ/∂z under BCE', hint: 'The whole point of Unit 9: it is p − y and nothing else.', ans: pm => pm.errb, tol: 0.005, dp: 3 },
+    { q: 'For the second part, the gradient ∂ℓ/∂z if the loss were MSE', hint: 'Mean squared error leaves 2(p − y)p(1 − p) at the logit.', ans: pm => pm.mse, tol: 0.004, dp: 4 }
+  ],
+  solution: pm => `<p>The losses are ${fmt(pm.la,3)} and ${fmt(pm.lb,3)}, a difference of ${fmt(pm.lb - pm.la,3)}.
+    The second prediction is off by about ${fmt(Math.abs(pm.pb - pm.pa),2)} in probability but by a factor of ${fmt(pm.lb / pm.la,1)} in loss, because loss depends on the logarithm of the probability assigned to reality.</p>
+    <p>At the logit, BCE leaves ${fmt(pm.errb,3)} while MSE leaves 2(${fmt(pm.errb,3)})(${fmt(pm.pb,2)})(${fmt(1 - pm.pb,2)}) = ${fmt(pm.mse,4)},
+    a factor of about ${fmt(Math.abs(pm.errb / pm.mse),0)} weaker. The model is badly wrong and MSE barely reacts, which is the argument of Unit 8 in one line.</p>`
+},
+{
+  id: 'A4',
+  title: 'Reading a coefficient out loud',
+  ref: 'Unit 5',
+  refHtml: unitLink(5, 'Unit 5'),
+  gen(r) {
+    const pm = { w: rnd(r, 0.2, 1.4, 0.1), p0: pick(r, [0.05, 0.10, 0.25, 0.40, 0.60, 0.80]) };
+    pm.odds0 = pm.p0 / (1 - pm.p0);
+    pm.lo0 = Math.log(pm.odds0);
+    pm.lo1 = pm.lo0 + pm.w;
+    pm.odds1 = Math.exp(pm.lo1);
+    pm.p1 = sigmoid(pm.lo1);
+    return pm;
+  },
+  story: pm => `A fitted model has coefficient <span class="math-inline">w<sub>j</sub> = ${fmt(pm.w,1)}</span> on a standardized feature.
+    For one particular part, the model currently predicts <span class="math-inline">p = ${fmt(pm.p0,2)}</span>. That part is now measured again and
+    its value of feature j turns out to be one standard deviation higher; everything else is unchanged.`,
+  parts: [
+    { q: 'The original odds', hint: 'odds = p / (1 − p).', ans: pm => pm.odds0, tol: 0.015, rel: true, dp: 4 },
+    { q: 'The original log-odds', hint: 'Take the natural log of the odds. This is the score z.', ans: pm => pm.lo0, tol: 0.01, dp: 4 },
+    { q: 'The new log-odds', hint: 'A coefficient adds to the log-odds. That is what linear in log-odds means.', ans: pm => pm.lo1, tol: 0.01, dp: 4 },
+    { q: 'The new odds', hint: 'Exponentiate, or multiply the old odds by e raised to the coefficient.', ans: pm => pm.odds1, tol: 0.02, rel: true, dp: 4 },
+    { q: 'The new probability', hint: 'Convert odds back with p = odds / (1 + odds), or apply the sigmoid to the new log-odds.', ans: pm => pm.p1, tol: 0.005, dp: 4 }
+  ],
+  solution: pm => `<p>Odds ${fmt(pm.odds0,3)}, log-odds ${fmt(pm.lo0,3)}. Adding the coefficient gives ${fmt(pm.lo1,3)}, so the odds are multiplied by
+    e<sup>${fmt(pm.w,1)}</sup> = ${fmt(Math.exp(pm.w),3)} to give ${fmt(pm.odds1,3)}, and the probability becomes ${fmt(pm.p1,3)}.</p>
+    <p>The odds rose by a factor of ${fmt(Math.exp(pm.w),2)}, but the probability rose by only ${fmt(pm.p1 - pm.p0,3)}, from ${fmt(pm.p0,2)} to ${fmt(pm.p1,2)}.
+    ${pm.p0 >= 0.6 ? 'Starting high, there was almost no room left to move.' : pm.p0 <= 0.1 ? 'Starting low, the probability change is close to the odds change.' : 'In the middle of the range the two are of broadly similar size, which is exactly where the confusion between them survives.'}
+    A coefficient is a statement about odds, never about probability.</p>`
+},
+{
+  id: 'A5',
+  title: 'Choosing an operating point',
+  ref: 'Unit 13',
+  refHtml: unitLink(13, 'Unit 13'),
+  gen(r) {
+    const ps = [0.95, 0.88, 0.81, 0.74, 0.66, 0.58, 0.49, 0.41, 0.33, 0.22, 0.14, 0.06];
+    const ys = ps.map(p => (r() < p * 0.85 + 0.05 ? 1 : 0));
+    if (ys.reduce((a, b) => a + b, 0) < 3) { ys[0] = 1; ys[1] = 1; ys[2] = 1; }
+    if (ys.reduce((a, b) => a + b, 0) > 9) { ys[11] = 0; ys[10] = 0; ys[9] = 0; }
+    const pm = { cases: ps.map((p, i) => ({ p, y: ys[i] })), t: pick(r, [0.3, 0.4, 0.5, 0.6]), cFP: pick(r, [1, 2]), cFN: pick(r, [5, 8, 10, 12]) };
+    pm.t2 = pm.t <= 0.4 ? pm.t + 0.3 : pm.t - 0.2;
+    pm.at = t => {
+      let TP = 0, FP = 0, FN = 0, TN = 0;
+      for (const c of pm.cases) {
+        const pred = c.p >= t ? 1 : 0;
+        if (pred && c.y) TP++; else if (pred && !c.y) FP++; else if (!pred && c.y) FN++; else TN++;
+      }
+      return { TP, FP, FN, TN };
+    };
+    return pm;
+  },
+  story: pm => `<p>Twelve held-out parts, each with the model's predicted probability of being defective and the outcome recorded by the inspector:</p>
+    <table><caption>Held-out cases</caption><tr><th scope="col">p</th>${pm.cases.map(c => `<td>${fmt(c.p,2)}</td>`).join('')}</tr>
+    <tr><th scope="col">actual y</th>${pm.cases.map(c => `<td>${c.y}</td>`).join('')}</tr></table>
+    <p>A false alarm costs <strong>${pm.cFP}</strong> and a missed defect costs <strong>${pm.cFN}</strong>. Work at threshold
+    <strong>t = ${fmt(pm.t,2)}</strong> unless a part says otherwise. A part is flagged when p ≥ t.</p>`,
+  parts: [
+    { q: 'True positives at t', hint: 'Flagged parts that really were defective.', ans: pm => pm.at(pm.t).TP, tol: 0, dp: 0 },
+    { q: 'False positives at t', hint: 'Flagged parts that were sound.', ans: pm => pm.at(pm.t).FP, tol: 0, dp: 0 },
+    { q: 'False negatives at t', hint: 'Defective parts that were let through.', ans: pm => pm.at(pm.t).FN, tol: 0, dp: 0 },
+    { q: 'Recall at t', hint: 'Of the defective parts, what fraction did you catch?', ans: pm => { const c = pm.at(pm.t); return c.TP + c.FN ? c.TP / (c.TP + c.FN) : 0; }, tol: 0.01, dp: 3 },
+    { q: 'Total cost at t', hint: 'Each false positive and each false negative carries its own price. Correct decisions cost nothing.', ans: pm => { const c = pm.at(pm.t); return c.FP * pm.cFP + c.FN * pm.cFN; }, tol: 0.01, dp: 0 },
+    { q: 'Total cost at the alternative threshold given below the table', hint: 'Recount the confusion matrix at the second threshold, then apply the same two prices.', ans: pm => { const c = pm.at(pm.t2); return c.FP * pm.cFP + c.FN * pm.cFN; }, tol: 0.01, dp: 0, note: pm => `Alternative threshold: t = ${fmt(pm.t2,2)}` }
+  ],
+  solution: pm => {
+    const a = pm.at(pm.t), b = pm.at(pm.t2);
+    const ca = a.FP * pm.cFP + a.FN * pm.cFN, cb = b.FP * pm.cFP + b.FN * pm.cFN;
+    return `<p>At t = ${fmt(pm.t,2)}: TP ${a.TP}, FP ${a.FP}, FN ${a.FN}, TN ${a.TN}. Recall is ${a.TP}/${a.TP + a.FN} = ${fmt(a.TP / Math.max(1, a.TP + a.FN),3)},
+      and the cost is ${a.FP}×${pm.cFP} + ${a.FN}×${pm.cFN} = ${ca}.</p>
+      <p>At t = ${fmt(pm.t2,2)}: TP ${b.TP}, FP ${b.FP}, FN ${b.FN}, cost ${cb}. So the ${cb < ca ? 'second' : cb > ca ? 'first' : 'either'} threshold is cheaper here.
+      The population rule c<sub>FP</sub>/(c<sub>FP</sub>+c<sub>FN</sub>) = ${fmt(pm.cFP / (pm.cFP + pm.cFN),2)} points in the same direction as the cheaper option, but on twelve cases the empirical minimum is noisy and should not be quoted to three decimals.</p>`;
+  }
+},
+{
+  id: 'A6',
+  title: 'Three defect types, and a temperature',
+  ref: 'Units 14 and 15',
+  refHtml: unitLink(14, 'Unit 14') + ', ' + unitLink(15, 'Unit 15'),
+  gen(r) {
+    const pm = {
+      z: [rnd(r, -2, 4, 0.1), rnd(r, -2, 4, 0.1), rnd(r, -2, 4, 0.1)],
+      c: Math.floor(r() * 3), T: pick(r, [2, 2.5, 3])
+    };
+    pm.soft = T => { const s = pm.z.map(v => v / T); const m = Math.max(...s); const e = s.map(v => Math.exp(v - m)); const t = e.reduce((a, b) => a + b, 0); return e.map(v => v / t); };
+    return pm;
+  },
+  story: pm => `A three-way classifier separates <strong>sound</strong>, <strong>surface defect</strong> and <strong>structural defect</strong>.
+    For one part the logits are <span class="math-inline">z = (${pm.z.map(v => fmt(v,1)).join(', ')})</span>, and the true class is
+    <strong>${['sound', 'surface defect', 'structural defect'][pm.c]}</strong>, that is, class index ${pm.c + 1}.`,
+  parts: [
+    { q: 'The softmax probability of the true class', hint: 'Exponentiate each logit, divide by the total. Subtracting the largest logit first changes nothing.', ans: pm => pm.soft(1)[pm.c], tol: 0.005, dp: 3 },
+    { q: 'The cross-entropy loss for this part', hint: 'Minus the natural log of the probability assigned to the true class.', ans: pm => -Math.log(pm.soft(1)[pm.c]), tol: 0.02, dp: 3 },
+    { q: pm => `The true-class probability after dividing every logit by T = ${pm.T}`, hint: 'Temperature scaling divides the logits before the softmax, exactly as in the binary case.', ans: pm => pm.soft(pm.T)[pm.c], tol: 0.006, dp: 3 },
+    { q: pm => `The cross-entropy loss after scaling by T = ${pm.T}`, hint: 'Same formula, new probability.', ans: pm => -Math.log(pm.soft(pm.T)[pm.c]), tol: 0.02, dp: 3 },
+    { q: 'Does the predicted class change under that temperature? Enter 1 for yes, 0 for no', hint: 'Dividing every logit by a positive number cannot reorder them.', ans: () => 0, tol: 0, dp: 0 }
+  ],
+  solution: pm => {
+    const p1 = pm.soft(1), p2 = pm.soft(pm.T);
+    return `<p>At T = 1 the probabilities are (${p1.map(v => fmt(v,3)).join(', ')}), so the true class receives ${fmt(p1[pm.c],3)} and the loss is ${fmt(-Math.log(p1[pm.c]),3)}.</p>
+      <p>At T = ${pm.T} they flatten to (${p2.map(v => fmt(v,3)).join(', ')}) and the loss becomes ${fmt(-Math.log(p2[pm.c]),3)}.
+      ${p2[pm.c] > p1[pm.c] ? 'Because this part was being predicted poorly, softening the distribution actually helped it.' : 'Because this part was being predicted well, softening the distribution cost it some loss.'}</p>
+      <p>The predicted class cannot change: dividing every logit by a positive T preserves their order, so the largest stays largest. That is why temperature scaling never moves accuracy, only the probabilities and therefore the loss and the calibration.</p>`;
+  }
+}
+];
+
+/* =================================================================
+   SET B — claim clinic
+==================================================================*/
+const setB = [
+{
+  id: 'B1', unit: 14,
+  claim: 'The model gave this part a 0.97 chance of being defective and it turned out sound. That proves the model is miscalibrated.',
+  verdict: 'wrong',
+  rebuttal: `<p>Calibration is a property of a <em>population</em> of predictions, not of any single one. A model that says 0.97 should be wrong about three times in every hundred such cases; if it were never wrong at 0.97, it would be under-confident and should have said 0.99.</p>
+    <p>The correct test is to collect every case predicted near 0.97 and ask what fraction were actually defective. One case carries almost no information. A single confident mistake is evidence about the model only if you can show it happens far more often than the stated probability allows.</p>`,
+  criteria: ['I said that calibration is about a group of predictions, not one case', 'I noted that a 0.97 prediction is supposed to be wrong occasionally', 'I described the right test: bin similar predictions and compare with observed frequency']
+},
+{
+  id: 'B2', unit: 14,
+  claim: 'We hit 94% accuracy on the test set, so the predicted probabilities are trustworthy enough to give the plant manager as risk scores.',
+  verdict: 'wrong',
+  rebuttal: `<p>Accuracy only records which side of the threshold each prediction landed on. Two models with identical accuracy can report 0.55 and 0.999 on the same case, and accuracy cannot tell them apart. It is not a proper scoring rule: it is maximized by reporting a confident label rather than an honest probability.</p>
+    <p>To hand out numbers as risks you need evidence about the numbers: a reliability diagram, expected calibration error, and log loss or Brier score on held-out data. If the model is overconfident, fit a temperature on validation data first. Also worth checking the base rate: on a line where 3% of parts are defective, 97% accuracy is what you get by flagging nothing.</p>`,
+  criteria: ['I distinguished accuracy from calibration', 'I named a metric or diagnostic that does test the probabilities', 'I mentioned that accuracy can be high simply because of the base rate']
+},
+{
+  id: 'B3', unit: 1,
+  claim: 'Logistic regression is just linear regression with a 0.5 cut-off applied afterwards.',
+  verdict: 'wrong',
+  rebuttal: `<p>Three things differ, and only the third is the cut-off. The probability model is Bernoulli rather than Gaussian. The loss is the negative Bernoulli log-likelihood rather than squared error, and it is fitted by maximizing that likelihood, so the fitted parameters are not the least-squares parameters. Only after all that does a threshold appear.</p>
+    <p>The link matters too: logistic regression is linear in the log-odds, so the effect of a feature on probability is not constant. Fitting a line to 0/1 labels and cutting at 0.5 gives a different boundary, unbounded outputs, and no probabilistic interpretation for the number being cut.</p>`,
+  criteria: ['I named the different probability model (Bernoulli, not Gaussian)', 'I named the different loss and fitting criterion', 'I said the fitted boundary itself is generally different, not only the interpretation']
+},
+{
+  id: 'B4', unit: 13,
+  claim: 'I lowered the threshold from 0.5 to 0.2 and accuracy dropped by four points, so it was a bad change.',
+  verdict: 'partly',
+  rebuttal: `<p>The observation is right and the conclusion does not follow. Lowering a threshold almost always costs accuracy when the classes are imbalanced, because you convert some true negatives into false positives. Whether that is bad depends entirely on what the two error types cost.</p>
+    <p>If a missed defect costs ten times a false alarm, the move is very likely an improvement even though accuracy fell: the right quantity to compare is total expected cost, or recall at a fixed tolerable false-alarm rate. What would make it a genuinely bad change is choosing 0.2 by trying thresholds on the test set, or choosing it without ever writing down the cost ratio.</p>`,
+  criteria: ['I accepted that the accuracy drop is expected, not a bug', 'I said the decision depends on the relative cost of the two error types', 'I named a better comparison than accuracy, such as expected cost or recall at fixed precision']
+},
+{
+  id: 'B5', unit: 12,
+  claim: 'I multiplied all the weights and the bias by 10. The training loss fell a lot, so the model got better.',
+  verdict: 'wrong',
+  rebuttal: `<p>Scaling w and b by the same positive constant leaves the 0.5 boundary exactly where it was, so not a single training label changes and accuracy is untouched. What changes is confidence: every logit is ten times larger, so probabilities are pushed toward 0 and 1.</p>
+    <p>That lowers training loss <em>only if the boundary was already good</em>, because correct predictions become more confident faster than wrong ones become more costly. It is also precisely the runaway that complete separation produces, and it is what L2 regularization exists to stop. On held-out data the same change usually raises loss, and it certainly destroys calibration. Loss falling on the training set is not evidence of anything by itself.</p>`,
+  criteria: ['I said the decision boundary and the training labels do not change', 'I explained that only confidence changes, and why training loss can still fall', 'I connected this to complete separation or to why held-out loss and calibration would suffer']
+},
+{
+  id: 'B6', unit: 8,
+  claim: 'We should train with mean squared error instead. It is differentiable, simpler, and the gradients are better behaved because squaring keeps them small.',
+  verdict: 'wrong',
+  rebuttal: `<p>Both stated reasons are the wrong way round. Cross-entropy is differentiable too, and MSE gradients are not better behaved here, they are worse: with a sigmoid output MSE leaves an extra p(1−p) factor at the logit, which collapses toward zero exactly when the model is confidently wrong. Small gradients are the problem, not the goal.</p>
+    <p>There is a principled reason as well. Cross-entropy is the negative log-likelihood of the Bernoulli model that the labels actually follow, and it is a strictly proper scoring rule. MSE on a sigmoid output corresponds to a Gaussian noise model for a binary outcome. You can optimize it, but it is neither the maximum-likelihood objective nor the better-conditioned one.</p>`,
+  criteria: ['I corrected the gradient claim and named the p(1−p) factor', 'I said the vanishing gradient appears exactly where correction is most needed', 'I gave the probabilistic argument: Bernoulli likelihood versus a Gaussian noise assumption']
+},
+{
+  id: 'B7', unit: 5,
+  claim: 'The coefficient on that feature is 0.7, so a one-unit increase roughly doubles the probability of a defect.',
+  verdict: 'partly',
+  rebuttal: `<p>The doubling is real but it applies to the <em>odds</em>, not the probability: e<sup>0.7</sup> ≈ 2.01 multiplies p/(1−p). The claim is close to true only when p is small, where odds and probability nearly coincide.</p>
+    <p>Near the top of the range it is badly wrong. Odds of 9 to 1 doubling to 18 to 1 moves p from 0.90 to about 0.95, a rise of five points rather than a doubling, and a doubling from 0.6 is impossible. Two further cautions: the statement holds only with all other features fixed, and the unit is whatever the feature was measured in, so it is a statement about a standard deviation if the feature was standardized.</p>`,
+  criteria: ['I said the multiplicative effect belongs to the odds, not the probability', 'I gave a case where the approximation fails, or explained that it only holds for small p', 'I noted the other-features-fixed condition or the dependence on the feature scale']
+},
+{
+  id: 'B8', unit: 13,
+  claim: 'Our defect rate is 2%, so we weighted positive examples 50 times in the loss. The model now predicts around 0.4 for risky parts, which we report to the plant as their failure probability.',
+  verdict: 'wrong',
+  rebuttal: `<p>The training choice may be defensible; reporting the output as a probability is not. Reweighting changes the objective, so the fitted model no longer estimates the probability of a defect in the real population. It estimates it in an imaginary population where defects are fifty times more common, and the output is therefore deliberately inflated.</p>
+    <p>Quoting 0.4 to the plant means quoting a number that is wrong by design. Either train without reweighting and move the decision threshold, which leaves the probability model intact and achieves the same operational effect, or keep the reweighting and apply the known correction back to the original base rate before quoting anything. The same objection applies to resampling, which is reweighting under another name.</p>`,
+  criteria: ['I said reweighting changes what the model estimates, so the output is not a real-population probability', 'I offered threshold shifting as the alternative that preserves calibration', 'I noted that resampling has the same problem, or that a correction back to the base rate is needed before quoting numbers']
+},
+{
+  id: 'B9', unit: 12,
+  claim: 'Standardizing the features changed all our coefficients, so standardization threw away information about the data.',
+  verdict: 'wrong',
+  rebuttal: `<p>Standardization is an invertible affine map of each feature. The fitted probabilities, the decision boundary, the loss and every prediction are unchanged; the coefficients are simply expressed in new units. A coefficient of 0.7 per standard deviation and one of 0.007 per micron can describe exactly the same model.</p>
+    <p>What standardization does change is the conditioning of the optimization, which is its purpose: it stops the loss surface being stretched so that one learning rate suits every direction. It also makes coefficient magnitudes roughly comparable, and it matters for regularization, since an L2 penalty applied to unscaled features penalizes each one in whatever unit it happened to be measured in.</p>`,
+  criteria: ['I said the predictions and boundary are unchanged and only the units of the coefficients differ', 'I named the real benefit: optimization conditioning, or comparability of coefficients', 'I mentioned the interaction with regularization or with the learning rate']
+},
+{
+  id: 'B10', unit: 15,
+  claim: 'Adding 100 to every logit left the softmax output completely unchanged, so softmax only cares about the ordering of the logits.',
+  verdict: 'partly',
+  rebuttal: `<p>The observation is correct and the inference goes too far. Softmax is invariant to a shift shared by all logits, which is why subtracting the maximum before exponentiating is safe and is what every stable implementation does.</p>
+    <p>But it depends on far more than the ordering: it depends on the <em>differences</em> between logits. Multiply all logits by 2 and the ordering is identical while the distribution becomes much sharper, which is exactly what temperature scaling exploits. Ordering alone would fix the predicted class; the differences fix the probabilities, and therefore the loss and the calibration.</p>`,
+  criteria: ['I confirmed that a common shift genuinely does cancel, and linked it to numerical stability', 'I said softmax depends on the differences between logits, not only their order', 'I gave a counterexample such as scaling the logits or temperature scaling']
+}
+];
+
+/* =================================================================
+   SET C — debugging clinic
+==================================================================*/
+const setC = [
+{
+  id: 'C1', unit: 7,
+  title: 'The loss barely moves and the probabilities cluster near 0.5',
+  symptom: `<pre>logits = model(x)                  # raw scores, shape (B,)
+probs  = torch.sigmoid(logits)
+loss   = nn.BCEWithLogitsLoss()(probs, y)</pre>
+  <p>Training runs without error. The loss starts near 0.69, falls to about 0.62 and then stops. Accuracy hovers a few points above the base rate.</p>`,
+  options: [
+    'The learning rate is too small, so the model is under-trained.',
+    'The sigmoid is applied twice: the loss expects logits and applies its own sigmoid internally.',
+    'The batch size is too large, so the gradient is averaged away.',
+    'The labels need to be one-hot encoded before the loss is computed.'
+  ],
+  correct: 1,
+  fix: `<p>Pass <code>logits</code> to <code>BCEWithLogitsLoss</code>, not <code>probs</code>. The loss name means it takes logits and applies the numerically stable softplus form internally.</p>
+    <p>Applying the sigmoid first squashes the input into (0,1); the loss then squashes it again, so every effective logit lands in roughly (0.27, 0.73) and the model can never express confidence. The gradient is correspondingly flattened, which is why the loss stalls just below log 2 instead of diverging or erroring. Either use <code>BCEWithLogitsLoss(logits, y)</code> or <code>BCELoss(probs, y)</code>, never the crossed pair.</p>`,
+  criteria: ['I identified the double squash rather than a hyperparameter', 'I named the correct call: logits into BCEWithLogitsLoss, or probabilities into BCELoss', 'I explained why this stalls quietly instead of raising an error']
+},
+{
+  id: 'C2', unit: 8,
+  title: 'A model that is confidently wrong will not correct itself',
+  symptom: `<p>A sigmoid output is trained with mean squared error. A subset of positive examples sits at logits around −7, so p ≈ 0.001, and they stay there for hundreds of epochs while other examples improve normally.</p>
+  <table><caption>Gradient at the logit for one of these examples</caption>
+  <tr><th scope="col">Quantity</th><th scope="col">Value</th></tr>
+  <tr><td>y</td><td>1</td></tr><tr><td>p</td><td>0.001</td></tr>
+  <tr><td>Observed update magnitude</td><td>about 0.001</td></tr></table>`,
+  options: [
+    'The learning rate decayed to zero early in training.',
+    'Those examples are duplicated, so their gradients cancel.',
+    'MSE on a sigmoid output leaves a p(1−p) factor at the logit, which vanishes in the saturated region.',
+    'The weights were initialized too large, so the model cannot move.'
+  ],
+  correct: 2,
+  fix: `<p>Switch to binary cross-entropy on the logits. Under MSE the gradient at the logit is 2(p−y)p(1−p); with p = 0.001 the factor p(1−p) is about 0.001, so a maximally wrong prediction produces an almost invisible update. Under BCE the same gradient is p − y ≈ −0.999.</p>
+    <p>Raising the learning rate is the wrong repair: it would rescale every update, including the healthy ones, and the saturated examples would still be about a thousand times under-corrected relative to the rest. The problem is the shape of the gradient, not its overall size.</p>`,
+  criteria: ['I identified the p(1−p) factor as the cause', 'I proposed changing the loss rather than the learning rate', 'I explained why raising the learning rate does not fix the imbalance between examples']
+},
+{
+  id: 'C3', unit: 13,
+  title: 'A threshold that works beautifully until deployment',
+  symptom: `<pre>probs = model.predict_proba(X_test)[:, 1]
+best_t, best_cost = None, 1e9
+for t in np.arange(0.05, 0.95, 0.01):
+    cost = evaluate_cost(probs, y_test, t)
+    if cost &lt; best_cost:
+        best_t, best_cost = t, cost
+print(best_t, best_cost)          # 0.23, cost 41</pre>
+  <p>The reported cost of 41 is presented as the expected cost of the deployed system. In the first month of operation the realized cost is roughly 60.</p>`,
+  options: [
+    'The threshold grid is too coarse, so the true optimum was missed.',
+    'The threshold was selected on the test set, so the reported cost is optimistically biased and is no longer an out-of-sample estimate.',
+    'The cost function must be recomputed after every prediction.',
+    'Probabilities should have been converted to log-odds before thresholding.'
+  ],
+  correct: 1,
+  fix: `<p>Select the threshold on a validation split and report the cost on a test set that was never used for any choice. Tuning 90 candidate thresholds against the test set and then quoting the best one reports the minimum of 90 noisy numbers, which is systematically below the truth.</p>
+    <p>Two further notes. The selected threshold itself is still usable; it is the <em>reported cost</em> that is dishonest. And if the sample is small, the whole tuning exercise is fragile: consider setting the threshold from the cost ratio and a calibrated model instead of from an empirical minimum over a few dozen cases.</p>`,
+  criteria: ['I identified selection on the test set as the fault', 'I proposed a separate validation split for tuning and a clean test set for reporting', 'I distinguished the threshold being usable from the cost estimate being biased']
+},
+{
+  id: 'C4', unit: 14,
+  title: 'Temperature scaling that achieves nothing',
+  symptom: `<pre>T = fit_temperature(logits_train, y_train)   # returns 1.02
+probs = sigmoid(logits_val / T)</pre>
+  <p>The model is visibly overconfident on validation data: cases predicted near 0.95 are correct about 80% of the time. Yet the fitted temperature comes back at almost exactly 1, and calibration does not improve.</p>`,
+  options: [
+    'The temperature must be fitted with a different optimizer.',
+    'Temperature scaling cannot fix overconfidence in a linear model.',
+    'The temperature was fitted on the training set, where the model is already near-perfectly fitted, so there is no miscalibration for it to find.',
+    'The logits were passed in the wrong sign.'
+  ],
+  correct: 2,
+  fix: `<p>Fit the temperature on held-out data. On the training set the model has already driven its own predictions toward the labels, so the apparent calibration is close to perfect and the fitted T is close to 1. The overconfidence only becomes visible on data the model did not see.</p>
+    <p>This is the same principle as the previous item viewed from the other side: any quantity fitted after the model, including a threshold or a calibrator, needs its own untouched data. A common split is train, calibration and test, with the calibration split used for nothing else.</p>`,
+  criteria: ['I identified fitting on training data as the fault', 'I explained why training data looks calibrated even when the model is overconfident', 'I generalized the point to thresholds or other post-hoc fitted quantities']
+},
+{
+  id: 'C5', unit: 12,
+  title: 'A regularized model that forgets how rare defects are',
+  symptom: `<pre>penalty = lam * (np.sum(w ** 2) + b ** 2)
+J = bce(X, y, w, b) + penalty</pre>
+  <p>The defect rate is 3%. With a small penalty the model behaves sensibly. As <code>lam</code> is raised, the predicted probabilities on every part drift up toward 0.5 rather than toward the base rate of 0.03, and the ranking degrades less than the probabilities do.</p>`,
+  options: [
+    'The penalty should use the L1 norm instead of the L2 norm.',
+    'The bias is being penalized, which pulls the predicted probability at the origin toward 0.5 and discards the base rate.',
+    'The penalty should be applied inside the loss rather than added to it.',
+    'The features were not standardized, so the penalty is too strong.'
+  ],
+  correct: 1,
+  fix: `<p>Drop <code>b ** 2</code> from the penalty. Shrinking the bias toward zero pushes the logit toward zero, which pushes the predicted probability toward 0.5. That is a claim about the base rate, not about model complexity, and there is no reason to regularize it: the intercept is what encodes how common defects are.</p>
+    <p>The other symptom is the tell. Ranking survives because the direction of w is largely preserved, while the probabilities are wrong because the intercept has been dragged away from the base rate. Penalize w only, and standardize the features first so that λ means the same thing in every direction.</p>`,
+  criteria: ['I identified the penalized bias as the fault', 'I explained why shrinking b drags probabilities toward 0.5 rather than toward the base rate', 'I noted that features should be standardized so the penalty is even-handed across dimensions']
+},
+{
+  id: 'C6', unit: 11,
+  title: 'A loss curve that lurches once per epoch',
+  symptom: `<p>Mini-batch training with B = 32. The dataset arrives from the inspection database sorted by outcome: every sound part first, then every defective part. Shuffling is switched off for reproducibility.</p>
+  <table><caption>Average loss per batch, one epoch</caption>
+  <tr><th scope="col">Batch</th><td>1</td><td>2</td><td>…</td><td>28</td><td>29</td><td>30</td></tr>
+  <tr><th scope="col">Loss</th><td>0.31</td><td>0.24</td><td>…</td><td>1.87</td><td>2.41</td><td>2.66</td></tr></table>`,
+  options: [
+    'The learning rate is too high for the last batches.',
+    'Each batch contains only one class, so every gradient points toward predicting that class and the updates fight each other.',
+    'The batch size does not divide the dataset size evenly.',
+    'The loss should be summed rather than averaged over the batch.'
+  ],
+  correct: 1,
+  fix: `<p>Shuffle the indices at the start of every epoch. With the data sorted by class, each mini-batch is single-class, so its gradient is not a noisy estimate of the full-data gradient, it is a biased one: early batches push the bias down, late batches push it back up, and the model oscillates instead of converging.</p>
+    <p>Reproducibility is not a reason to leave shuffling off. Seed the shuffle instead, which gives you both a fixed run and an unbiased gradient. A fixed seed and a fixed order are different things.</p>`,
+  criteria: ['I identified single-class batches and the resulting biased gradient', 'I proposed shuffling each epoch rather than changing the learning rate', 'I addressed the reproducibility concern by seeding the shuffle']
+}
+];
+
+/* =================================================================
+   SET D — case studies with self-assessment rubrics
+==================================================================*/
+const setD = [
+{
+  id: 'D1',
+  title: 'Case 1. An inspection line at a stamping plant',
+  scenario: `<p>A press line produces about 40,000 parts a week. Roughly 1.5% carry a defect. Today every part is inspected visually by an operator, which is slow and inconsistent. You have built a logistic regression on eight sensor features that reports a probability of defect for each part.</p>
+    <p>A part wrongly flagged is pulled for manual inspection, costing about four minutes of operator time. A defect that escapes reaches a customer assembly line, where it costs roughly 300 times as much to deal with. Management asks for "the accuracy of your model" and wants a single yes-or-no answer per part.</p>`,
+  questions: [
+    { q: 'Management asks for accuracy. Explain, in terms they would accept, why that is the wrong number to negotiate over, and propose what to report instead.',
+      criteria: ['I pointed out that flagging nothing already achieves about 98.5% accuracy on this line', 'I connected the metric to the asymmetric costs rather than just calling accuracy bad', 'I proposed concrete alternatives: recall at a tolerable false-alarm rate, or total expected cost per week', 'I kept the argument in operational language rather than statistical jargon'] },
+    { q: 'Derive a starting decision threshold from the cost information given, state every assumption it rests on, and say how you would check those assumptions.',
+      criteria: ['I computed a threshold from the cost ratio, roughly 1/301, about 0.003', 'I stated that the rule assumes correct decisions are costless', 'I stated that it assumes calibrated probabilities, and said how I would check that', 'I noted that such a low threshold implies a large flag volume and checked it against operator capacity'] },
+    { q: 'The line can only spare enough operator time to manually inspect 5% of parts. How does that constraint change your answer, and what do you now optimize?',
+      criteria: ['I recognized the constraint fixes the flag rate rather than the threshold', 'I set the threshold at the 95th percentile of predicted probability instead of from the cost ratio', 'I switched the objective to recall at a fixed flag rate, or precision at that budget', 'I noted the ranking quality now matters more than calibration for this particular choice'] },
+    { q: 'Six months later the presses are retooled and the false-alarm rate climbs. Describe how you would tell whether the model has drifted, been miscalibrated, or is simply facing a harder population.',
+      criteria: ['I proposed comparing the feature distribution before and after retooling', 'I proposed a reliability diagram on recent labelled cases to separate miscalibration from genuine change', 'I distinguished a change in the base rate from a change in the relationship between features and label', 'I named a remedy for each diagnosis: recalibrate, refit, or re-engineer features'] },
+    { q: 'The plant manager asks whether the model can tell them which sensor causes defects. Answer carefully.',
+      criteria: ['I distinguished association from causation explicitly', 'I explained that correlated sensors make individual coefficients unstable', 'I noted that coefficient magnitudes are only comparable after standardization', 'I suggested what would be needed for a causal claim, such as an intervention or a controlled change to the process'] }
+  ]
+},
+{
+  id: 'D2',
+  title: 'Case 2. Thirty-day readmission risk',
+  scenario: `<p>A hospital wants to predict whether a discharged patient will be readmitted within thirty days, so that a nurse can make a follow-up call. About 12% of patients are readmitted. Nurse capacity allows roughly 60 calls a week out of 900 discharges.</p>
+    <p>Your model is well fitted on retrospective data. The clinical lead asks for a risk score for each patient, not a label, and wants to understand what the number means.</p>`,
+  questions: [
+    { q: 'The clinical lead asks what a score of 0.30 means for an individual patient. Give the answer you would actually say out loud.',
+      criteria: ['I gave the frequency interpretation: among many similar patients, roughly 30% are readmitted', 'I was explicit that it is not a statement about a determined outcome for this patient', 'I tied the meaning to calibration being verified, not assumed', 'I avoided implying the model knows anything about causes of readmission'] },
+    { q: 'With 60 calls available for 900 discharges, explain how you would turn scores into a call list, and why that is not the same as choosing a threshold from a cost ratio.',
+      criteria: ['I proposed ranking patients and taking the top 60 rather than fixing a probability cut-off', 'I explained that a capacity constraint fixes the volume, while a cost ratio fixes the probability', 'I noted that the implied threshold will move week to week as the score distribution moves', 'I mentioned that ranking quality, not calibration, is what limits performance under this rule'] },
+    { q: 'A colleague proposes reweighting the loss so that readmitted patients count eight times, to fix the imbalance. Evaluate the proposal against the clinical lead\'s requirement for a meaningful risk score.',
+      criteria: ['I said reweighting changes what the model estimates, so outputs are no longer real-population risks', 'I noted the requirement for a meaningful score is precisely what the reweighting breaks', 'I offered threshold or ranking as the alternative that achieves the same operational effect', 'I acknowledged the case where reweighting is defensible, or described correcting back to the base rate'] },
+    { q: 'Describe how you would validate this model before it touches a patient, beyond a single held-out accuracy figure.',
+      criteria: ['I proposed a reliability diagram and a calibration metric on held-out data', 'I proposed a ranking measure such as ROC-AUC or precision at the operating volume', 'I proposed checking performance within clinically meaningful subgroups, not only overall', 'I proposed a temporal split rather than a random one, because deployment is always in the future'] },
+    { q: 'The model is calibrated overall but over-predicts risk for one subgroup and under-predicts for another. Explain why the overall reliability diagram looked fine, and what you would do.',
+      criteria: ['I explained that opposite errors in two subgroups can cancel in an aggregate diagram', 'I proposed producing reliability diagrams per subgroup', 'I discussed a remedy such as group-wise recalibration, and its limits or risks', 'I noted that this is a fairness and safety question, not only a statistical one'] }
+  ]
+},
+{
+  id: 'D3',
+  title: 'Case 3. From one defect to three defect types',
+  scenario: `<p>The binary detector works. The quality team now wants the type of defect as well: surface, structural, or dimensional. They hand you a labelled dataset and ask for "the same model but with three outputs".</p>
+    <p>On inspection you find that about 8% of defective parts carry more than one defect type at once.</p>`,
+  questions: [
+    { q: 'The 8% figure changes the modelling decision. Explain what it changes and what output layer you would now build.',
+      criteria: ['I identified this as multi-label rather than one-of-K', 'I chose independent sigmoids with one binary cross-entropy term per type', 'I explained why softmax would be wrong: it imposes competition and a total of one', 'I described what to do with the remaining single-label majority, rather than treating 8% as negligible'] },
+    { q: 'Suppose instead the categories really were mutually exclusive. Write down the model, the loss, and the gradient at the logits, and say what carries over unchanged from the binary case.',
+      criteria: ['I wrote softmax over K logits and the negative log probability of the true class', 'I gave the gradient as p − y with y one-hot, read componentwise', 'I said error times input still gives the weight gradient', 'I mentioned the stable log-sum-exp form or that the loss takes logits, not probabilities'] },
+    { q: 'Explain the relationship between the binary model you already have and the multiclass one, precisely enough that a classmate could not call them different methods.',
+      criteria: ['I showed that two-class softmax depends only on the difference of the two logits', 'I showed that fixing one logit at zero recovers the sigmoid exactly', 'I named the redundant parameter as the reason the binary model needs only one logit', 'I drew the right conclusion: binary is the K equals two case, not a separate model'] },
+    { q: 'How would you evaluate the three-type model, given that the types are not equally common and not equally costly?',
+      criteria: ['I rejected overall accuracy as the headline number and said why', 'I proposed per-class metrics, and distinguished macro from micro averaging', 'I proposed a per-type threshold or cost treatment rather than one global rule', 'I noted that in the multi-label case each output carries its own operating point'] }
+  ]
+},
+{
+  id: 'D4',
+  title: 'Case 4. A training run that will not behave',
+  scenario: `<p>A student brings you a logistic regression that is not working. The features are raw sensor readings: one ranges from 0 to 1, another from 0 to 40,000. No scaling is applied. There is no regularization. Training uses full-batch gradient descent with a fixed learning rate.</p>
+    <p>Symptoms: with the learning rate they chose, the loss oscillates and never settles. With a much smaller one, the loss falls but after 2,000 epochs the weight on the small-range feature has barely moved. On a small subset of the data, the loss instead goes to nearly zero and the weights grow without bound.</p>`,
+  questions: [
+    { q: 'Explain the first two symptoms together, in terms of the shape of the loss surface.',
+      criteria: ['I connected the unequal feature ranges to a stretched, ill-conditioned loss surface', 'I explained that one learning rate must serve every direction, so it is too large for one and too small for another', 'I described the oscillation as overshoot along the steep direction', 'I described the stalled weight as under-stepping along the shallow direction'] },
+    { q: 'Explain the third symptom, and say why it is not evidence that the model is excellent on that subset.',
+      criteria: ['I identified complete separation on the subset', 'I explained that the loss keeps falling by inflating the weights while the boundary barely moves', 'I said no finite maximum-likelihood solution exists in that case', 'I noted that the resulting probabilities and any standard errors are not trustworthy'] },
+    { q: 'Prescribe a fix for each symptom, in the order you would apply them, and justify the order.',
+      criteria: ['I put standardization first and explained that it addresses the conditioning problem at its source', 'I set the learning rate after scaling, because the appropriate value changes once the surface is conditioned', 'I added an L2 penalty on the weights but not the bias to handle the separation', 'I justified the ordering rather than only listing the three fixes'] },
+    { q: 'The student asks why any of this matters for deep learning, since nobody uses full-batch gradient descent on a linear model. Answer them.',
+      criteria: ['I said conditioning, learning-rate sensitivity and regularization all reappear at depth', 'I noted that this model is convex and a deep one is not, so the diagnosis here is the easy case', 'I connected input scaling to normalization layers or to careful initialization', 'I made the wider point: a mathematically valid objective can still train badly, which is a general lesson'] }
+  ]
+}
+];
+
+/* =================================================================
+   SET E — reconstruct a derivation
+==================================================================*/
+const setE = [
+{
+  id: 'E1', unit: 9,
+  title: 'Why the sigmoid derivative cancels',
+  prompt: 'Put these steps in an order that derives ∂ℓ/∂z = p − y for a sigmoid output trained with binary cross-entropy.',
+  steps: [
+    'Start from the single-example loss: ℓ = −[y log p + (1 − y) log(1 − p)].',
+    'Differentiate the loss with respect to p: ∂ℓ/∂p = −y/p + (1 − y)/(1 − p).',
+    'Place that over a common denominator: ∂ℓ/∂p = (p − y) / [p(1 − p)].',
+    'Differentiate the sigmoid with respect to its input: ∂p/∂z = p(1 − p).',
+    'Apply the chain rule: ∂ℓ/∂z = (∂ℓ/∂p)(∂p/∂z).',
+    'Cancel the p(1 − p) factor to obtain ∂ℓ/∂z = p − y.'
+  ],
+  note: 'Everything after this follows from the chain rule alone: ∂ℓ/∂w\u2c7c = (p − y)x\u2c7c, because ∂z/∂w\u2c7c = x\u2c7c.'
+},
+{
+  id: 'E2', unit: 6,
+  title: 'Where binary cross-entropy comes from',
+  prompt: 'Put these steps in an order that takes a Bernoulli assumption about the labels to the training objective.',
+  steps: [
+    'Assume each label is Bernoulli given its features: P(y | x) = p^y (1 − p)^(1 − y).',
+    'Assume the examples are conditionally independent, so the dataset likelihood is the product of the single-example terms.',
+    'Take the logarithm, which turns the product into a sum and avoids underflow.',
+    'Write the log-likelihood as Σᵢ [yᵢ log pᵢ + (1 − yᵢ) log(1 − pᵢ)].',
+    'Negate it, so that maximizing likelihood becomes minimizing a loss.',
+    'Average over the n examples, giving binary cross-entropy as the training objective.'
+  ],
+  note: 'The order matters conceptually: the Bernoulli assumption gives the shape of each term, and conditional independence is what licenses the sum.'
+}
+];
+
+/* =================================================================
+   Rendering, grading and persistence
+==================================================================*/
+const VERDICTS = [['right', 'Right'], ['partly', 'Right for the wrong reason'], ['wrong', 'Wrong']];
+const textOf = (v, pm) => (typeof v === 'function' ? v(pm) : v);
+const aState = {};   /* problem id -> {seed, pm} */
+const eState = {};   /* derivation id -> current order */
+
+function markOk(node, ok, msg) {
+  node.className = 'fb ' + (ok ? 'good' : 'bad');
+  node.innerHTML = msg;
+}
+
+/* ---------------------------- Set A ---------------------------- */
+function buildProblem(p) {
+  const seed = +(get('A-seed-' + p.id) || 0) || (Math.floor(Math.random() * 1e6) + 1);
+  put('A-seed-' + p.id, seed);
+  const pm = p.gen(rng(seed));
+  aState[p.id] = { seed, pm };
+  const parts = p.parts.map((part, i) => {
+    const note = part.note ? `<div class="hintbox">${textOf(part.note, pm)}</div>` : '';
+    return `<div class="part" data-part="${i}">
+      <label for="${p.id}-${i}"><span class="num">${i + 1}.</span>${textOf(part.q, pm)}</label>
+      <input id="${p.id}-${i}" inputmode="decimal" step="any" type="number"/>
+      <button class="quiet no-print" data-act="hint" type="button">Hint</button>
+      ${note}
+      <div class="fb" id="${p.id}-${i}-fb"></div>
+    </div>`;
+  }).join('');
+  return `<div class="item" data-problem="${p.id}">
+    <div class="item-head"><h3>${p.id}. ${p.title}</h3><span class="ref">${p.refHtml}</span></div>
+    <div class="story">${textOf(p.story, pm)}</div>
+    <div class="parts">${parts}</div>
+    <div class="row no-print">
+      <button class="primary" data-act="checkAll" type="button">Check my answers</button>
+      <button data-act="newNumbers" type="button">New numbers</button>
+      <button data-act="clear" type="button">Clear</button>
+    </div>
+    <details data-sol="${p.id}"><summary>Worked solution</summary>${textOf(p.solution, pm)}</details>
+  </div>`;
+}
+
+function renderSetA() {
+  el('setAHost').innerHTML = setA.map(buildProblem).join('');
+  setA.forEach(restoreProblem);
+  el('setAHost').addEventListener('click', ev => {
+    const btn = ev.target.closest('button');
+    if (!btn) return;
+    const host = btn.closest('[data-problem]');
+    const p = setA.find(q => q.id === host.dataset.problem);
+    const act = btn.dataset.act;
+    if (act === 'hint') {
+      const part = btn.closest('.part');
+      const i = +part.dataset.part;
+      let box = part.querySelector('.hintbox[data-hint]');
+      if (box) { box.remove(); return; }
+      box = document.createElement('div');
+      box.className = 'hintbox';
+      box.setAttribute('data-hint', '1');
+      box.textContent = p.parts[i].hint;
+      part.appendChild(box);
+    } else if (act === 'checkAll') {
+      p.parts.forEach((_, i) => checkPart(p, i));
+    } else if (act === 'newNumbers') {
+      p.parts.forEach((_, i) => { put('A-val-' + p.id + '-' + i, ''); put('A-st-' + p.id + '-' + i, ''); });
+      put('A-seed-' + p.id, Math.floor(Math.random() * 1e6) + 1);
+      const fresh = buildProblem(p);
+      const tmp = document.createElement('div');
+      tmp.innerHTML = fresh;
+      host.replaceWith(tmp.firstElementChild);
+      updateScores();
+    } else if (act === 'clear') {
+      p.parts.forEach((_, i) => {
+        put('A-val-' + p.id + '-' + i, ''); put('A-st-' + p.id + '-' + i, '');
+        el(p.id + '-' + i).value = '';
+        el(p.id + '-' + i + '-fb').innerHTML = '';
+      });
+      updateScores();
+    }
+  });
+  el('setAHost').addEventListener('input', ev => {
+    const inp = ev.target.closest('input[type="number"]');
+    if (!inp) return;
+    const [id, i] = inp.id.split('-');
+    put('A-val-' + id + '-' + i, inp.value);
+  });
+}
+
+function restoreProblem(p) {
+  p.parts.forEach((_, i) => {
+    const v = get('A-val-' + p.id + '-' + i);
+    if (v) el(p.id + '-' + i).value = v;
+    const st = get('A-st-' + p.id + '-' + i);
+    if (st === '1' || st === '0') checkPart(p, i, true);
+  });
+}
+
+function checkPart(p, i, quiet) {
+  const pm = aState[p.id].pm;
+  const part = p.parts[i];
+  const input = el(p.id + '-' + i);
+  const fb = el(p.id + '-' + i + '-fb');
+  const raw = input.value.trim();
+  if (raw === '') { if (!quiet) markOk(fb, false, 'Enter a value first.'); return; }
+  const given = Number(raw);
+  if (!Number.isFinite(given)) { markOk(fb, false, 'That is not a number.'); return; }
+  const want = part.ans(pm);
+  const tol = part.rel ? Math.abs(want) * part.tol : part.tol;
+  const ok = Math.abs(given - want) <= tol + 1e-12;
+  put('A-st-' + p.id + '-' + i, ok ? '1' : '0');
+  markOk(fb, ok,
+    ok ? 'Correct.'
+       : `Not yet. The value is <strong>${fmt(want, part.dp)}</strong> — carry that figure into the later parts so one slip does not cost you the rest.`);
+  updateScores();
+}
+
+/* ---------------------------- Set B ---------------------------- */
+function renderSetB() {
+  el('setBHost').innerHTML = setB.map(item => `
+    <div class="item" data-claim="${item.id}">
+      <div class="item-head"><h3>${item.id}. A classmate says:</h3><span class="ref">${unitLink(item.unit, 'Unit ' + item.unit)}</span></div>
+      <div class="scenario">${esc(item.claim)}</div>
+      <fieldset>
+      <legend>Your verdict</legend>
+      <div class="verdicts no-print">
+        ${VERDICTS.map(([v, label]) => `<button aria-pressed="false" data-v="${v}" type="button">${label}</button>`).join('')}
+      </div>
+      </fieldset>
+      <div class="fb" id="${item.id}-fb"></div>
+      <label for="${item.id}-why">Why? Write it before you open the rebuttal.</label>
+      <textarea id="${item.id}-why" rows="4"></textarea>
+      <details><summary>Show the rebuttal and the checklist</summary>
+        ${item.rebuttal}
+        <h4>Did your reasoning cover these?</h4>
+        <ul class="rubric">${item.criteria.map((c, i) => `
+          <li><input id="${item.id}-c${i}" type="checkbox"/><label for="${item.id}-c${i}">${esc(c)}</label></li>`).join('')}
+        </ul>
+      </details>
+    </div>`).join('');
+
+  el('setBHost').addEventListener('click', ev => {
+    const btn = ev.target.closest('button[data-v]');
+    if (!btn) return;
+    const host = btn.closest('[data-claim]');
+    const item = setB.find(x => x.id === host.dataset.claim);
+    host.querySelectorAll('button[data-v]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    put('B-v-' + item.id, btn.dataset.v);
+    showVerdict(item);
+  });
+  wireText(el('setBHost'), 'B-why-');
+  wireChecks(el('setBHost'), 'B-c-');
+  setB.forEach(item => {
+    const saved = get('B-v-' + item.id);
+    if (saved) {
+      const b = document.querySelector(`[data-claim="${item.id}"] button[data-v="${saved}"]`);
+      if (b) b.setAttribute('aria-pressed', 'true');
+      showVerdict(item);
+    }
+  });
+}
+function showVerdict(item) {
+  const saved = get('B-v-' + item.id);
+  const ok = saved === item.verdict;
+  const label = VERDICTS.find(v => v[0] === item.verdict)[1].toLowerCase();
+  markOk(el(item.id + '-fb'), ok,
+    ok ? 'That is the right verdict. Now write down why, then check yourself against the rebuttal.'
+       : `Not the verdict I would give. This claim is best judged <strong>${label}</strong>. Write your reasoning anyway, then read the rebuttal and see where the two diverge.`);
+  updateScores();
+}
+
+/* ---------------------------- Set C ---------------------------- */
+function renderSetC() {
+  el('setCHost').innerHTML = setC.map(item => `
+    <div class="item" data-bug="${item.id}">
+      <div class="item-head"><h3>${item.id}. ${item.title}</h3><span class="ref">${unitLink(item.unit, 'Unit ' + item.unit)}</span></div>
+      ${item.symptom}
+      <fieldset>
+      <legend>What is actually wrong?</legend>
+      ${item.options.map((o, i) => `<label class="opt"><input name="${item.id}" type="radio" value="${i}"/> ${esc(o)}</label>`).join('')}
+      </fieldset>
+      <div class="row no-print"><button data-act="check" type="button">Check diagnosis</button></div>
+      <div class="fb" id="${item.id}-fb"></div>
+      <label for="${item.id}-fix">What change would you make? Write it before opening the answer.</label>
+      <textarea id="${item.id}-fix" rows="4"></textarea>
+      <details><summary>Show the fix and the checklist</summary>
+        ${item.fix}
+        <h4>Did your answer cover these?</h4>
+        <ul class="rubric">${item.criteria.map((c, i) => `
+          <li><input id="${item.id}-c${i}" type="checkbox"/><label for="${item.id}-c${i}">${esc(c)}</label></li>`).join('')}
+        </ul>
+      </details>
+    </div>`).join('');
+
+  el('setCHost').addEventListener('click', ev => {
+    const btn = ev.target.closest('button[data-act="check"]');
+    if (!btn) return;
+    const item = setC.find(x => x.id === btn.closest('[data-bug]').dataset.bug);
+    const sel = document.querySelector(`input[name="${item.id}"]:checked`);
+    if (!sel) { markOk(el(item.id + '-fb'), false, 'Choose a diagnosis first.'); return; }
+    put('C-v-' + item.id, sel.value);
+    showDiagnosis(item);
+  });
+  wireText(el('setCHost'), 'C-fix-');
+  wireChecks(el('setCHost'), 'C-c-');
+  setC.forEach(item => {
+    const saved = get('C-v-' + item.id);
+    if (saved !== null && saved !== '') {
+      const r = document.querySelector(`input[name="${item.id}"][value="${saved}"]`);
+      if (r) r.checked = true;
+      showDiagnosis(item);
+    }
+  });
+}
+function showDiagnosis(item) {
+  const ok = +get('C-v-' + item.id) === item.correct;
+  markOk(el(item.id + '-fb'), ok,
+    ok ? 'That is the fault. Now write the change you would make before opening the answer.'
+       : 'Not the fault here. Look again at which quantity the symptom actually constrains, then write your best diagnosis and open the answer.');
+  updateScores();
+}
+
+/* ---------------------------- Set D ---------------------------- */
+function renderSetD() {
+  el('setDHost').innerHTML = setD.map(cs => `
+    <div class="item" data-case="${cs.id}">
+      <h3>${cs.title}</h3>
+      <div class="scenario">${cs.scenario}</div>
+      ${cs.questions.map((q, i) => `
+        <div class="part-q">
+          <label for="${cs.id}-q${i}">${i + 1}. ${esc(q.q)}</label>
+          <textarea id="${cs.id}-q${i}" rows="6"></textarea>
+          <details><summary>Show the rubric for this question</summary>
+            <p class="small">Tick only what you actually wrote. A criterion you thought about but did not write down does not count.</p>
+            <ul class="rubric">${q.criteria.map((c, j) => `
+              <li><input id="${cs.id}-q${i}-c${j}" type="checkbox"/><label for="${cs.id}-q${i}-c${j}">${esc(c)}</label></li>`).join('')}
+            </ul>
+          </details>
+        </div>`).join('')}
+    </div>`).join('');
+  wireText(el('setDHost'), 'D-t-');
+  wireChecks(el('setDHost'), 'D-c-');
+}
+
+/* ---------------------------- Set E ---------------------------- */
+function renderSetE() {
+  el('setEHost').innerHTML = setE.map(dv => {
+    const saved = get('E-order-' + dv.id);
+    const order = saved ? JSON.parse(saved) : shuffledOrder(dv.steps.length);
+    eState[dv.id] = order;
+    return `<div class="item" data-deriv="${dv.id}">
+      <div class="item-head"><h3>${dv.id}. ${dv.title}</h3><span class="ref">${unitLink(dv.unit, 'Unit ' + dv.unit)}</span></div>
+      <p>${esc(dv.prompt)}</p>
+      <ul class="steps" id="${dv.id}-list"></ul>
+      <div class="row no-print"><button class="primary" data-act="checkOrder" type="button">Check the order</button>
+      <button data-act="reshuffle" type="button">Shuffle again</button></div>
+      <div class="fb" id="${dv.id}-fb"></div>
+    </div>`;
+  }).join('');
+  setE.forEach(dv => { paintSteps(dv); if (get('E-order-' + dv.id)) checkOrder(dv, true); });
+  el('setEHost').addEventListener('click', ev => {
+    const btn = ev.target.closest('button');
+    if (!btn) return;
+    const dv = setE.find(x => x.id === btn.closest('[data-deriv]').dataset.deriv);
+    if (btn.dataset.act === 'checkOrder') { checkOrder(dv); return; }
+    if (btn.dataset.act === 'reshuffle') {
+      eState[dv.id] = shuffledOrder(dv.steps.length);
+      put('E-order-' + dv.id, JSON.stringify(eState[dv.id]));
+      paintSteps(dv);
+      el(dv.id + '-fb').innerHTML = '';
+      return;
+    }
+    const dir = btn.dataset.move;
+    if (!dir) return;
+    const i = +btn.dataset.idx;
+    const o = eState[dv.id];
+    const j = dir === 'up' ? i - 1 : i + 1;
+    if (j < 0 || j >= o.length) return;
+    [o[i], o[j]] = [o[j], o[i]];
+    put('E-order-' + dv.id, JSON.stringify(o));
+    paintSteps(dv);
+    const focus = document.querySelector(`[data-deriv="${dv.id}"] button[data-move="${dir}"][data-idx="${j}"]`);
+    if (focus) focus.focus();
+  });
+}
+function shuffledOrder(n) {
+  const o = [...Array(n).keys()];
+  for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
+  if (o.every((v, i) => v === i)) return shuffledOrder(n);
+  return o;
+}
+function paintSteps(dv) {
+  const list = el(dv.id + '-list');
+  list.innerHTML = eState[dv.id].map((s, i) => `
+    <li><span class="pos">${i + 1}</span>
+      <span class="txt">${esc(dv.steps[s])}</span>
+      <span class="movers no-print">
+        <button aria-label="Move step ${i + 1} up" data-idx="${i}" data-move="up" type="button"${i === 0 ? ' disabled' : ''}>▲</button>
+        <button aria-label="Move step ${i + 1} down" data-idx="${i}" data-move="down" type="button"${i === eState[dv.id].length - 1 ? ' disabled' : ''}>▼</button>
+      </span>
+    </li>`).join('');
+}
+function checkOrder(dv, quiet) {
+  const ok = eState[dv.id].every((v, i) => v === i);
+  put('E-st-' + dv.id, ok ? '1' : '0');
+  const fb = el(dv.id + '-fb');
+  if (ok) markOk(fb, true, 'That is the derivation. ' + esc(dv.note));
+  else if (!quiet) {
+    const firstBad = eState[dv.id].findIndex((v, i) => v !== i) + 1;
+    markOk(fb, false, `Not yet. The first line that does not follow from the one above it is position ${firstBad}. Ask what each line needs to already be true.`);
+  } else fb.innerHTML = '';
+  updateScores();
+}
+
+/* ------------------- shared wiring and scoring ------------------ */
+function wireText(host, prefix) {
+  host.querySelectorAll('textarea').forEach(t => {
+    const saved = get(prefix + t.id);
+    if (saved) t.value = saved;
+    t.addEventListener('input', () => { put(prefix + t.id, t.value); updateScores(); });
+  });
+}
+function wireChecks(host, prefix) {
+  host.querySelectorAll('.rubric input[type="checkbox"]').forEach(c => {
+    if (get(prefix + c.id) === '1') c.checked = true;
+    c.addEventListener('change', () => { put(prefix + c.id, c.checked ? '1' : '0'); updateScores(); });
+  });
+}
+
+function tally() {
+  const t = { autoGot: 0, autoTot: 0, autoDone: 0, selfGot: 0, selfTot: 0, perSet: {}, missedUnits: {} };
+  const add = (set, got, tot, done) => {
+    t.perSet[set] = t.perSet[set] || { got: 0, tot: 0, done: 0 };
+    t.perSet[set].got += got; t.perSet[set].tot += tot; t.perSet[set].done += done;
+  };
+  setA.forEach(p => p.parts.forEach((_, i) => {
+    const st = get('A-st-' + p.id + '-' + i);
+    const got = st === '1' ? 1 : 0;
+    t.autoTot++; t.autoGot += got; if (st === '1' || st === '0') t.autoDone++;
+    add('A', got, 1, st ? 1 : 0);
+  }));
+  setB.forEach(item => {
+    const v = get('B-v-' + item.id), got = v === item.verdict ? 1 : 0;
+    t.autoTot++; t.autoGot += got; if (v) t.autoDone++;
+    add('B', got, 1, v ? 1 : 0);
+    item.criteria.forEach((_, i) => { t.selfTot++; if (get('B-c-' + item.id + '-c' + i) === '1') t.selfGot++; });
+    if (v && !got) t.missedUnits[item.unit] = (t.missedUnits[item.unit] || 0) + 1;
+  });
+  setC.forEach(item => {
+    const v = get('C-v-' + item.id), got = +v === item.correct ? 1 : 0;
+    t.autoTot++; t.autoGot += got; if (v !== null && v !== '') t.autoDone++;
+    add('C', got, 1, v ? 1 : 0);
+    item.criteria.forEach((_, i) => { t.selfTot++; if (get('C-c-' + item.id + '-c' + i) === '1') t.selfGot++; });
+    if (v && !got) t.missedUnits[item.unit] = (t.missedUnits[item.unit] || 0) + 1;
+  });
+  setD.forEach(cs => cs.questions.forEach((q, i) =>
+    q.criteria.forEach((_, j) => { t.selfTot++; if (get('D-c-' + cs.id + '-q' + i + '-c' + j) === '1') t.selfGot++; })));
+  setE.forEach(dv => {
+    const st = get('E-st-' + dv.id), got = st === '1' ? 1 : 0;
+    t.autoTot++; t.autoGot += got; if (st) t.autoDone++;
+    add('E', got, 1, st ? 1 : 0);
+    if (st === '0') t.missedUnits[dv.unit] = (t.missedUnits[dv.unit] || 0) + 1;
+  });
+  setA.forEach(p => p.parts.forEach((_, i) => {
+    if (get('A-st-' + p.id + '-' + i) === '0') {
+      const u = p.ref.match(/\d+/g);
+      if (u) t.missedUnits[u[0]] = (t.missedUnits[u[0]] || 0) + 1;
+    }
+  }));
+  return t;
+}
+
+function updateScores() {
+  const t = tally();
+  el('autoScore').textContent = `${t.autoGot} / ${t.autoTot}`;
+  el('selfScore').textContent = `${t.selfGot} / ${t.selfTot}`;
+  const names = { A: 'Set A problems', B: 'Set B verdicts', C: 'Set C diagnoses', E: 'Set E orderings' };
+  el('scoreGrid').innerHTML = Object.keys(names).map(k => {
+    const s = t.perSet[k] || { got: 0, tot: 0, done: 0 };
+    return `<div>${names[k]}<b>${s.got} / ${s.tot}</b><span class="small">${s.done} attempted</span></div>`;
+  }).join('');
+  const attempted = t.autoDone, total = t.autoTot;
+  const pct = total ? Math.round(attempted / total * 100) : 0;
+  el('progressBar').style.width = pct + '%';
+  el('progressText').textContent = attempted
+    ? `${attempted} of ${total} auto-graded items attempted, ${t.autoGot} correct`
+    : 'Nothing attempted yet';
+  const meter = el('progressMeter');
+  meter.setAttribute('aria-valuenow', pct);
+  meter.setAttribute('aria-valuetext', `${attempted} of ${total} auto-graded items attempted`);
+
+  const weak = Object.entries(t.missedUnits).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  el('weakSpots').innerHTML = weak.length
+    ? `<div class="warning"><strong>Where to reread.</strong> Your wrong answers cluster around ${
+        weak.map(([u, n]) => `${unitLink(u, 'Unit ' + u)} (${n})`).join(', ')}. Reread those units rather than the whole tutorial.</div>`
+    : (attempted ? '<div class="key"><strong>Nothing is clustering.</strong> Your errors, if any, are scattered rather than concentrated in one unit.</div>' : '');
+}
+
+/* ------------------------ text size ---------------------------- */
+function applyFont(pct) { document.documentElement.style.setProperty('--font', pct + '%'); put('font', String(pct)); }
+const currentFont = () => parseFloat(get('font')) || 100;
+el('fontUp').addEventListener('click', () => applyFont(Math.min(140, currentFont() + 10)));
+el('fontDown').addEventListener('click', () => applyFont(Math.max(85, currentFont() - 10)));
+
+/* ------------------------ printing ----------------------------- */
+let printArtifacts = [], reopened = [];
+function expandForPrint() {
+  printArtifacts = []; reopened = [];
+  document.querySelectorAll('details').forEach(x => { if (!x.open) { x.open = true; reopened.push(x); } });
+  document.querySelectorAll('textarea').forEach(t => {
+    const d = document.createElement('div');
+    d.className = 'print-only print-answer';
+    d.textContent = t.value || '(not answered)';
+    t.after(d);
+    printArtifacts.push(d);
+  });
+  document.querySelectorAll('[data-claim] button[aria-pressed="true"]').forEach(b => {
+    const d = document.createElement('div');
+    d.className = 'print-only';
+    d.innerHTML = '<strong>My verdict:</strong> ' + b.textContent;
+    b.closest('fieldset').after(d);
+    printArtifacts.push(d);
+  });
+}
+function collapseAfterPrint() {
+  printArtifacts.forEach(d => d.remove());
+  reopened.forEach(x => { x.open = false; });
+  printArtifacts = []; reopened = [];
+}
+window.addEventListener('beforeprint', expandForPrint);
+window.addEventListener('afterprint', collapseAfterPrint);
+el('printAttempt').addEventListener('click', () => window.print());
+
+/* ------------------------ global reset ------------------------- */
+el('resetAll').addEventListener('click', () => {
+  if (!confirm('Clear every answer, rubric tick and score stored in this browser for this practice set?')) return;
+  try {
+    const doomed = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(STORE)) doomed.push(k);
+    }
+    doomed.forEach(k => localStorage.removeItem(k));
+  } catch (e) {}
+  location.reload();
+});
+
+/* ------------------------ start-up ----------------------------- */
+applyFont(currentFont());
+try {
+  if (window.matchMedia && window.matchMedia('(max-width:900px)').matches) {
+    const nl = el('navList');
+    if (nl) nl.removeAttribute('open');
+  }
+} catch (e) {}
+renderSetA(); renderSetB(); renderSetC(); renderSetD(); renderSetE();
+updateScores();
+
+/* exposed so an instructor can inspect or extend the item banks from the console */
+window.PracticeSet = { setA, setB, setC, setD, setE, aState, eState, tally };
+</script>
+</body>
+</html>

@@ -1,0 +1,1918 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Optimization Algorithms for Neural Networks — Interactive Tutorial</title>
+<style>
+:root{
+  --bg:#f6f8fb;--surface:#fff;--text:#172033;--muted:#526176;--border:#d3dce8;
+  --accent:#174ea6;--green:#0b6b4b;--red:#9d1717;--amber:#7a4308;--purple:#65419a;
+  --soft:#eef4ff;--softg:#eefaf5;--softw:#fff7e8;--softp:#f7f1ff;--font:100%;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;font-size:var(--font)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;line-height:1.62}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{
+ outline:3px solid #0b3d91;outline-offset:2px;box-shadow:0 0 0 6px #ffbf47
+}
+.skip{position:absolute;left:-9999px;top:0;background:#000;color:#fff;padding:.7rem 1rem;z-index:999}
+.skip:focus{left:.5rem;top:.5rem}
+header{background:linear-gradient(135deg,#123a75,#175a9b);color:#fff;padding:2.1rem max(1rem,calc((100vw - 1380px)/2))}
+header h1{font-size:clamp(2rem,4vw,3.2rem);line-height:1.1;margin:0 0 .5rem}
+header p{max-width:1020px;margin:.4rem 0}
+.topbar{display:flex;gap:.55rem;flex-wrap:wrap;margin-top:1rem}
+button{border:1px solid #9fb2cf;background:#fff;color:#17345e;padding:.6rem .82rem;border-radius:10px;font-weight:700;cursor:pointer}
+button:hover{background:#f1f5fb}
+button.primary{background:#174ea6;color:#fff;border-color:#174ea6}
+.layout{display:grid;grid-template-columns:320px minmax(0,1fr);max-width:1380px;margin:0 auto}
+nav{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--border);padding:1rem}
+nav h2{font-size:1rem;margin:.2rem 0 .55rem}
+nav a{display:block;text-decoration:none;padding:.36rem .48rem;border-radius:8px;color:#29364c}
+nav a:hover{background:#eef4ff}
+main{padding:1.35rem 2rem 4rem;max-width:1040px;width:100%}
+section{background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:0 6px 22px rgba(23,32,51,.07);padding:1.45rem;margin-bottom:1.4rem}
+h2{font-size:1.75rem;line-height:1.22;margin-top:0} h3{font-size:1.24rem;margin-top:1.35rem} h4{font-size:1.05rem}
+.small{font-size:.9rem;color:var(--muted)}
+.objectives,.key,.warning,.example,.predict,.takeaway,.bridge,.scope,.mistake{
+ padding:.9rem 1rem;border-radius:12px;margin:.9rem 0
+}
+.objectives{background:#f1f6ff;border-left:5px solid var(--accent)}
+.key{background:var(--softg);border-left:5px solid var(--green)}
+.warning{background:var(--softw);border-left:5px solid var(--amber)}
+.example{background:var(--softp);border-left:5px solid var(--purple)}
+.predict{background:#fff8e8;border:1px solid #ecd39f;border-left:5px solid #a86500}
+.takeaway{background:var(--softg);border:1px solid #b9decf;border-left:5px solid var(--green)}
+.bridge{background:#eef4ff;border:1px solid #bfd1ec;border-left:5px solid var(--accent)}
+.scope{background:#f6f7f9;border:1px solid #d8dee8}
+.mistake{background:#fff2f2;border:1px solid #e5bcbc;border-left:5px solid var(--red)}
+.math{font-family:"Courier New",monospace;background:#f8fafc;border:1px solid #c8d2df;border-radius:10px;padding:.8rem 1rem;margin:.7rem 0;overflow-wrap:anywhere;word-break:break-word}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem}
+.card{border:1px solid var(--border);border-radius:12px;padding:1rem;background:#fff}
+.card h3,.card h4{margin-top:.1rem}
+.flow{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap;margin:.9rem 0}
+.flow span{background:#eef4ff;border:1px solid #bdd0ee;border-radius:10px;padding:.45rem .65rem;font-weight:700}
+.flow b{font-size:1.2rem}
+label{display:block;font-weight:700;margin:.65rem 0 .18rem}
+input[type="range"]{width:100%}
+input[type="number"],input[type="text"],select,textarea{width:100%;padding:.56rem;border:1px solid #657084;border-radius:8px;background:#fff;color:var(--text);font-size:1rem;min-height:2.6rem}
+input[type="checkbox"],input[type="radio"]{accent-color:#174ea6;width:1.15rem;height:1.15rem}
+.output{margin-top:.75rem;padding:.85rem;border:1px solid var(--border);border-radius:10px;background:#f7fbff}
+.big{font-size:1.4rem;font-weight:800}
+table{width:100%;border-collapse:collapse;margin:.9rem 0}
+th,td{border:1px solid #7a8799;padding:.58rem;text-align:left;vertical-align:top}
+th{background:#eef4ff}
+caption{text-align:left;font-weight:700;margin-bottom:.35rem}
+.table-scroll{overflow-x:auto;margin:.9rem 0}
+.table-scroll table{min-width:34rem;margin:0}
+details{border:1px solid var(--border);border-radius:10px;padding:.72rem .86rem;margin:.8rem 0;background:#fff}
+details.deep>summary{color:#123f88}
+details.worked{background:#fffaf0;border-color:#e4c988}
+summary{font-weight:700;cursor:pointer}
+.figure-card{border:1px solid var(--border);border-radius:12px;padding:1rem;background:#fff;margin:1rem 0}
+.figure-title{font-weight:800;margin:.1rem 0 .6rem}
+.figure-card figcaption{font-size:.94rem;color:var(--muted);margin-top:.55rem}
+.svg-wrap{overflow:auto}
+svg{max-width:100%;height:auto}
+.legend{display:flex;gap:1rem;flex-wrap:wrap;font-size:.9rem;color:var(--muted)}
+.legend span{display:inline-flex;gap:.35rem;align-items:center}
+.swatch{width:18px;height:4px;background:#174ea6;display:inline-block}
+.swatch.dash{border-top:4px dashed #65419a;background:none;height:0}
+.swatch.dot{border-top:4px dotted #7a4308;background:none;height:0}
+.progress-wrap{height:14px;background:#dbe4f2;border-radius:99px;overflow:hidden;margin:.45rem 0}
+.progress-bar{height:100%;background:#174ea6;width:0}
+.unit-complete{display:flex;gap:.5rem;align-items:center;border-top:1px solid var(--border);padding-top:.8rem;margin-top:1rem}
+.quizopt{display:block;padding:.4rem .5rem;border-radius:8px;font-weight:400}
+.quizopt:hover{background:#f3f6fb}
+.feedback{font-weight:700;margin-top:.55rem}
+.good{color:var(--green)} .bad{color:var(--red)}
+.checkpoint{border:2px solid #b7c8e1;background:#fbfdff}
+.scorecard{background:#eef4ff;border:1px solid #bdd0ee;border-radius:12px;padding:1rem;margin:1rem 0}
+.codeblock{background:#0f172a;color:#e5e7eb;border-radius:10px;padding:1rem;overflow:auto;font-family:"Courier New",monospace;font-size:.92rem;white-space:pre}
+.glossary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+.metric-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem;margin:.8rem 0}
+.metric{border:1px solid #d7dfeb;border-radius:10px;padding:.75rem;background:#fbfdff}
+.metric strong{display:block;font-size:1.25rem;color:#123a75}
+.axis-note{font-size:.85rem;color:#526176}
+@media(max-width:900px){
+ .layout{grid-template-columns:1fr} nav{position:relative;height:auto;border-right:0;border-bottom:1px solid var(--border)}
+ main{padding:1rem}.grid2,.grid3,.grid4,.glossary,.metric-grid{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media(forced-colors:active){
+ section,.card,.output,.figure-card{border:1px solid CanvasText}
+ .progress-bar,.swatch{background:Highlight;forced-color-adjust:none}
+}
+@media print{
+ nav,.topbar,.interactive-only{display:none!important}.layout{display:block}main{max-width:none;padding:0}
+ section,.card,details{box-shadow:none;break-inside:avoid}.table-scroll{overflow:visible}.table-scroll table{min-width:0}
+ details>*{display:block!important}
+}
+
+.static-diagram{border:1px solid var(--border);border-radius:12px;padding:1rem;background:#fff;margin:1rem 0}
+.static-diagram h3{margin:.05rem 0 .55rem}
+.static-diagram .diagram-note{font-size:.92rem;color:var(--muted);margin:.55rem 0 0}
+.static-diagram svg{width:100%;height:auto;display:block}
+.diagram-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+@media(max-width:800px){.diagram-grid{grid-template-columns:1fr}}
+
+.equation-caption{font-size:.94rem;color:var(--muted);margin-top:.35rem}
+.mini-eq{font-family:"Courier New",monospace;background:#f8fafc;border:1px solid #c8d2df;border-radius:8px;padding:.45rem .6rem;display:inline-block;margin:.25rem 0}
+
+.optimizer-guide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.optimizer-guide .card ul{margin-top:.4rem}
+.sim-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem}
+.legend-list{display:flex;flex-wrap:wrap;gap:.55rem;margin:.6rem 0}
+.legend-item{display:inline-flex;align-items:center;gap:.35rem;border:1px solid var(--border);border-radius:999px;padding:.2rem .5rem;background:#fff;font-size:.88rem}
+.line-sample{width:26px;height:0;border-top:4px solid #174ea6}
+.line-sample.dashed{border-top-style:dashed}
+.line-sample.dotted{border-top-style:dotted}
+.line-sample.double{border-top-style:double;border-top-width:5px}
+.decision-step{border:1px solid var(--border);border-radius:10px;padding:.75rem;background:#fff}
+.decision-step strong{display:block;margin-bottom:.25rem}
+@media(max-width:900px){.optimizer-guide,.sim-grid{grid-template-columns:1fr}}
+
+.optimizer-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem;margin:.75rem 0}
+.optimizer-choice{display:flex;gap:.45rem;align-items:center;border:1px solid var(--border);border-radius:9px;padding:.55rem .65rem;background:#fff;font-weight:700}
+.optimizer-choice:hover{background:#f4f8fe}
+.race-controls{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:.75rem 0}
+.timeline-box{border:1px solid var(--border);border-radius:12px;padding:.85rem;background:#fbfdff;margin:.9rem 0}
+.inspector{border:1px solid #c7d3e4;border-radius:12px;padding:1rem;background:#f8fbff;margin:1rem 0}
+.inspector h4{margin:.05rem 0 .45rem}
+.state-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem}
+.state-grid .metric{min-height:78px}
+@media(max-width:900px){.optimizer-picker,.state-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to tutorial</a>
+<header>
+<h1>Optimization Algorithms for Neural Networks</h1>
+<p><strong>Complete self-contained interactive tutorial.</strong> Learn how gradients become parameter updates, why optimization can be slow or unstable, and how modern optimizers reshape the learning process.</p>
+<p>Core question: <strong>Given a gradient from backpropagation, how should we move the parameters so training is fast, stable, and effective?</strong></p>
+<div class="topbar interactive-only">
+<button id="fontDown" type="button">A−</button>
+<button id="fontUp" type="button">A+</button>
+<button id="expandAll" type="button">Open all explanations</button>
+<button id="collapseAll" type="button">Close explanations</button>
+<button id="resetProgress" type="button">Reset progress</button>
+<button class="primary" onclick="window.print()" type="button">Print / Save PDF</button>
+</div>
+</header>
+<div class="layout">
+<nav aria-label="Tutorial navigation">
+<h2>Progress</h2>
+<div aria-label="Tutorial completion" aria-valuemax="100" aria-valuemin="0" aria-valuenow="0" class="progress-wrap" id="progressMeter" role="progressbar"><div class="progress-bar" id="progressBar"></div></div>
+<div aria-live="polite" class="small" id="progressText">0 units complete</div>
+<details open="">
+<summary>Jump to a unit</summary>
+<a href="#start">0. Roadmap</a>
+<a href="#u1">1. Loss landscapes &amp; conditioning</a>
+<a href="#u2">2. Gradient descent &amp; learning rate</a>
+<a href="#u3">3. Full batch, SGD, minibatch</a>
+<a href="#u4">4. Batch-size tradeoffs</a>
+<a href="#u5">5. Learning-rate schedules</a>
+<a href="#u6">6. Centering, scaling, preconditioning</a>
+<a href="#u7">7. Initialization &amp; symmetry</a>
+<a href="#u8">8. Plateaus, saddles &amp; diagnostics</a>
+<a href="#cpA">Checkpoint A</a>
+<a href="#u9">9. Momentum intuition</a>
+<a href="#u10">10. Momentum mathematics</a>
+<a href="#u11">11. Nesterov momentum</a>
+<a href="#u12">12. Adaptive per-parameter rates &amp; RPROP</a>
+<a href="#cpB">Checkpoint B</a>
+<a href="#u13">13. AdaGrad</a>
+<a href="#u14">14. RMSProp</a>
+<a href="#u15">15. Adadelta</a>
+<a href="#u16">16. Adam</a>
+<a href="#u17">17. AdamW &amp; optimizer comparison</a>
+<a href="#u18">18. Gradient clipping</a>
+<a href="#cpC">Checkpoint C</a>
+<a href="#u19">19. Optimization diagnosis studio</a>
+<a href="#u20">20. Choosing an optimizer + optimizer race</a><a href="#code">Code mapping</a>
+<a href="#mastery">Final mastery check</a>
+<a href="#summary">Chapter synthesis</a>
+<a href="#cheat">Printable cheat sheet</a>
+<a href="#glossary">Glossary</a>
+<a href="#accessibility">Accessibility</a>
+</details>
+</nav>
+<main id="main" tabindex="-1">
+<section id="start">
+<h2>0. Roadmap: backpropagation gives gradients; optimization decides the update</h2>
+<div class="bridge"><strong>Connection to the previous chapter.</strong> Forward propagation computes predictions and loss. Backpropagation computes derivatives of that loss. An optimizer is the rule that turns those derivatives into parameter changes.</div>
+<div class="flow"><span>forward pass</span><b>→</b><span>loss</span><b>→</b><span>backprop gradients</span><b>→</b><span>optimizer state</span><b>→</b><span>parameter update</span></div>
+<div class="grid3">
+<div class="card"><h3>Geometry</h3><p>Why narrow valleys, unequal scales, curvature, and nonconvexity make a single step size difficult.</p></div>
+<div class="card"><h3>Noise &amp; efficiency</h3><p>Why minibatches are the practical default and why their noisy gradients can be both useful and challenging.</p></div>
+<div class="card"><h3>Memory in the optimizer</h3><p>Momentum, RMSProp, and Adam remember different summaries of earlier gradients.</p></div>
+</div>
+<div class="scope"><strong>Boundary with regularization.</strong> This chapter focuses on optimization: how parameters move. Weight decay appears only where it affects optimizer behavior; broader generalization techniques belong in the regularization chapter.</div>
+</section>
+<section data-unit="1" id="u1">
+<h2>1. Loss landscapes, curvature, and conditioning</h2>
+<div class="objectives"><strong>Goal:</strong> understand why "follow the negative gradient" can still be slow.</div>
+<p>For a linear model with squared error, the loss as a function of its weights forms a quadratic bowl. In two dimensions, equal-loss contours are ellipses. A deep nonlinear network has a far more complicated loss surface, but a quadratic approximation is often useful locally for reasoning about step directions and curvature.</p>
+<div class="math">Quadratic example: L(w₁,w₂) = ½(a w₁² + b w₂²),   b ≫ a</div>
+<p>The gradient is:</p>
+<div class="math">∇L = [a w₁, b w₂]ᵀ</div>
+<p>If <em>b</em> is much larger than <em>a</em>, the surface is steep in the w₂ direction and shallow in w₁. Plain gradient descent may bounce across the steep direction while moving slowly down the shallow direction.</p>
+<figure class="figure-card">
+<div class="figure-title">Interactive contour geometry: circular bowl versus narrow ravine</div>
+<label for="condSlider">Curvature ratio b/a: <span id="condLabel">20</span></label>
+<input id="condSlider" max="60" min="1" oninput="updateConditioning()" type="range" value="20"/>
+<div class="svg-wrap">
+<svg aria-labelledby="condTitle condDesc" role="img" viewbox="0 0 640 330">
+<title id="condTitle">Elliptical loss contours with adjustable condition ratio</title>
+<desc id="condDesc">Concentric elliptical contours become more elongated as the curvature ratio increases.</desc>
+<rect fill="#fff" height="250" stroke="#7a8799" width="560" x="40" y="30"></rect>
+<g fill="none" id="ellipseGroup" stroke="#174ea6" stroke-width="3"></g>
+<line stroke="#526176" stroke-width="1" x1="320" x2="320" y1="285" y2="25"></line>
+<line stroke="#526176" stroke-width="1" x1="35" x2="605" y1="155" y2="155"></line>
+<text font-size="14" x="555" y="315">w₁</text><text font-size="14" x="15" y="45">w₂</text>
+<path d="M485 70 L450 112 L420 82 L390 127 L360 104 L335 145" fill="none" stroke="#65419a" stroke-dasharray="8 6" stroke-width="4"></path>
+<text font-size="13" x="430" y="55">possible zig-zag</text>
+</svg>
+</div>
+<div class="output" id="condOut"></div>
+<figcaption>The contour shape does not encode a particular real network; it isolates the optimization difficulty caused by unequal curvature.</figcaption>
+</figure>
+<div class="key"><strong>Conditioning.</strong> A problem is poorly conditioned when some directions are much steeper than others. Preprocessing, momentum, and adaptive coordinate scaling are all ways of reducing the practical consequences of poor conditioning.</div>
+<details class="worked"><summary>Worked example + answer</summary>
+<p><strong>Problem.</strong> Let a=1, b=25 and w=[2,2]. What is the gradient?</p>
+<div class="math">∇L=[1·2,25·2]=[2,50]</div>
+<p><strong>Answer:</strong> the gradient is dominated by the steep second coordinate, even though we may need substantial movement in the shallow first coordinate.</p>
+</details>
+<label class="unit-complete"><input class="completeBox" data-id="1" type="checkbox"/> Mark Unit 1 complete</label>
+</section>
+<section data-unit="2" id="u2">
+<h2>2. Gradient descent and the learning rate</h2>
+<div class="objectives"><strong>Goal:</strong> see exactly how the learning rate changes convergence.</div>
+<div class="math">θ_(t+1) = θ_t − η ∇L(θ_t)</div>
+<p>The learning rate η is the scale of the step. Too small: stable but slow. Too large: overshoot, oscillation, or divergence. There is no universal learning rate because gradient scale and curvature vary across problems and training stages.</p>
+<figure class="figure-card">
+<div class="figure-title">One-dimensional gradient descent on L(x)=x²</div>
+<div class="grid3 interactive-only">
+<div><label for="gdStart">Starting x</label><input id="gdStart" step=".5" type="number" value="4"/></div>
+<div><label for="gdEta">Learning rate η</label><input id="gdEta" min="0" step=".05" type="number" value=".2"/></div>
+<div><label for="gdSteps">Steps</label><input id="gdSteps" max="30" min="1" type="number" value="8"/></div>
+</div>
+<button onclick="gdDemo()" type="button">Run gradient descent</button>
+<div class="output" id="gdOut"></div>
+<div class="svg-wrap">
+<svg aria-labelledby="gdTitle gdDesc" id="gdSvg" role="img" viewbox="0 0 650 280">
+<title id="gdTitle">Gradient descent trajectory on a one-dimensional quadratic</title>
+<desc id="gdDesc">A parabola with numbered parameter positions from the chosen starting point toward or away from the minimum.</desc>
+<path fill="none" id="gdCurve" stroke="#526176" stroke-width="3"></path>
+<g id="gdPoints"></g>
+<line stroke="#526176" x1="50" x2="610" y1="235" y2="235"></line>
+<line stroke="#526176" x1="330" x2="330" y1="25" y2="245"></line>
+</svg>
+</div>
+<figcaption>For L(x)=x², ∇L=2x and the update becomes x←(1−2η)x. This makes the stability threshold transparent.</figcaption>
+</figure>
+<div class="warning"><strong>Diagnostic rule:</strong> if loss gets worse or oscillates wildly, reduce η. If it decreases consistently but painfully slowly, a larger η may help. Near convergence, reducing η can reduce minibatch-driven fluctuations—but reducing it too early can stall useful progress.</div>
+<figure class="static-diagram" id="learningRateStaticDiagram">
+<h3>Static diagram: too small, appropriate, and too large learning rates</h3>
+<svg aria-labelledby="lrStaticTitle lrStaticDesc" role="img" viewbox="0 0 940 360">
+<title id="lrStaticTitle">Three gradient descent trajectories with different learning rates</title>
+<desc id="lrStaticDesc">Three panels show a one-dimensional quadratic. The first panel takes tiny steps and converges slowly. The middle panel converges steadily. The third panel overshoots from one side to the other and can diverge.</desc>
+<line stroke="#7a8799" stroke-dasharray="8 6" stroke-width="2" x1="313" x2="313" y1="25" y2="330"></line>
+<line stroke="#7a8799" stroke-dasharray="8 6" stroke-width="2" x1="626" x2="626" y1="25" y2="330"></line>
+<!-- Panel 1 -->
+<text font-size="19" font-weight="700" x="70" y="32">η too small</text>
+<path d="M40 265 Q155 50 285 265" fill="none" stroke="#526176" stroke-width="3"></path>
+<circle cx="245" cy="108" fill="#65419a" r="6"></circle><circle cx="227" cy="126" fill="#174ea6" r="6"></circle><circle cx="211" cy="142" fill="#174ea6" r="6"></circle>
+<circle cx="197" cy="156" fill="#174ea6" r="6"></circle><circle cx="185" cy="168" fill="#174ea6" r="6"></circle><circle cx="175" cy="178" fill="#174ea6" r="6"></circle>
+<text font-size="15" x="80" y="305">many tiny steps</text>
+<text font-size="15" x="66" y="326">stable but slow</text>
+<!-- Panel 2 -->
+<text font-size="19" font-weight="700" x="382" y="32">η appropriate</text>
+<path d="M353 265 Q468 50 598 265" fill="none" stroke="#526176" stroke-width="3"></path>
+<circle cx="560" cy="109" fill="#65419a" r="6"></circle><circle cx="526" cy="145" fill="#174ea6" r="6"></circle><circle cx="500" cy="177" fill="#174ea6" r="6"></circle>
+<circle cx="484" cy="205" fill="#174ea6" r="6"></circle><circle cx="474" cy="229" fill="#174ea6" r="6"></circle>
+<text font-size="15" x="405" y="305">quick progress</text>
+<text font-size="15" x="375" y="326">toward the minimum</text>
+<!-- Panel 3 -->
+<text font-size="19" font-weight="700" x="695" y="32">η too large</text>
+<path d="M665 265 Q780 50 910 265" fill="none" stroke="#526176" stroke-width="3"></path>
+<circle cx="872" cy="109" fill="#65419a" r="6"></circle><circle cx="715" cy="145" fill="#9d1717" r="6"></circle><circle cx="850" cy="170" fill="#9d1717" r="6"></circle>
+<circle cx="700" cy="196" fill="#9d1717" r="6"></circle><circle cx="885" cy="225" fill="#9d1717" r="6"></circle>
+<path d="M866 115 L726 145 L845 171 L708 197 L880 225" fill="none" stroke="#9d1717" stroke-dasharray="7 5" stroke-width="3"></path>
+<text font-size="15" x="687" y="305">overshoot and oscillation</text>
+<text font-size="15" x="716" y="326">may diverge</text>
+</svg>
+<div class="equation-caption"><strong>Equation reflected:</strong> <span class="mini-eq">θ_(t+1)=θ_t−η∇L(θ_t)</span>. Increasing η scales the step directly; the geometry of the loss determines how large η can be before overshoot becomes unstable.</div>
+</figure>
+<details class="worked"><summary>Worked example + answer</summary>
+<p>Starting at x=4 with η=0.25:</p>
+<div class="math">x₁ = 4 − .25(8) = 2<br/>x₂ = 2 − .25(4) = 1<br/>x₃ = 1 − .25(2) = .5</div>
+<p>The parameter halves each step.</p>
+</details>
+<label class="unit-complete"><input class="completeBox" data-id="2" type="checkbox"/> Mark Unit 2 complete</label>
+</section>
+<section data-unit="3" id="u3">
+<h2>3. Full-batch gradient descent, stochastic gradient descent, and minibatches</h2>
+<div class="objectives"><strong>Goal:</strong> distinguish the three update regimes precisely.</div>
+<div class="math">Full gradient: g = (1/N) Σ_i ∇ℓ_i(θ)</div>
+<div aria-label="Gradient update regimes comparison" class="table-scroll" role="region" tabindex="0">
+<table>
+<caption>How much data is used before each update?</caption>
+<tr><th>Method</th><th>Examples per update</th><th>Main benefit</th><th>Main limitation</th></tr>
+<tr><td>Full-batch GD</td><td>All N</td><td>Low-noise exact empirical gradient</td><td>Expensive update; weak hardware/data reuse for large N</td></tr>
+<tr><td>Pure SGD / online</td><td>1</td><td>Very frequent updates</td><td>High variance; inefficient single-example hardware use</td></tr>
+<tr><td>Minibatch SGD</td><td>B, where 1&lt;B&lt;N</td><td>Good statistical/hardware tradeoff</td><td>Still noisy; B must be tuned</td></tr>
+</table>
+</div>
+<figure class="static-diagram" id="batchRegimeDiagram">
+<h3>Static diagram: when does each method update?</h3>
+<svg aria-labelledby="batchRegimeTitle batchRegimeDesc" role="img" viewbox="0 0 920 330">
+<title id="batchRegimeTitle">Full-batch, stochastic, and mini-batch update timing</title>
+<desc id="batchRegimeDesc">Three rows show a dataset represented by small rectangles. Full-batch uses all examples before one update. Stochastic gradient descent updates after each example. Mini-batch gradient descent updates after each group of examples.</desc>
+<defs>
+<marker id="arrowBatch" markerheight="10" markerwidth="10" orient="auto" refx="9" refy="3">
+<path d="M0,0 L0,6 L9,3 z" fill="#172033"></path>
+</marker>
+</defs>
+<text font-size="20" font-weight="700" x="25" y="55">Full batch</text>
+<g transform="translate(180,25)">
+<g fill="#eef4ff" stroke="#174ea6" stroke-width="2">
+<rect height="38" width="45" x="0" y="0"></rect><rect height="38" width="45" x="50" y="0"></rect>
+<rect height="38" width="45" x="100" y="0"></rect><rect height="38" width="45" x="150" y="0"></rect>
+<rect height="38" width="45" x="200" y="0"></rect><rect height="38" width="45" x="250" y="0"></rect>
+<rect height="38" width="45" x="300" y="0"></rect><rect height="38" width="45" x="350" y="0"></rect>
+</g>
+<text font-size="15" x="118" y="70">all examples → one gradient</text>
+<line marker-end="url(#arrowBatch)" stroke="#172033" stroke-width="2.5" x1="410" x2="530" y1="19" y2="19"></line>
+<rect fill="#eefaf5" height="42" rx="8" stroke="#0b6b4b" stroke-width="2" width="105" x="545" y="-2"></rect>
+<text font-size="16" font-weight="700" x="568" y="24">UPDATE</text>
+</g>
+<text font-size="20" font-weight="700" x="25" y="160">Pure SGD</text>
+<g transform="translate(180,130)">
+<g fill="#fff7e8" stroke="#7a4308" stroke-width="2">
+<rect height="38" width="45" x="0" y="0"></rect><rect height="38" width="45" x="95" y="0"></rect>
+<rect height="38" width="45" x="190" y="0"></rect><rect height="38" width="45" x="285" y="0"></rect>
+</g>
+<g fill="#eefaf5" stroke="#0b6b4b" stroke-width="2">
+<rect height="42" rx="7" width="40" x="50" y="-2"></rect><rect height="42" rx="7" width="40" x="145" y="-2"></rect>
+<rect height="42" rx="7" width="40" x="240" y="-2"></rect><rect height="42" rx="7" width="40" x="335" y="-2"></rect>
+</g>
+<g font-size="12" font-weight="700">
+<text x="56" y="24">UPD</text><text x="151" y="24">UPD</text><text x="246" y="24">UPD</text><text x="341" y="24">UPD</text>
+</g>
+<text font-size="15" x="0" y="72">one example → update → next example → update …</text>
+</g>
+<text font-size="20" font-weight="700" x="25" y="268">Mini-batch</text>
+<g transform="translate(180,235)">
+<g fill="#f7f1ff" stroke="#65419a" stroke-width="2">
+<rect height="38" width="45" x="0" y="0"></rect><rect height="38" width="45" x="50" y="0"></rect>
+<rect height="38" width="45" x="100" y="0"></rect><rect height="38" width="45" x="150" y="0"></rect>
+<rect height="38" width="45" x="275" y="0"></rect><rect height="38" width="45" x="325" y="0"></rect>
+<rect height="38" width="45" x="375" y="0"></rect><rect height="38" width="45" x="425" y="0"></rect>
+</g>
+<g fill="#eefaf5" stroke="#0b6b4b" stroke-width="2">
+<rect height="42" rx="7" width="65" x="200" y="-2"></rect><rect height="42" rx="7" width="65" x="475" y="-2"></rect>
+</g>
+<g font-size="13" font-weight="700"><text x="210" y="24">UPDATE</text><text x="485" y="24">UPDATE</text></g>
+<text font-size="15" x="0" y="72">a group of B examples → one update</text>
+</g>
+</svg>
+<figcaption class="diagram-note"><strong>Reading the diagram:</strong> the difference is not the loss function; it is how many examples contribute to a gradient before the optimizer changes the parameters.</figcaption>
+</figure>
+<div class="key"><strong>Terminology note:</strong> in modern deep-learning practice, people often say "SGD" even when they actually mean <em>minibatch SGD</em>.</div>
+<p>Minibatches also exploit efficient matrix/tensor operations on accelerators. A common training epoch randomly permutes training examples and processes each example once in minibatches.</p>
+<details class="deep"><summary>Class balance and minibatches</summary>
+<p>Balanced or stratified minibatches can be useful for severe class imbalance, but they are not universally required. Sampling should reflect the learning objective, data distribution, and any weighting strategy.</p>
+</details>
+<label class="unit-complete"><input class="completeBox" data-id="3" type="checkbox"/> Mark Unit 3 complete</label>
+</section>
+<section data-unit="4" id="u4">
+<h2>4. Batch size: gradient noise versus computational efficiency</h2>
+<div class="objectives"><strong>Goal:</strong> reason about batch size as both a statistical and hardware parameter.</div>
+<p>A larger minibatch averages more examples, usually reducing gradient variance. But larger batches require more memory and eventually provide diminishing throughput gains. Very small batches are noisy and may underutilize hardware.</p>
+<div class="grid3 interactive-only">
+<div><label for="batchN">Dataset size N</label><input id="batchN" min="1" type="number" value="60000"/></div>
+<div><label for="batchB">Batch size B</label><input id="batchB" min="1" type="number" value="128"/></div>
+<div><label for="batchBytes">Activation/working bytes per example</label><input id="batchBytes" min="1" type="number" value="200000"/></div>
+</div>
+<button onclick="batchDemo()" type="button">Compute batch implications</button>
+<div class="output" id="batchOut"></div>
+<div class="key"><strong>One epoch:</strong> approximately ceil(N/B) optimizer updates. Changing B changes the number of updates per epoch, the noise of each gradient estimate, and memory demand.</div>
+<details class="worked"><summary>Worked example + answer</summary>
+<p>For N=60,000 and B=120, there are 500 minibatch updates per epoch. With B=600, there are 100 updates per epoch.</p>
+</details>
+<label class="unit-complete"><input class="completeBox" data-id="4" type="checkbox"/> Mark Unit 4 complete</label>
+</section>
+<section data-unit="5" id="u5">
+<h2>5. Learning-rate schedules: large steps early, precise steps later</h2>
+<div class="objectives"><strong>Goal:</strong> understand why η often changes during training.</div>
+<p>A constant learning rate can make fast progress early but keep parameters fluctuating around a good region later. Schedules let the step size change with training time.</p>
+<div class="grid2">
+<div class="card"><h3>Common families</h3><ul>
+<li>piecewise / step decay;</li><li>multiplicative or exponential decay;</li><li>polynomial decay;</li><li>cosine decay;</li><li>warmup followed by decay.</li>
+</ul></div>
+<div class="card"><h3>Plateau-driven scheduling</h3><p>Reduce the rate after validation or optimization progress stalls. Do not reduce it merely because loss is noisy; a premature reduction can make later progress too slow.</p></div>
+</div>
+<figure class="figure-card">
+<div class="figure-title">Interactive learning-rate schedule</div>
+<div class="grid3 interactive-only">
+<div><label for="schedType">Schedule</label><select id="schedType" onchange="scheduleDemo()">
+<option value="constant">Constant</option><option value="step">Step decay</option><option value="exp">Exponential</option><option value="poly">Polynomial</option><option selected="" value="cosine">Cosine</option><option value="warmcos">Warmup + cosine</option>
+</select></div>
+<div><label for="schedEta">Base learning rate</label><input id="schedEta" min=".000001" step=".01" type="number" value=".1"/></div>
+<div><label for="schedEpochs">Total epochs</label><input id="schedEpochs" max="500" min="10" type="number" value="100"/></div>
+</div>
+<button onclick="scheduleDemo()" type="button">Update schedule</button>
+<div class="svg-wrap">
+<svg aria-labelledby="schedTitle schedDesc" id="schedSvg" role="img" viewbox="0 0 650 300">
+<title id="schedTitle">Learning-rate schedule over training epochs</title>
+<desc id="schedDesc">A line plot showing the selected learning-rate schedule with numerical readout.</desc>
+<line stroke="#526176" x1="60" x2="610" y1="250" y2="250"></line><line stroke="#526176" x1="60" x2="60" y1="30" y2="250"></line>
+<polyline fill="none" id="schedLine" points="" stroke="#174ea6" stroke-width="4"></polyline>
+<text font-size="14" x="545" y="282">epoch</text><text font-size="14" x="12" y="28">η</text>
+</svg>
+</div>
+<div class="output" id="schedOut"></div>
+<figcaption>Warmup starts below the target rate and increases gradually before the main decay, which can reduce early instability in deep networks.</figcaption>
+</figure>
+<figure class="static-diagram" id="scheduleStaticDiagram">
+<h3>Static diagram: common learning-rate schedule families</h3>
+<svg aria-labelledby="schedStaticTitle schedStaticDesc" role="img" viewbox="0 0 940 340">
+<title id="schedStaticTitle">Representative learning-rate schedule shapes</title>
+<desc id="schedStaticDesc">A line chart compares constant, step, exponential, cosine, and warmup-plus-cosine learning-rate schedules over training epochs.</desc>
+<rect fill="#fff" height="240" stroke="#7a8799" width="820" x="60" y="30"></rect>
+<line stroke="#526176" x1="60" x2="880" y1="270" y2="270"></line><line stroke="#526176" x1="60" x2="60" y1="30" y2="270"></line>
+<text font-size="14" x="830" y="305">epoch</text><text font-size="14" x="22" y="28">η</text>
+<polyline fill="none" points="60,70 880,70" stroke="#174ea6" stroke-width="4"></polyline>
+<polyline fill="none" points="60,100 260,100 260,145 500,145 500,195 690,195 690,230 880,230" stroke="#7a4308" stroke-width="4"></polyline>
+<polyline fill="none" points="60,90 180,112 320,145 480,178 650,205 880,240" stroke="#65419a" stroke-dasharray="8 5" stroke-width="4"></polyline>
+<path d="M60 70 C180 80, 320 120, 470 170 S730 240, 880 255" fill="none" stroke="#0b6b4b" stroke-width="4"></path>
+<path d="M60 240 C110 210, 160 160, 220 110 C400 85, 640 130, 880 260" fill="none" stroke="#9d1717" stroke-width="4"></path>
+<g font-size="14">
+<text fill="#174ea6" x="720" y="62">constant</text>
+<text fill="#7a4308" x="665" y="188">step</text>
+<text fill="#65419a" x="672" y="216">exponential</text>
+<text fill="#0b6b4b" x="644" y="145">cosine-like</text>
+<text fill="#9d1717" x="300" y="95">warmup + decay</text>
+</g>
+</svg>
+<div class="equation-caption"><strong>Interpretation:</strong> schedules keep the update rule <span class="mini-eq">θ←θ−η_t g_t</span> but replace a constant η with a time-dependent <span class="mini-eq">η_t</span>. Early larger steps favor rapid search; later smaller steps favor stable convergence.</div>
+</figure>
+<label class="unit-complete"><input class="completeBox" data-id="5" type="checkbox"/> Mark Unit 5 complete</label>
+</section>
+<section data-unit="6" id="u6">
+<h2>6. Centering, scaling, and preconditioning</h2>
+<div class="objectives"><strong>Goal:</strong> connect data preprocessing to optimization geometry.</div>
+<p>When input coordinates differ strongly in scale or mean, the loss contours can become highly elongated. Centering each feature and scaling it to a comparable variance can make one global learning rate much more useful.</p>
+<div class="math">Standardization: x'_j = (x_j − μ_j) / σ_j</div>
+<div class="grid2">
+<div class="card"><h3>Centering</h3><p>Zero-mean features reduce persistent offsets that can make weight directions strongly coupled.</p></div>
+<div class="card"><h3>Scaling</h3><p>Comparable feature scales reduce extreme curvature differences caused purely by units of measurement.</p></div>
+</div>
+<div class="key"><strong>Preconditioning idea:</strong> rescale coordinates so the optimization problem is closer to isotropic. Adaptive optimizers perform a related kind of coordinate-wise rescaling using gradient history.</div>
+<details class="worked"><summary>Worked example + answer</summary>
+<p>A feature measured around 1000 and another around 0.01 can induce very different gradient magnitudes. Standardizing both does not change the task semantics, but it can make optimization much better conditioned.</p>
+</details>
+<label class="unit-complete"><input class="completeBox" data-id="6" type="checkbox"/> Mark Unit 6 complete</label>
+</section>
+<section data-unit="7" id="u7">
+<h2>7. Initialization, symmetry breaking, and fan-in/fan-out</h2>
+<div class="objectives"><strong>Goal:</strong> understand why initialization is part of optimization.</div>
+<p>If two hidden units begin with exactly the same incoming weights, bias, and symmetric outgoing situation, they produce identical activations and receive identical gradients. Deterministic optimizer updates then preserve that equality. Random initialization breaks the symmetry.</p>
+<div class="warning"><strong>Scale correction:</strong> when fan-in is large, useful initial weights should generally become <em>smaller</em>, with scale proportional to an inverse square root of fan-in—not proportional to √fan-in.</div>
+<figure class="static-diagram" id="symmetryDiagram">
+<h3>Static diagram: identical initialization versus symmetry breaking</h3>
+<svg aria-labelledby="symTitle symDesc" role="img" viewbox="0 0 920 330">
+<title id="symTitle">Symmetric hidden units compared with randomly initialized hidden units</title>
+<desc id="symDesc">The left side shows two hidden units receiving the same parameters, producing identical activations, and receiving identical gradients. The right side shows different initial weights leading to different activations and gradients, allowing specialization.</desc>
+<defs>
+<marker id="arrowSym" markerheight="10" markerwidth="10" orient="auto" refx="9" refy="3"><path d="M0,0 L0,6 L9,3 z" fill="#172033"></path></marker>
+</defs>
+<line stroke="#7a8799" stroke-dasharray="8 6" stroke-width="2" x1="460" x2="460" y1="25" y2="305"></line>
+<text font-size="20" font-weight="700" x="110" y="38">Identical initialization</text>
+<text font-size="20" font-weight="700" x="595" y="38">Random symmetry breaking</text>
+<!-- left -->
+<circle cx="110" cy="120" fill="#eef4ff" r="28" stroke="#174ea6" stroke-width="2"></circle><text font-size="17" x="101" y="126">x</text>
+<circle cx="265" cy="90" fill="#fff7e8" r="31" stroke="#7a4308" stroke-width="2"></circle><text font-size="16" x="250" y="96">h₁</text>
+<circle cx="265" cy="170" fill="#fff7e8" r="31" stroke="#7a4308" stroke-width="2"></circle><text font-size="16" x="250" y="176">h₂</text>
+<circle cx="390" cy="130" fill="#eefaf5" r="28" stroke="#0b6b4b" stroke-width="2"></circle><text font-size="17" x="381" y="136">y</text>
+<line marker-end="url(#arrowSym)" stroke="#172033" stroke-width="2" x1="138" x2="233" y1="113" y2="96"></line>
+<line marker-end="url(#arrowSym)" stroke="#172033" stroke-width="2" x1="138" x2="233" y1="127" y2="164"></line>
+<line marker-end="url(#arrowSym)" stroke="#172033" stroke-width="2" x1="296" x2="361" y1="96" y2="121"></line>
+<line marker-end="url(#arrowSym)" stroke="#172033" stroke-width="2" x1="296" x2="361" y1="164" y2="139"></line>
+<text font-size="14" x="175" y="78">same w,b</text><text font-size="14" x="178" y="204">same activation</text>
+<text font-size="16" x="135" y="255">same activation → same gradient</text>
+<text font-size="16" font-weight="700" x="170" y="282">units stay duplicates</text>
+<!-- right -->
+<circle cx="570" cy="120" fill="#eef4ff" r="28" stroke="#174ea6" stroke-width="2"></circle><text font-size="17" x="561" y="126">x</text>
+<circle cx="725" cy="85" fill="#f7f1ff" r="31" stroke="#65419a" stroke-width="2"></circle><text font-size="16" x="710" y="91">h₁</text>
+<circle cx="725" cy="175" fill="#eefaf5" r="31" stroke="#0b6b4b" stroke-width="2"></circle><text font-size="16" x="710" y="181">h₂</text>
+<circle cx="850" cy="130" fill="#fff7e8" r="28" stroke="#7a4308" stroke-width="2"></circle><text font-size="17" x="841" y="136">y</text>
+<line marker-end="url(#arrowSym)" stroke="#172033" stroke-width="3" x1="598" x2="693" y1="113" y2="92"></line>
+<line marker-end="url(#arrowSym)" stroke="#526176" stroke-dasharray="6 5" stroke-width="1.5" x1="598" x2="693" y1="127" y2="167"></line>
+<line marker-end="url(#arrowSym)" stroke="#172033" stroke-width="3" x1="756" x2="821" y1="92" y2="121"></line>
+<line marker-end="url(#arrowSym)" stroke="#526176" stroke-dasharray="6 5" stroke-width="1.5" x1="756" x2="821" y1="168" y2="139"></line>
+<text font-size="14" x="635" y="60">different initial weights</text>
+<text font-size="14" x="617" y="218">different activations / gradients</text>
+<text font-size="16" x="625" y="255">different learning signals</text>
+<text font-size="16" font-weight="700" x="653" y="282">units can specialize</text>
+</svg>
+<figcaption class="diagram-note">The essential reason random initialization is necessary is <strong>symmetry breaking</strong>; the scale rules (Xavier/He) address a separate question: how large those random values should be.</figcaption>
+</figure>
+<div class="grid2">
+<div class="card"><h3>Xavier / Glorot</h3><div class="math">Var(W) ≈ 2/(fan_in + fan_out)</div><p>Common for tanh/sigmoid-like networks.</p></div>
+<div class="card"><h3>He / Kaiming</h3><div class="math">Var(W) ≈ 2/fan_in</div><p>Common for ReLU-family networks.</p></div>
+</div>
+<div class="grid3 interactive-only">
+<div><label for="fanIn">fan_in</label><input id="fanIn" min="1" type="number" value="64"/></div>
+<div><label for="fanOut">fan_out</label><input id="fanOut" min="1" type="number" value="32"/></div>
+<div><label for="initKind">Initializer</label><select id="initKind"><option value="xavier">Xavier normal</option><option value="he">He normal</option></select></div>
+</div>
+<button onclick="initDemo()" type="button">Compute recommended scale</button>
+<div class="output" id="initOut"></div>
+<details class="worked"><summary>Worked example + answer</summary>
+<p>fan_in=64, fan_out=32 gives Xavier variance 2/96≈0.0208 and standard deviation ≈0.144. He variance is 2/64=0.03125 and standard deviation ≈0.177.</p>
+</details>
+<label class="unit-complete"><input class="completeBox" data-id="7" type="checkbox"/> Mark Unit 7 complete</label>
+</section>
+<section data-unit="8" id="u8">
+<h2>8. Plateaus, saddles, local minima, and failure diagnostics</h2>
+<div class="objectives"><strong>Goal:</strong> avoid calling every flat period a local minimum.</div>
+<p>Deep-network loss surfaces are nonconvex. Training can slow because of saturation, plateaus, saddle-like geometry, poor conditioning, noisy gradients, or a learning rate that is inappropriate—not only because of local minima.</p>
+<div class="grid2">
+<div class="card"><h3>Saturation plateau</h3><p>Very large pre-activations can push sigmoid/tanh units into regions with tiny derivatives. Backpropagated gradients shrink and loss may appear stuck.</p></div>
+<div class="card"><h3>Guessing plateau</h3><p>A classifier can quickly learn output priors or a weak baseline before it discovers predictive structure in the inputs.</p></div>
+<div class="card"><h3>Saddle / flat region</h3><p>Some directions rise while others fall, or all gradients may be small even though the point is not a local minimum.</p></div>
+<div class="card"><h3>Bad learning rate</h3><p>Too high: oscillation/divergence. Too low: slow progress that can look like a plateau.</p></div>
+</div>
+<div class="mistake"><strong>Common mistake:</strong> "loss stopped decreasing, therefore I reached a local minimum." The observation alone does not identify the cause.</div>
+<figure class="static-diagram" id="failureLandscapeDiagram">
+<h3>Static diagram: plateau, saddle, and local minimum are not the same phenomenon</h3>
+<svg aria-labelledby="failTitle failDesc" role="img" viewbox="0 0 940 520">
+<title id="failTitle">Four optimization failure scenarios</title>
+<desc id="failDesc">A four-panel diagram shows a flat plateau with tiny gradients, a saddle point with rising and falling directions, a genuine local minimum, and an oscillatory unstable trajectory caused by an overly large learning rate.</desc>
+<line stroke="#c2cad6" stroke-width="2" x1="470" x2="470" y1="25" y2="490"></line>
+<line stroke="#c2cad6" stroke-width="2" x1="30" x2="910" y1="255" y2="255"></line>
+<!-- plateau -->
+<text font-size="20" font-weight="700" x="145" y="42">Plateau / saturation</text>
+<path d="M55 205 C120 205,155 205,200 205 C235 205,280 195,335 150 C360 129,385 110,430 100" fill="none" stroke="#526176" stroke-width="3"></path>
+<path d="M110 205 L145 205 L180 205 L215 204 L250 203 L280 193" fill="none" stroke="#174ea6" stroke-dasharray="7 5" stroke-width="4"></path>
+<text font-size="14" x="75" y="230">flat region → tiny gradient</text>
+<text font-size="14" x="82" y="245">progress looks stalled</text>
+<!-- saddle -->
+<text font-size="20" font-weight="700" x="610" y="42">Saddle</text>
+<path d="M540 205 C575 120,620 110,675 180 C720 235,770 245,850 155" fill="none" stroke="#526176" stroke-width="3"></path>
+<path d="M610 160 L665 175 L710 202" fill="none" stroke="#65419a" stroke-dasharray="7 5" stroke-width="4"></path>
+<text font-size="14" x="550" y="230">down in one direction, up in another</text>
+<text font-size="14" x="620" y="245">not a minimum</text>
+<!-- local minimum -->
+<text font-size="20" font-weight="700" x="135" y="295">Local minimum</text>
+<path d="M60 450 Q205 318 355 450" fill="none" stroke="#526176" stroke-width="3"></path>
+<circle cx="205" cy="318" fill="#0b6b4b" r="7"></circle>
+<text font-size="14" x="105" y="475">all nearby directions go up</text>
+<text font-size="14" x="145" y="490">a true local basin</text>
+<!-- oversized eta -->
+<text font-size="20" font-weight="700" x="585" y="295">Too-large learning rate</text>
+<path d="M525 450 Q675 318 855 450" fill="none" stroke="#526176" stroke-width="3"></path>
+<circle cx="790" cy="368" fill="#9d1717" r="6"></circle><circle cx="575" cy="388" fill="#9d1717" r="6"></circle><circle cx="825" cy="410" fill="#9d1717" r="6"></circle><circle cx="545" cy="435" fill="#9d1717" r="6"></circle>
+<path d="M790 368 L575 388 L825 410 L545 435" fill="none" stroke="#9d1717" stroke-dasharray="8 5" stroke-width="3"></path>
+<text font-size="14" x="575" y="475">looks "stuck" but cause is instability</text>
+<text font-size="14" x="632" y="490">not geometry alone</text>
+</svg>
+<div class="equation-caption"><strong>Interpretation:</strong> if updates follow <span class="mini-eq">θ_(t+1)=θ_t−ηg_t</span>, stalled training may arise because <span class="mini-eq">g_t≈0</span> (plateau/saturation), because directions of curvature conflict (saddle), because a local basin was reached, or because η is so large that the update itself creates oscillation.</div>
+</figure>
+<figure class="static-diagram" id="diagnosticFlowDiagram">
+<h3>Static diagram: failure-diagnosis workflow</h3>
+<svg aria-labelledby="diagFlowTitle diagFlowDesc" role="img" viewbox="0 0 940 360">
+<title id="diagFlowTitle">Optimization failure diagnostic flowchart</title>
+<desc id="diagFlowDesc">A flowchart begins with a training problem and routes through learning-rate, gradient-scale, conditioning, initialization, and batching questions to likely remedies.</desc>
+<defs>
+<marker id="arrowDiag" markerheight="10" markerwidth="10" orient="auto" refx="9" refy="3"><path d="M0,0 L0,6 L9,3 z" fill="#172033"></path></marker>
+</defs>
+<rect fill="#eef4ff" height="52" rx="9" stroke="#174ea6" stroke-width="2" width="210" x="365" y="20"></rect><text font-size="18" font-weight="700" x="404" y="51">training problem</text>
+<rect fill="#fff7e8" height="60" rx="9" stroke="#7a4308" stroke-width="2" width="220" x="55" y="110"></rect><text font-size="16" font-weight="700" x="85" y="138">loss oscillates / diverges</text><text font-size="14" x="87" y="157">inspect η, clipping, numerics</text>
+<rect fill="#f7f1ff" height="60" rx="9" stroke="#65419a" stroke-width="2" width="220" x="360" y="110"></rect><text font-size="16" font-weight="700" x="406" y="138">loss decreases slowly</text><text font-size="14" x="401" y="157">inspect η, conditioning, momentum</text>
+<rect fill="#eefaf5" height="60" rx="9" stroke="#0b6b4b" stroke-width="2" width="220" x="665" y="110"></rect><text font-size="16" font-weight="700" x="695" y="138">plateau / tiny gradients</text><text font-size="14" x="695" y="157">inspect activation, init, scale</text>
+<line marker-end="url(#arrowDiag)" stroke="#172033" stroke-width="2.5" x1="470" x2="165" y1="72" y2="110"></line>
+<line marker-end="url(#arrowDiag)" stroke="#172033" stroke-width="2.5" x1="470" x2="470" y1="72" y2="110"></line>
+<line marker-end="url(#arrowDiag)" stroke="#172033" stroke-width="2.5" x1="470" x2="775" y1="72" y2="110"></line>
+<rect fill="#fff" height="68" rx="9" stroke="#526176" stroke-width="2" width="175" x="80" y="240"></rect><text font-size="15" font-weight="700" x="120" y="268">reduce learning rate</text><text font-size="14" x="105" y="288">or use warmup / clipping</text>
+<rect fill="#fff" height="68" rx="9" stroke="#526176" stroke-width="2" width="175" x="382" y="240"></rect><text font-size="15" font-weight="700" x="408" y="268">standardize inputs</text><text font-size="14" x="412" y="288">or add momentum</text>
+<rect fill="#fff" height="68" rx="9" stroke="#526176" stroke-width="2" width="175" x="685" y="240"></rect><text font-size="15" font-weight="700" x="713" y="268">revisit initialization</text><text font-size="14" x="704" y="288">or saturation sources</text>
+<line marker-end="url(#arrowDiag)" stroke="#172033" stroke-width="2.5" x1="165" x2="168" y1="170" y2="240"></line>
+<line marker-end="url(#arrowDiag)" stroke="#172033" stroke-width="2.5" x1="470" x2="470" y1="170" y2="240"></line>
+<line marker-end="url(#arrowDiag)" stroke="#172033" stroke-width="2.5" x1="775" x2="772" y1="170" y2="240"></line>
+</svg>
+<div class="equation-caption"><strong>Interpretation:</strong> diagnosis should connect the observed training curve to the update rule. Ask whether the problem is caused by <span class="mini-eq">η</span>, by the gradient <span class="mini-eq">g_t</span>, or by the geometry/representation that produced that gradient.</div>
+</figure>
+<label class="unit-complete"><input class="completeBox" data-id="8" type="checkbox"/> Mark Unit 8 complete</label>
+</section>
+<section class="checkpoint" id="cpA">
+<h2>Checkpoint A — Foundations</h2>
+<div id="cpAQuestions"></div>
+<button onclick="gradeCheckpoint('A')" type="button">Grade Checkpoint A</button>
+<div aria-live="polite" class="output" id="cpAResult"></div>
+</section>
+<section data-unit="9" id="u9">
+<h2>9. Momentum: build speed in consistent directions, damp oscillation</h2>
+<div class="objectives"><strong>Goal:</strong> understand the heavy-ball intuition without losing the mathematics.</div>
+<p>Plain gradient descent directly changes the parameter position. Momentum introduces a velocity. The gradient changes the velocity, and the velocity changes the position.</p>
+<div class="math">v_(t+1) = μ v_t − η g_t<br/>θ_(t+1) = θ_t + v_(t+1)</div>
+<figure class="static-diagram" id="momentumRavineDiagram">
+<h3>Static diagram: why momentum helps in a narrow ravine</h3>
+<svg aria-labelledby="momRavTitle momRavDesc" role="img" viewbox="0 0 920 330">
+<title id="momRavTitle">Comparison of plain gradient descent and momentum in a narrow valley</title>
+<desc id="momRavDesc">The left panel shows a zig-zagging path that crosses the valley repeatedly. The right panel shows a smoother momentum path that damps cross-valley oscillation and progresses faster along the valley.</desc>
+<line stroke="#7a8799" stroke-dasharray="8 6" stroke-width="2" x1="460" x2="460" y1="25" y2="305"></line>
+<text font-size="20" font-weight="700" x="115" y="38">Plain gradient descent</text>
+<text font-size="20" font-weight="700" x="640" y="38">With momentum</text>
+<!-- contours left -->
+<g fill="none" stroke="#174ea6">
+<ellipse cx="235" cy="170" rx="180" ry="62" stroke-width="2"></ellipse>
+<ellipse cx="235" cy="170" rx="140" ry="45" stroke-width="2"></ellipse>
+<ellipse cx="235" cy="170" rx="95" ry="28" stroke-width="2"></ellipse>
+</g>
+<path d="M70 78 L115 235 L155 92 L195 222 L230 118 L265 205 L300 140 L330 188 L360 160 L390 176" fill="none" stroke="#65419a" stroke-dasharray="9 6" stroke-width="4"></path>
+<text font-size="15" x="82" y="285">alternating cross-valley motion</text>
+<!-- contours right -->
+<g fill="none" stroke="#174ea6">
+<ellipse cx="690" cy="170" rx="180" ry="62" stroke-width="2"></ellipse>
+<ellipse cx="690" cy="170" rx="140" ry="45" stroke-width="2"></ellipse>
+<ellipse cx="690" cy="170" rx="95" ry="28" stroke-width="2"></ellipse>
+</g>
+<path d="M520 92 C555 205,585 125,620 175 C655 205,690 172,735 170 C780 168,825 170,860 170" fill="none" stroke="#0b6b4b" stroke-width="5"></path>
+<text font-size="15" x="555" y="285">oscillation damped; velocity builds along valley</text>
+</svg>
+<figcaption class="diagram-note"><strong>Interpretation:</strong> opposing gradients across the steep direction tend to cancel in the velocity, while consistent gradients along the shallow direction accumulate.</figcaption>
+</figure>
+<p>In a narrow valley, gradients often flip sign across the steep walls but remain consistent along the shallow direction. Momentum tends to cancel the alternating component and accumulate the consistent component.</p>
+<div class="grid3 interactive-only">
+<div><label for="momMu">Momentum μ</label><input id="momMu" max=".99" min="0" oninput="momentumDemo()" step=".01" type="range" value=".9"/><div class="small">μ=<span id="momMuLabel">0.90</span></div></div>
+<div><label for="momEta">η</label><input id="momEta" step=".01" type="number" value=".1"/></div>
+<div><label for="momGrad">Constant gradient g</label><input id="momGrad" step=".1" type="number" value="1"/></div>
+</div>
+<button onclick="momentumDemo()" type="button">Simulate 8 steps</button>
+<div class="output" id="momOut"></div>
+<div class="key"><strong>Momentum conventions differ.</strong> Some texts absorb the learning rate into the velocity; others normalize the moving average. Always check the exact update equations before comparing hyperparameter values.</div>
+<label class="unit-complete"><input class="completeBox" data-id="9" type="checkbox"/> Mark Unit 9 complete</label>
+</section>
+<section data-unit="10" id="u10">
+<h2>10. Momentum mathematics and the effective step under a persistent gradient</h2>
+<div class="objectives"><strong>Goal:</strong> derive why momentum can make steady motion much faster.</div>
+<p>If the gradient g is approximately constant for many steps and |μ|&lt;1, the velocity approaches a steady state:</p>
+<div class="math">v = μv − ηg<br/>(1−μ)v = −ηg<br/>v∞ = −[η/(1−μ)]g</div>
+<p>This motivates an <strong>effective step scale</strong> η/(1−μ) in a persistent direction. With μ=.9, that factor is 10η. This is an intuition for steady-state motion, not a claim that every momentum step is literally equivalent to plain gradient descent with a 10× learning rate.</p>
+<div class="warning"><strong>High μ can amplify instability.</strong> If gradients are huge early in training, velocity can build too rapidly. Historical recipes sometimes scheduled momentum upward; modern practice more often keeps momentum fixed and manages stability through initialization, normalization, learning-rate schedules, or warmup.</div>
+<details class="worked"><summary>Worked example + answer</summary>
+<p>If η=.01 and μ=.9 under a persistent gradient, η/(1−μ)=.1. If μ=.99, the same expression becomes 1.0, showing why very high momentum requires care.</p>
+</details>
+<label class="unit-complete"><input class="completeBox" data-id="10" type="checkbox"/> Mark Unit 10 complete</label>
+</section>
+<section data-unit="11" id="u11">
+<h2>11. Nesterov accelerated gradient: look ahead, then correct</h2>
+<div class="objectives"><strong>Goal:</strong> distinguish Nesterov momentum from standard momentum.</div>
+<p>Standard momentum computes the gradient at the current parameter position. Nesterov's idea evaluates the gradient at a <strong>look-ahead position</strong> reached by the current momentum trend.</p>
+<div class="math">look-ahead: θ̃_t = θ_t + μv_t<br/>v_(t+1) = μv_t − η∇L(θ̃_t)<br/>θ_(t+1)=θ_t+v_(t+1)</div>
+<figure class="static-diagram" id="nesterovDiagram">
+<h3>Static diagram: standard momentum versus Nesterov look-ahead</h3>
+<svg aria-labelledby="nagTitle nagDesc" role="img" viewbox="0 0 920 300">
+<title id="nagTitle">Momentum and Nesterov look-ahead comparison</title>
+<desc id="nagDesc">Standard momentum measures the gradient at the current position and then updates velocity. Nesterov first moves conceptually to a look-ahead position using momentum, measures the gradient there, and then corrects the final step.</desc>
+<defs>
+<marker id="arrowNAG" markerheight="10" markerwidth="10" orient="auto" refx="9" refy="3"><path d="M0,0 L0,6 L9,3 z" fill="#172033"></path></marker>
+</defs>
+<line stroke="#7a8799" stroke-dasharray="8 6" stroke-width="2" x1="460" x2="460" y1="20" y2="280"></line>
+<text font-size="20" font-weight="700" x="125" y="35">Standard momentum</text>
+<circle cx="110" cy="165" fill="#172033" r="12"></circle><text font-size="14" x="80" y="205">current θ</text>
+<line marker-end="url(#arrowNAG)" stroke="#65419a" stroke-width="5" x1="122" x2="300" y1="165" y2="165"></line>
+<text font-size="14" x="165" y="145">velocity trend</text>
+<line marker-end="url(#arrowNAG)" stroke="#7a4308" stroke-width="4" x1="110" x2="170" y1="153" y2="95"></line>
+<text font-size="14" x="70" y="80">gradient measured here</text>
+<text font-size="15" x="125" y="245">measure at current point → update velocity</text>
+<text font-size="20" font-weight="700" x="610" y="35">Nesterov</text>
+<circle cx="530" cy="165" fill="#172033" r="12"></circle><text font-size="14" x="500" y="205">current θ</text>
+<line marker-end="url(#arrowNAG)" stroke="#65419a" stroke-width="5" x1="542" x2="700" y1="165" y2="165"></line>
+<circle cx="715" cy="165" fill="#65419a" r="12"></circle>
+<text font-size="14" x="675" y="205">look-ahead θ̃</text>
+<line marker-end="url(#arrowNAG)" stroke="#7a4308" stroke-width="4" x1="715" x2="780" y1="153" y2="90"></line>
+<text font-size="14" x="730" y="70">measure gradient here</text>
+<line marker-end="url(#arrowNAG)" stroke="#0b6b4b" stroke-width="4" x1="715" x2="650" y1="165" y2="120"></line>
+<text font-size="14" x="610" y="105">correction</text>
+<text font-size="15" x="555" y="245">look ahead → measure → correct</text>
+</svg>
+<figcaption class="diagram-note">The diagram is conceptual: the actual update follows the equations above. The important difference is <strong>where the gradient is evaluated</strong>.</figcaption>
+</figure>
+<div class="grid3 interactive-only">
+<div><label for="nagTheta">Current θ</label><input id="nagTheta" step=".5" type="number" value="4"/></div>
+<div><label for="nagV">Current v</label><input id="nagV" step=".1" type="number" value="-1"/></div>
+<div><label for="nagMu">μ</label><input id="nagMu" max=".99" min="0" step=".05" type="number" value=".9"/></div>
+</div>
+<label for="nagEta">η</label><input id="nagEta" step=".01" type="number" value=".1"/>
+<button onclick="nagDemo()" type="button">Compute one Nesterov step on L(θ)=θ²</button>
+<div class="output" id="nagOut"></div>
+<div class="takeaway"><strong>Remember:</strong> momentum says "keep moving, then use the current gradient." Nesterov says "look where momentum is taking us, measure there, then correct."</div>
+<label class="unit-complete"><input class="completeBox" data-id="11" type="checkbox"/> Mark Unit 11 complete</label>
+</section>
+<section data-unit="12" id="u12">
+<h2>12. Adaptive per-parameter learning rates and RPROP</h2>
+<div class="objectives"><strong>Goal:</strong> understand why one global learning rate may be inappropriate for every weight.</div>
+<p>Different layers and parameters can experience very different gradient scales. A general adaptive idea is:</p>
+<figure class="static-diagram" id="adaptiveCoordinateDiagram">
+<h3>Static diagram: one global rate versus per-parameter scaling</h3>
+<svg aria-labelledby="adaptTitle adaptDesc" role="img" viewbox="0 0 920 300">
+<title id="adaptTitle">Global learning rate compared with adaptive per-coordinate learning rates</title>
+<desc id="adaptDesc">On the left, two coordinates with very different gradient magnitudes receive the same global scale, producing very different step sizes. On the right, local gains rescale the coordinates so their effective step sizes are more balanced.</desc>
+<line stroke="#7a8799" stroke-dasharray="8 6" stroke-width="2" x1="460" x2="460" y1="25" y2="275"></line>
+<text font-size="20" font-weight="700" x="118" y="35">One global η</text>
+<text font-size="20" font-weight="700" x="585" y="35">η × local gain</text>
+<text font-size="16" x="70" y="100">parameter 1</text><text font-size="16" x="70" y="205">parameter 2</text>
+<line stroke="#7a4308" stroke-width="7" x1="190" x2="395" y1="95" y2="95"></line><text font-size="14" x="215" y="80">large gradient → huge step</text>
+<line stroke="#174ea6" stroke-width="7" x1="190" x2="245" y1="200" y2="200"></line><text font-size="14" x="205" y="230">small gradient → tiny step</text>
+<text font-size="16" x="545" y="100">parameter 1</text><text font-size="16" x="545" y="205">parameter 2</text>
+<line stroke="#0b6b4b" stroke-width="7" x1="665" x2="805" y1="95" y2="95"></line><text font-size="14" x="680" y="80">scaled down</text>
+<line stroke="#65419a" stroke-width="7" x1="665" x2="805" y1="200" y2="200"></line><text font-size="14" x="685" y="230">scaled up</text>
+</svg>
+<figcaption class="diagram-note">Adaptive methods differ in <em>how</em> they choose the local gain: sign consistency (RPROP), accumulated squared gradients (AdaGrad), moving squared gradients (RMSProp), or first-and-second moments (Adam).</figcaption>
+</figure>
+<div class="math">Δw_j = −η · gain_j · g_j</div>
+<p>RPROP takes this to an extreme in full-batch settings: it mostly ignores gradient magnitude and uses the <strong>sign</strong> to choose direction, while maintaining a separate step size for each parameter.</p>
+<div class="math">if sign(g_t)=sign(g_(t−1)): increase Δ_j<br/>if sign flips: decrease Δ_j</div>
+<div class="grid2 interactive-only">
+<div><label for="rpropSeq">Gradient sequence</label><input id="rpropSeq" type="text" value="0.2,0.1,0.05,-0.2,-0.1"/></div>
+<div><label for="rpropStep">Initial step size</label><input id="rpropStep" min=".000001" step=".01" type="number" value=".1"/></div>
+</div>
+<button onclick="rpropDemo()" type="button">Simulate RPROP-style step sizes</button>
+<div class="output" id="rpropOut"></div>
+<div class="warning"><strong>Why classic RPROP and noisy minibatches clash:</strong> a sign flip can be caused by sampling noise rather than true overshoot. Sign-only logic can then react to noise as if it were curvature information.</div>
+<label class="unit-complete"><input class="completeBox" data-id="12" type="checkbox"/> Mark Unit 12 complete</label>
+</section>
+<section class="checkpoint" id="cpB">
+<h2>Checkpoint B — Momentum and adaptive rates</h2>
+<div id="cpBQuestions"></div>
+<button onclick="gradeCheckpoint('B')" type="button">Grade Checkpoint B</button>
+<div aria-live="polite" class="output" id="cpBResult"></div>
+</section>
+<section data-unit="13" id="u13">
+<h2>13. AdaGrad: cumulative squared gradients as a coordinate-wise scale</h2>
+<div class="objectives"><strong>Goal:</strong> derive AdaGrad and understand both its strength and its failure mode.</div>
+<div class="math">s_t = s_(t−1) + g_t²<br/>θ_t = θ_(t−1) − η · g_t / √(s_t + ε)</div>
+<p>Each coordinate accumulates its own history of squared gradients. Coordinates that repeatedly receive large gradients get smaller effective learning rates. This is especially intuitive for sparse or unevenly occurring features.</p>
+<div class="warning"><strong>AdaGrad's main problem:</strong> s_t never forgets. The denominator keeps growing, so the effective learning rate can become excessively small late in training.</div>
+<figure class="static-diagram" id="adagradStaticDiagram">
+<h3>Static diagram: AdaGrad shrinks step sizes as squared gradients accumulate</h3>
+<svg aria-labelledby="adaStaticTitle adaStaticDesc" role="img" viewbox="0 0 940 320">
+<title id="adaStaticTitle">AdaGrad accumulator and effective learning rate</title>
+<desc id="adaStaticDesc">A pipeline diagram shows gradients being squared and summed into an accumulator, which grows over time. The effective learning rate eta divided by the square root of the accumulator becomes smaller over time.</desc>
+<defs><marker id="arrowAda" markerheight="10" markerwidth="10" orient="auto" refx="9" refy="3"><path d="M0,0 L0,6 L9,3 z" fill="#172033"></path></marker></defs>
+<rect fill="#eef4ff" height="55" rx="8" stroke="#174ea6" stroke-width="2" width="130" x="55" y="95"></rect><text font-size="19" font-weight="700" x="105" y="128">gₜ</text>
+<line marker-end="url(#arrowAda)" stroke="#172033" stroke-width="2.5" x1="185" x2="290" y1="122" y2="122"></line>
+<rect fill="#fff7e8" height="55" rx="8" stroke="#7a4308" stroke-width="2" width="130" x="300" y="95"></rect><text font-size="19" font-weight="700" x="340" y="128">gₜ²</text>
+<line marker-end="url(#arrowAda)" stroke="#172033" stroke-width="2.5" x1="430" x2="560" y1="122" y2="122"></line>
+<rect fill="#f7f1ff" height="90" rx="8" stroke="#65419a" stroke-width="2" width="170" x="570" y="78"></rect><text font-size="18" font-weight="700" x="628" y="108">sₜ=sₜ₋₁+gₜ²</text><text font-size="14" x="616" y="134">accumulator always grows</text>
+<line marker-end="url(#arrowAda)" stroke="#172033" stroke-width="2.5" x1="740" x2="880" y1="122" y2="122"></line>
+<text font-size="16" x="737" y="55">effective step</text>
+<text font-size="16" x="780" y="100">η / √(sₜ+ε)</text>
+<path d="M785 170 C805 182,825 195,845 210 C860 222,874 240,885 260" fill="none" stroke="#9d1717" stroke-width="4"></path>
+<text font-size="15" x="700" y="285">as sₜ increases, step scale decreases</text>
+</svg>
+<div class="equation-caption"><strong>Equation reflected:</strong> <span class="mini-eq">s_t=s_(t−1)+g_t²</span>, <span class="mini-eq">θ_t=θ_(t−1)−η g_t/√(s_t+ε)</span>. AdaGrad is valuable when some coordinates receive many more updates than others, but the ever-growing accumulator can make later steps too small.</div>
+</figure>
+<div class="grid2 interactive-only">
+<div><label for="adaSeq">Gradient sequence</label><input id="adaSeq" type="text" value="1,1,1,1,1"/></div>
+<div><label for="adaEta">Base η</label><input id="adaEta" step=".1" type="number" value="1"/></div>
+</div>
+<button onclick="adagradDemo()" type="button">Show effective AdaGrad steps</button>
+<div class="output" id="adaOut"></div>
+<label class="unit-complete"><input class="completeBox" data-id="13" type="checkbox"/> Mark Unit 13 complete</label>
+</section>
+<section data-unit="14" id="u14">
+<h2>14. RMSProp: forget old squared gradients gradually</h2>
+<div class="objectives"><strong>Goal:</strong> see how RMSProp fixes AdaGrad's ever-growing accumulator.</div>
+<div class="math">s_t = ρ s_(t−1) + (1−ρ) g_t²<br/>θ_t = θ_(t−1) − η · g_t / √(s_t + ε)</div>
+<p>RMSProp uses an exponential moving average rather than a cumulative sum. Large recent gradients increase the denominator and reduce the local step; small recent gradients allow a larger local step. Older history fades geometrically.</p>
+<div class="grid3 interactive-only">
+<div><label for="rmsSeq">Gradient sequence</label><input id="rmsSeq" type="text" value="1,1,.2,.2,.2"/></div>
+<div><label for="rmsRho">ρ</label><input id="rmsRho" max=".999" min="0" step=".05" type="number" value=".9"/></div>
+<div><label for="rmsEta">η</label><input id="rmsEta" step=".01" type="number" value=".1"/></div>
+</div>
+<button onclick="rmsDemo()" type="button">Simulate RMSProp</button>
+<div class="output" id="rmsOut"></div>
+<div class="key"><strong>Memory length intuition:</strong> larger ρ means older squared gradients fade more slowly, creating a smoother but less rapidly adapting scale estimate.</div>
+<figure class="static-diagram" id="rmspropStaticDiagram">
+<h3>Static diagram: RMSProp uses a leaky memory instead of a permanent sum</h3>
+<svg aria-labelledby="rmsStaticTitle rmsStaticDesc" role="img" viewbox="0 0 940 340">
+<title id="rmsStaticTitle">RMSProp exponential moving average of squared gradients</title>
+<desc id="rmsStaticDesc">The diagram shows a new squared gradient entering a running average while older history is discounted by rho. A small timeline below indicates that old information fades rather than remaining forever.</desc>
+<defs><marker id="arrowRMS" markerheight="10" markerwidth="10" orient="auto" refx="9" refy="3"><path d="M0,0 L0,6 L9,3 z" fill="#172033"></path></marker></defs>
+<rect fill="#eef4ff" height="55" rx="8" stroke="#174ea6" stroke-width="2" width="130" x="55" y="110"></rect><text font-size="19" font-weight="700" x="105" y="143">gₜ²</text>
+<line marker-end="url(#arrowRMS)" stroke="#172033" stroke-width="2.5" x1="185" x2="290" y1="137" y2="137"></line>
+<rect fill="#eefaf5" height="110" rx="8" stroke="#0b6b4b" stroke-width="2" width="265" x="300" y="80"></rect>
+<text font-size="18" font-weight="700" x="360" y="112">sₜ = ρ sₜ₋₁ + (1−ρ) gₜ²</text>
+<text font-size="14" x="347" y="140">recent squared gradients matter most</text>
+<text font-size="14" x="346" y="160">older ones fade exponentially</text>
+<line marker-end="url(#arrowRMS)" stroke="#172033" stroke-width="2.5" x1="565" x2="720" y1="137" y2="137"></line>
+<rect fill="#f7f1ff" height="55" rx="8" stroke="#65419a" stroke-width="2" width="150" x="730" y="110"></rect>
+<text font-size="18" font-weight="700" x="760" y="143">η / √(sₜ+ε)</text>
+<line stroke="#526176" stroke-width="2" x1="95" x2="850" y1="265" y2="265"></line>
+<circle cx="160" cy="265" fill="#9d1717" r="6"></circle><circle cx="285" cy="265" fill="#7a4308" r="6"></circle><circle cx="410" cy="265" fill="#65419a" r="6"></circle><circle cx="535" cy="265" fill="#174ea6" r="6"></circle><circle cx="660" cy="265" fill="#0b6b4b" r="6"></circle>
+<text font-size="14" x="115" y="295">older influence ↓</text><text font-size="14" x="610" y="295">recent influence ↑</text>
+</svg>
+<div class="equation-caption"><strong>Interpretation:</strong> RMSProp replaces AdaGrad's cumulative memory with an exponential moving average. Because the denominator forgets old history, the effective rate can recover when gradients become small again.</div>
+</figure>
+<label class="unit-complete"><input class="completeBox" data-id="14" type="checkbox"/> Mark Unit 14 complete</label>
+</section>
+<section data-unit="15" id="u15">
+<h2>15. Adadelta: adapt using gradient history and update history</h2>
+<div class="objectives"><strong>Goal:</strong> understand the additional state beyond RMSProp.</div>
+<p>Adadelta maintains an exponential moving average of squared gradients <em>and</em> an exponential moving average of squared parameter changes.</p>
+<div class="math">s_t = ρs_(t−1)+(1−ρ)g_t²<br/>
+g'_t = [√(Δx_(t−1)+ε) / √(s_t+ε)] · g_t<br/>
+x_t = x_(t−1) − g'_t<br/>
+Δx_t = ρΔx_(t−1)+(1−ρ)(g'_t)²</div>
+<p>The update-history numerator gives the rescaling units that the raw RMSProp-like denominator lacks. Adadelta was designed to reduce dependence on a manually chosen global learning-rate scale.</p>
+<div class="takeaway"><strong>Historical importance:</strong> Adadelta is less common than Adam-family optimizers today, but it clearly illustrates the progression from cumulative to leaky adaptive scaling.</div>
+<figure class="static-diagram" id="adadeltaStaticDiagram">
+<h3>Static diagram: Adadelta uses two moving averages</h3>
+<svg aria-labelledby="adadeltaTitle adadeltaDesc" role="img" viewbox="0 0 940 340">
+<title id="adadeltaTitle">Adadelta gradient and update history interaction</title>
+<desc id="adadeltaDesc">One branch tracks the moving average of squared gradients. A second branch tracks the moving average of squared updates. Their ratio rescales the current gradient to produce the new update.</desc>
+<defs><marker id="arrowAD" markerheight="10" markerwidth="10" orient="auto" refx="9" refy="3"><path d="M0,0 L0,6 L9,3 z" fill="#172033"></path></marker></defs>
+<rect fill="#eef4ff" height="50" rx="8" stroke="#174ea6" stroke-width="2" width="110" x="50" y="125"></rect><text font-size="18" font-weight="700" x="92" y="155">gₜ</text>
+<line marker-end="url(#arrowAD)" stroke="#172033" stroke-width="2.5" x1="160" x2="290" y1="150" y2="120"></line>
+<rect fill="#fff7e8" height="60" rx="8" stroke="#7a4308" stroke-width="2" width="205" x="300" y="80"></rect><text font-size="16" font-weight="700" x="323" y="115">EMA of squared gradients</text>
+<line marker-end="url(#arrowAD)" stroke="#172033" stroke-width="2.5" x1="160" x2="290" y1="150" y2="230"></line>
+<rect fill="#f7f1ff" height="60" rx="8" stroke="#65419a" stroke-width="2" width="205" x="300" y="200"></rect><text font-size="16" font-weight="700" x="332" y="235">EMA of squared updates</text>
+<line marker-end="url(#arrowAD)" stroke="#172033" stroke-width="2.5" x1="505" x2="650" y1="110" y2="150"></line>
+<line marker-end="url(#arrowAD)" stroke="#172033" stroke-width="2.5" x1="505" x2="650" y1="230" y2="170"></line>
+<rect fill="#eefaf5" height="60" rx="8" stroke="#0b6b4b" stroke-width="2" width="225" x="660" y="125"></rect>
+<text font-size="16" font-weight="700" x="700" y="153">scaled update g′ₜ</text>
+<text font-size="14" x="683" y="173">√(EMA(Δx²)+ε) / √(EMA(g²)+ε)</text>
+</svg>
+<div class="equation-caption"><strong>Interpretation:</strong> Adadelta adds a second memory stream for previous updates. That extra numerator term helps align the scale of the update with the scale of earlier successful updates.</div>
+</figure>
+<label class="unit-complete"><input class="completeBox" data-id="15" type="checkbox"/> Mark Unit 15 complete</label>
+</section>
+<section data-unit="16" id="u16">
+<h2>16. Adam: first moment + second moment + bias correction</h2>
+<div class="objectives"><strong>Goal:</strong> derive Adam as a combination of momentum-like direction smoothing and RMSProp-like scaling.</div>
+<div class="math">m_t = β₁m_(t−1)+(1−β₁)g_t<br/>
+v_t = β₂v_(t−1)+(1−β₂)g_t²<br/>
+m̂_t = m_t/(1−β₁^t)<br/>
+v̂_t = v_t/(1−β₂^t)<br/>
+θ_t = θ_(t−1) − η · m̂_t/(√v̂_t+ε)</div>
+<p>The first moment m_t smooths direction. The second moment v_t tracks recent squared-gradient scale. Because both start at zero, the early moving averages are biased toward zero; the hats apply bias correction.</p>
+<figure class="static-diagram" id="optimizerFamilyDiagram">
+<h3>Static diagram: what information does each optimizer remember?</h3>
+<svg aria-labelledby="optFamTitle optFamDesc" role="img" viewbox="0 0 960 360">
+<title id="optFamTitle">Optimizer state family diagram</title>
+<desc id="optFamDesc">Gradient descent remembers no history. Momentum remembers a smoothed first moment. AdaGrad and RMSProp remember squared-gradient scale. Adam combines first-moment and second-moment histories with bias correction.</desc>
+<defs>
+<marker id="arrowFam" markerheight="10" markerwidth="10" orient="auto" refx="9" refy="3"><path d="M0,0 L0,6 L9,3 z" fill="#172033"></path></marker>
+</defs>
+<rect fill="#eef4ff" height="55" rx="10" stroke="#174ea6" stroke-width="2" width="180" x="390" y="25"></rect>
+<text font-size="19" font-weight="700" x="427" y="58">gradient gₜ</text>
+<line marker-end="url(#arrowFam)" stroke="#172033" stroke-width="2" x1="480" x2="160" y1="80" y2="140"></line>
+<line marker-end="url(#arrowFam)" stroke="#172033" stroke-width="2" x1="480" x2="370" y1="80" y2="140"></line>
+<line marker-end="url(#arrowFam)" stroke="#172033" stroke-width="2" x1="480" x2="590" y1="80" y2="140"></line>
+<line marker-end="url(#arrowFam)" stroke="#172033" stroke-width="2" x1="480" x2="800" y1="80" y2="140"></line>
+<rect fill="#fff" height="75" rx="10" stroke="#526176" stroke-width="2" width="180" x="70" y="140"></rect>
+<text font-size="19" font-weight="700" x="125" y="170">SGD</text><text font-size="14" x="95" y="195">no historical state</text>
+<rect fill="#f7f1ff" height="75" rx="10" stroke="#65419a" stroke-width="2" width="180" x="280" y="140"></rect>
+<text font-size="19" font-weight="700" x="320" y="170">Momentum</text><text font-size="14" x="305" y="195">EMA / velocity of g</text>
+<rect fill="#fff7e8" height="75" rx="10" stroke="#7a4308" stroke-width="2" width="180" x="500" y="140"></rect>
+<text font-size="19" font-weight="700" x="548" y="170">RMSProp</text><text font-size="14" x="528" y="195">EMA of g²</text>
+<rect fill="#eefaf5" height="75" rx="10" stroke="#0b6b4b" stroke-width="2" width="180" x="710" y="140"></rect>
+<text font-size="19" font-weight="700" x="760" y="170">Adam</text><text font-size="14" x="735" y="195">EMA of g and g²</text>
+<line marker-end="url(#arrowFam)" stroke="#65419a" stroke-width="3" x1="370" x2="645" y1="215" y2="275"></line>
+<line marker-end="url(#arrowFam)" stroke="#7a4308" stroke-width="3" x1="590" x2="690" y1="215" y2="275"></line>
+<rect fill="#eefaf5" height="60" rx="10" stroke="#0b6b4b" stroke-width="2" width="250" x="565" y="275"></rect>
+<text font-size="17" font-weight="700" x="610" y="303">Adam = direction memory</text>
+<text font-size="15" x="602" y="325">+ coordinate-wise scale memory</text>
+</svg>
+<figcaption class="diagram-note">This is the most useful mental model for optimizer families: ask <strong>what historical statistic is stored per parameter</strong> and how that statistic changes the next step.</figcaption>
+</figure>
+<div class="grid3 interactive-only">
+<div><label for="adamG">Constant gradient g</label><input id="adamG" step=".1" type="number" value=".5"/></div>
+<div><label for="adamB1">β₁</label><input id="adamB1" max=".999" min="0" step=".01" type="number" value=".9"/></div>
+<div><label for="adamB2">β₂</label><input id="adamB2" max=".9999" min="0" step=".001" type="number" value=".999"/></div>
+</div>
+<label for="adamEta">η</label><input id="adamEta" step=".001" type="number" value=".001"/>
+<button onclick="adamDemo()" type="button">Show first 3 Adam steps</button>
+<div class="output" id="adamOut"></div>
+<div class="warning"><strong>Adam is robust, not magical.</strong> It still needs a sensible learning rate and schedule, can behave differently from SGD in generalization, and is not guaranteed to converge well on every objective.</div>
+<figure class="static-diagram" id="adamStaticDiagram">
+<h3>Static diagram: Adam combines momentum and RMSProp with bias correction</h3>
+<svg aria-labelledby="adamStaticTitle adamStaticDesc" role="img" viewbox="0 0 940 390">
+<title id="adamStaticTitle">Adam optimizer computation graph</title>
+<desc id="adamStaticDesc">The current gradient feeds two branches. One branch computes a first-moment exponential average. The second computes a second-moment exponential average. Both are bias corrected and combined to form the parameter update.</desc>
+<defs><marker id="arrowAdam" markerheight="10" markerwidth="10" orient="auto" refx="9" refy="3"><path d="M0,0 L0,6 L9,3 z" fill="#172033"></path></marker></defs>
+<rect fill="#eef4ff" height="55" rx="8" stroke="#174ea6" stroke-width="2" width="110" x="60" y="155"></rect><text font-size="19" font-weight="700" x="102" y="188">gₜ</text>
+<line marker-end="url(#arrowAdam)" stroke="#172033" stroke-width="2.5" x1="170" x2="300" y1="182" y2="90"></line>
+<rect fill="#f7f1ff" height="70" rx="8" stroke="#65419a" stroke-width="2" width="220" x="310" y="55"></rect>
+<text font-size="16" font-weight="700" x="388" y="84">mₜ = β₁mₜ₋₁ + (1−β₁)gₜ</text>
+<text font-size="14" x="380" y="107">first moment (direction memory)</text>
+<line marker-end="url(#arrowAdam)" stroke="#172033" stroke-width="2.5" x1="170" x2="300" y1="182" y2="275"></line>
+<rect fill="#fff7e8" height="70" rx="8" stroke="#7a4308" stroke-width="2" width="220" x="310" y="240"></rect>
+<text font-size="16" font-weight="700" x="385" y="270">vₜ = β₂vₜ₋₁ + (1−β₂)gₜ²</text>
+<text font-size="14" x="362" y="292">second moment (scale memory)</text>
+<line marker-end="url(#arrowAdam)" stroke="#172033" stroke-width="2.5" x1="530" x2="660" y1="90" y2="90"></line>
+<line marker-end="url(#arrowAdam)" stroke="#172033" stroke-width="2.5" x1="530" x2="660" y1="275" y2="275"></line>
+<rect fill="#eefaf5" height="70" rx="8" stroke="#0b6b4b" stroke-width="2" width="120" x="670" y="55"></rect><text font-size="16" font-weight="700" x="694" y="84">m̂ₜ</text><text font-size="13" x="680" y="107">bias corrected</text>
+<rect fill="#eefaf5" height="70" rx="8" stroke="#0b6b4b" stroke-width="2" width="120" x="670" y="240"></rect><text font-size="16" font-weight="700" x="694" y="270">v̂ₜ</text><text font-size="13" x="680" y="293">bias corrected</text>
+<line marker-end="url(#arrowAdam)" stroke="#172033" stroke-width="2.5" x1="790" x2="875" y1="90" y2="165"></line>
+<line marker-end="url(#arrowAdam)" stroke="#172033" stroke-width="2.5" x1="790" x2="875" y1="275" y2="205"></line>
+<rect fill="#eef4ff" height="55" rx="8" stroke="#174ea6" stroke-width="2" width="145" x="775" y="155"></rect>
+<text font-size="16" font-weight="700" x="792" y="188">η m̂ₜ / (√v̂ₜ+ε)</text>
+</svg>
+<div class="equation-caption"><strong>Equation reflected:</strong> Adam is best remembered as <span class="mini-eq">momentum-like direction</span> + <span class="mini-eq">RMSProp-like scaling</span> + <span class="mini-eq">bias correction</span>. It is not just "automatic SGD"; it carries optimizer state.</div>
+</figure>
+<label class="unit-complete"><input class="completeBox" data-id="16" type="checkbox"/> Mark Unit 16 complete</label>
+</section>
+<section data-unit="17" id="u17">
+<h2>17. AdamW and choosing among optimizers</h2>
+<div class="objectives"><strong>Goal:</strong> distinguish optimizer mechanics from weight-decay regularization.</div>
+<p>In ordinary SGD, adding an L2 gradient term and applying multiplicative weight decay are closely related under common conventions. In adaptive optimizers, placing λθ inside the gradient causes the adaptive denominator to rescale the regularization contribution coordinate by coordinate.</p>
+<div class="math">AdamW idea: first compute the Adam-style adaptive gradient step,<br/>then apply weight decay directly to θ as a separate operation.</div>
+<div aria-label="Optimizer comparison table" class="table-scroll" role="region" tabindex="0">
+<table>
+<caption>What each optimizer remembers</caption>
+<tr><th>Optimizer</th><th>State per parameter</th><th>Main idea</th><th>Common caution</th></tr>
+<tr><td>SGD</td><td>none</td><td>direct noisy gradient step</td><td>learning-rate sensitive</td></tr>
+<tr><td>Momentum</td><td>velocity</td><td>smooth/accelerate direction</td><td>large μ and η can overshoot</td></tr>
+<tr><td>AdaGrad</td><td>cumulative g²</td><td>coordinate-wise decay</td><td>effective rate may vanish</td></tr>
+<tr><td>RMSProp</td><td>EMA of g²</td><td>coordinate-wise recent scaling</td><td>still needs η tuning</td></tr>
+<tr><td>Adam</td><td>EMA of g and g²</td><td>momentum + adaptive scaling</td><td>not universally best</td></tr>
+<tr><td>AdamW</td><td>Adam state + decay</td><td>decoupled weight decay</td><td>decay and η both require tuning</td></tr>
+</table>
+</div>
+<div class="key"><strong>Practical default thinking:</strong> for many modern models AdamW is a strong starting point; for some vision/classic supervised settings carefully tuned SGD with momentum remains competitive. The best choice depends on model, data, objective, batch size, schedule, and compute budget.</div>
+<figure class="static-diagram" id="adamwStaticDiagram">
+<h3>Static diagram: Adam versus AdamW</h3>
+<svg aria-labelledby="adamwTitle adamwDesc" role="img" viewbox="0 0 940 330">
+<title id="adamwTitle">Adam compared with AdamW decoupled weight decay</title>
+<desc id="adamwDesc">The left panel shows the regularization term lambda times theta entering the adaptive gradient path. The right panel shows AdamW first taking the adaptive step and then separately shrinking the parameter by weight decay.</desc>
+<line stroke="#c2cad6" stroke-width="2" x1="470" x2="470" y1="25" y2="300"></line>
+<text font-size="20" font-weight="700" x="165" y="38">Adam with L2 inside gradient</text>
+<text font-size="20" font-weight="700" x="635" y="38">AdamW (decoupled decay)</text>
+<!-- left -->
+<rect fill="#eef4ff" height="48" rx="8" stroke="#174ea6" stroke-width="2" width="110" x="65" y="90"></rect><text font-size="17" font-weight="700" x="106" y="119">gₜ</text>
+<rect fill="#fff7e8" height="48" rx="8" stroke="#7a4308" stroke-width="2" width="110" x="65" y="170"></rect><text font-size="17" font-weight="700" x="89" y="199">λ θₜ</text>
+<line stroke="#172033" stroke-width="2.5" x1="175" x2="255" y1="114" y2="114"></line>
+<line stroke="#172033" stroke-width="2.5" x1="175" x2="255" y1="194" y2="138"></line>
+<rect fill="#f7f1ff" height="50" rx="8" stroke="#65419a" stroke-width="2" width="120" x="255" y="104"></rect><text font-size="17" font-weight="700" x="290" y="134">Adam state</text>
+<text font-size="14" x="105" y="255">decay term is mixed into the adaptive denominator</text>
+<!-- right -->
+<rect fill="#eef4ff" height="48" rx="8" stroke="#174ea6" stroke-width="2" width="110" x="560" y="90"></rect><text font-size="17" font-weight="700" x="601" y="119">gₜ</text>
+<line stroke="#172033" stroke-width="2.5" x1="670" x2="760" y1="114" y2="114"></line>
+<rect fill="#f7f1ff" height="48" rx="8" stroke="#65419a" stroke-width="2" width="120" x="760" y="90"></rect><text font-size="17" font-weight="700" x="795" y="119">Adam step</text>
+<line stroke="#172033" stroke-width="2.5" x1="820" x2="820" y1="138" y2="185"></line>
+<rect fill="#eefaf5" height="55" rx="8" stroke="#0b6b4b" stroke-width="2" width="170" x="735" y="185"></rect><text font-size="17" font-weight="700" x="764" y="215">then apply −ηλθₜ</text>
+<text font-size="14" x="607" y="255">adaptive gradient update and weight decay are separate</text>
+</svg>
+<div class="equation-caption"><strong>Interpretation:</strong> AdamW keeps the adaptive gradient logic and the weight-decay logic conceptually distinct. That is why it is called <em>decoupled</em> weight decay.</div>
+</figure>
+<label class="unit-complete"><input class="completeBox" data-id="17" type="checkbox"/> Mark Unit 17 complete</label>
+</section>
+<section data-unit="18" id="u18">
+<h2>18. Gradient clipping: a safety valve for very large gradients</h2>
+<div class="objectives"><strong>Goal:</strong> separate clipping from optimization and regularization.</div>
+<p>Gradient clipping modifies the gradient <em>before</em> the optimizer uses it. A common rule clips the global norm:</p>
+<div class="math">if ||g||₂ &gt; c,   g_clipped = c · g / ||g||₂</div>
+<figure class="static-diagram" id="clippingDiagram">
+<h3>Static diagram: global-norm clipping preserves direction, limits magnitude</h3>
+<svg aria-labelledby="clipTitle clipDesc" role="img" viewbox="0 0 920 300">
+<title id="clipTitle">Gradient norm clipping geometry</title>
+<desc id="clipDesc">A long gradient vector extends outside a circular maximum-norm boundary. The clipped vector lies on the same ray but ends on the boundary, illustrating preserved direction and reduced magnitude.</desc>
+<defs>
+<marker id="arrowClip" markerheight="10" markerwidth="10" orient="auto" refx="9" refy="3"><path d="M0,0 L0,6 L9,3 z" fill="#172033"></path></marker>
+</defs>
+<circle cx="340" cy="155" fill="none" r="95" stroke="#174ea6" stroke-dasharray="8 6" stroke-width="3"></circle>
+<text font-size="15" x="262" y="52">max-norm boundary ||g|| = c</text>
+<circle cx="340" cy="155" fill="#172033" r="6"></circle>
+<line marker-end="url(#arrowClip)" stroke="#9d1717" stroke-width="5" x1="340" x2="625" y1="155" y2="65"></line>
+<text font-size="16" font-weight="700" x="555" y="48">original gradient</text>
+<line marker-end="url(#arrowClip)" stroke="#0b6b4b" stroke-width="6" x1="340" x2="430" y1="155" y2="127"></line>
+<text font-size="16" font-weight="700" x="410" y="112">clipped gradient</text>
+<text font-size="16" x="515" y="225">same direction</text>
+<text font-size="16" x="515" y="250">smaller magnitude</text>
+</svg>
+<figcaption class="diagram-note">Global-norm clipping rescales the whole gradient vector when its norm exceeds the threshold. Element-wise clipping is a different operation and can change direction.</figcaption>
+</figure>
+<div class="grid2 interactive-only">
+<div><label for="clipVec">Gradient vector</label><input id="clipVec" type="text" value="3,4"/></div>
+<div><label for="clipC">Max norm c</label><input id="clipC" min=".0001" step=".1" type="number" value="2"/></div>
+</div>
+<button onclick="clipDemo()" type="button">Clip gradient</button>
+<div class="output" id="clipOut"></div>
+<div class="warning"><strong>Clipping is not a cure for every training problem.</strong> Persistent clipping can hide an excessively high learning rate, poor initialization, numerical instability, or exploding-gradient dynamics. Diagnose the cause.</div>
+<label class="unit-complete"><input class="completeBox" data-id="18" type="checkbox"/> Mark Unit 18 complete</label>
+</section>
+<section class="checkpoint" id="cpC">
+<h2>Checkpoint C — Adaptive optimizers and stability</h2>
+<div id="cpCQuestions"></div>
+<button onclick="gradeCheckpoint('C')" type="button">Grade Checkpoint C</button>
+<div aria-live="polite" class="output" id="cpCResult"></div>
+</section>
+<section data-unit="19" id="u19">
+<h2>19. Optimization diagnosis studio</h2>
+<div class="objectives"><strong>Goal:</strong> choose interventions from evidence rather than optimizer fashion.</div>
+<div class="grid3 interactive-only">
+<div><label for="diagLoss">Training-loss behavior</label><select id="diagLoss"><option value="slow">Decreases very slowly</option><option value="osc">Oscillates strongly</option><option value="div">Diverges / NaN</option><option value="plateau">Plateaus early</option><option value="good">Decreases smoothly</option></select></div>
+<div><label for="diagGrad">Gradient behavior</label><select id="diagGrad"><option value="normal">Moderate</option><option value="tiny">Very small</option><option value="huge">Very large</option><option value="noisy">Very noisy across batches</option></select></div>
+<div><label for="diagBatch">Batch situation</label><select id="diagBatch"><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option></select></div>
+</div>
+<div class="grid2 interactive-only">
+<div><label for="diagOpt">Current optimizer</label><select id="diagOpt"><option value="sgd">SGD</option><option value="momentum">SGD + momentum</option><option value="rms">RMSProp</option><option value="adam">Adam/AdamW</option></select></div>
+<div><label for="diagScale">Inputs standardized?</label><select id="diagScale"><option value="yes">Yes / mostly</option><option value="no">No / unknown</option></select></div>
+</div>
+<button onclick="diagnose()" type="button">Generate diagnostic reasoning</button>
+<div class="output" id="diagOut"></div>
+<div class="takeaway"><strong>Workflow:</strong> verify data/loss → inspect gradient scale → inspect learning rate → inspect initialization/input scale → consider momentum/adaptive scaling → consider schedule/clipping only for an observed need.</div>
+<figure class="static-diagram" id="diagnosisStaticSummary">
+<h3>Static diagram: symptom → likely cause → first intervention</h3>
+<svg aria-labelledby="diagSummaryTitle diagSummaryDesc" role="img" viewbox="0 0 940 390">
+<title id="diagSummaryTitle">Optimization symptom table as a visual pipeline</title>
+<desc id="diagSummaryDesc">Rows connect common symptoms such as divergence, oscillation, tiny gradients, and slow descent to likely causes and to first interventions.</desc>
+<rect fill="#eef4ff" height="50" stroke="#174ea6" stroke-width="2" width="260" x="30" y="30"></rect><text font-size="18" font-weight="700" x="122" y="61">Symptom</text>
+<rect fill="#fff7e8" height="50" stroke="#7a4308" stroke-width="2" width="310" x="290" y="30"></rect><text font-size="18" font-weight="700" x="401" y="61">Likely cause</text>
+<rect fill="#eefaf5" height="50" stroke="#0b6b4b" stroke-width="2" width="310" x="600" y="30"></rect><text font-size="18" font-weight="700" x="688" y="61">First intervention</text>
+<g font-size="14">
+<rect fill="#fff" height="58" stroke="#7a8799" width="260" x="30" y="90"></rect><text x="48" y="118">Loss diverges / NaN</text><text x="48" y="137">updates explode</text>
+<rect fill="#fff" height="58" stroke="#7a8799" width="310" x="290" y="90"></rect><text x="308" y="118">η too large, numerical instability,</text><text x="308" y="137">bad initialization, huge gradients</text>
+<rect fill="#fff" height="58" stroke="#7a8799" width="310" x="600" y="90"></rect><text x="618" y="118">reduce η; inspect initialization;</text><text x="618" y="137">consider clipping</text>
+<rect fill="#fff" height="58" stroke="#7a8799" width="260" x="30" y="148"></rect><text x="48" y="176">Strong oscillation</text><text x="48" y="195">around a valley</text>
+<rect fill="#fff" height="58" stroke="#7a8799" width="310" x="290" y="148"></rect><text x="308" y="176">poor conditioning, η too high,</text><text x="308" y="195">cross-valley overshoot</text>
+<rect fill="#fff" height="58" stroke="#7a8799" width="310" x="600" y="148"></rect><text x="618" y="176">reduce η; standardize inputs;</text><text x="618" y="195">use momentum</text>
+<rect fill="#fff" height="58" stroke="#7a8799" width="260" x="30" y="206"></rect><text x="48" y="234">Plateau / tiny gradients</text><text x="48" y="253">very slow improvement</text>
+<rect fill="#fff" height="58" stroke="#7a8799" width="310" x="290" y="206"></rect><text x="308" y="234">saturation, poor initialization,</text><text x="308" y="253">flat region, bad scale</text>
+<rect fill="#fff" height="58" stroke="#7a8799" width="310" x="600" y="206"></rect><text x="618" y="234">revisit initialization, inputs,</text><text x="618" y="253">activations, normalization</text>
+<rect fill="#fff" height="58" stroke="#7a8799" width="260" x="30" y="264"></rect><text x="48" y="292">Slow but stable descent</text><text x="48" y="311">training works, just slowly</text>
+<rect fill="#fff" height="58" stroke="#7a8799" width="310" x="290" y="264"></rect><text x="308" y="292">η too small, weak schedule,</text><text x="308" y="311">noisy direction updates</text>
+<rect fill="#fff" height="58" stroke="#7a8799" width="310" x="600" y="264"></rect><text x="618" y="292">increase η carefully; try</text><text x="618" y="311">momentum or Adam-family baseline</text>
+</g>
+</svg>
+<div class="equation-caption"><strong>Interpretation:</strong> the same training curve can arise from different mechanisms. Combine the observed loss pattern with gradient magnitude, update size, and data/initialization context before changing optimizers.</div>
+</figure>
+<label class="unit-complete"><input class="completeBox" data-id="19" type="checkbox"/> Mark Unit 19 complete</label>
+</section>
+<section data-unit="20" id="u20">
+<h2>20. How to choose an optimizer — and compare them on one common problem</h2>
+<div class="objectives"><strong>Goal:</strong> choose an optimizer from the structure of the problem rather than from popularity, then compare several optimizers under the same controlled simulation.</div>
+<div class="warning"><strong>Important interpretation rule:</strong> there is no universally best optimizer. A fair comparison requires the same objective, starting point, number of steps, gradient information, and evaluation metric. Hyperparameters also matter greatly, so this simulation is a <strong>teaching comparison</strong>, not a claim that one optimizer always wins.</div>
+<h3>A practical selection strategy</h3>
+<div class="optimizer-guide">
+<div class="card">
+<h4>Start with the problem geometry</h4>
+<ul>
+<li><strong>Well-conditioned, simple objective:</strong> plain SGD can be sufficient and is easy to reason about.</li>
+<li><strong>Narrow ravines / oscillation across steep directions:</strong> Momentum or Nesterov is a strong first choice.</li>
+<li><strong>Very different gradient scales across parameters:</strong> RMSProp or Adam-family methods can adapt coordinate-wise.</li>
+<li><strong>Sparse / infrequent features:</strong> AdaGrad can be useful because rarely updated coordinates retain larger effective steps.</li>
+</ul>
+</div>
+<div class="card">
+<h4>Then inspect training behavior</h4>
+<ul>
+<li><strong>Loss decreases smoothly but too slowly:</strong> increase the learning rate carefully, add momentum, or use a better schedule.</li>
+<li><strong>Loss oscillates strongly:</strong> reduce the learning rate; momentum may help if oscillation comes from a ravine.</li>
+<li><strong>Gradient scale varies wildly:</strong> try RMSProp/Adam/AdamW.</li>
+<li><strong>Gradients explode:</strong> first diagnose initialization/numerics; gradient clipping may be appropriate regardless of optimizer.</li>
+</ul>
+</div>
+<div class="card">
+<h4>Consider the model family and training regime</h4>
+<ul>
+<li><strong>Large modern deep models:</strong> AdamW is a common, strong baseline because it combines adaptive scaling with decoupled weight decay.</li>
+<li><strong>Classic vision / some supervised models:</strong> carefully tuned SGD + momentum can remain highly competitive.</li>
+<li><strong>Small deterministic full-batch problems:</strong> RPROP can illustrate sign-based adaptation, but it is less appropriate for noisy minibatch gradients.</li>
+</ul>
+</div>
+<div class="card">
+<h4>Finally tune the optimizer, not only its name</h4>
+<ul>
+<li>learning rate and schedule;</li>
+<li>momentum / β₁ / β₂ / ρ;</li>
+<li>batch size;</li>
+<li>weight decay if used;</li>
+<li>gradient clipping if justified;</li>
+<li>initialization and input scaling.</li>
+</ul>
+</div>
+</div>
+<div class="key"><strong>Suggested teaching workflow:</strong> establish SGD as the baseline → add Momentum/Nesterov for directional memory → use AdaGrad/RMSProp for coordinate-wise scaling → use Adam for both first- and second-moment memory → use AdamW when decoupled weight decay is desired.</div>
+<h3>Static optimizer-selection decision map</h3>
+<figure class="static-diagram" id="optimizerSelectionDiagram">
+<svg aria-labelledby="selectTitle selectDesc" role="img" viewbox="0 0 960 560">
+<title id="selectTitle">Decision map for selecting a neural-network optimizer</title>
+<desc id="selectDesc">A flowchart starts from training behavior and problem structure. Stable simple problems point toward SGD. Ravine-like oscillation points toward momentum or Nesterov. Unequal coordinate scales point toward RMSProp or Adam. Sparse features point toward AdaGrad. Modern deep models with weight decay point toward AdamW.</desc>
+<defs>
+<marker id="arrowSel" markerheight="10" markerwidth="10" orient="auto" refx="9" refy="3"><path d="M0,0 L0,6 L9,3 z" fill="#172033"></path></marker>
+</defs>
+<rect fill="#eef4ff" height="58" rx="10" stroke="#174ea6" stroke-width="2" width="240" x="360" y="20"></rect>
+<text font-size="19" font-weight="700" x="402" y="54">What is the main issue?</text>
+<rect fill="#fff" height="70" rx="10" stroke="#526176" stroke-width="2" width="190" x="40" y="130"></rect>
+<text font-size="16" font-weight="700" x="70" y="157">Stable, simple</text><text font-size="14" x="66" y="180">baseline problem</text>
+<rect fill="#f7f1ff" height="70" rx="10" stroke="#65419a" stroke-width="2" width="190" x="275" y="130"></rect>
+<text font-size="16" font-weight="700" x="305" y="157">Ravine / zig-zag</text><text font-size="14" x="309" y="180">direction memory helps</text>
+<rect fill="#fff7e8" height="70" rx="10" stroke="#7a4308" stroke-width="2" width="190" x="510" y="130"></rect>
+<text font-size="16" font-weight="700" x="540" y="157">Unequal scales</text><text font-size="14" x="535" y="180">per-coordinate adaptation</text>
+<rect fill="#eefaf5" height="70" rx="10" stroke="#0b6b4b" stroke-width="2" width="175" x="745" y="130"></rect>
+<text font-size="16" font-weight="700" x="783" y="157">Sparse features</text><text font-size="14" x="768" y="180">rare coordinates</text>
+<line marker-end="url(#arrowSel)" stroke="#172033" stroke-width="2" x1="480" x2="135" y1="78" y2="130"></line>
+<line marker-end="url(#arrowSel)" stroke="#172033" stroke-width="2" x1="480" x2="370" y1="78" y2="130"></line>
+<line marker-end="url(#arrowSel)" stroke="#172033" stroke-width="2" x1="480" x2="605" y1="78" y2="130"></line>
+<line marker-end="url(#arrowSel)" stroke="#172033" stroke-width="2" x1="480" x2="830" y1="78" y2="130"></line>
+<rect fill="#eef4ff" height="58" rx="10" stroke="#174ea6" stroke-width="2" width="160" x="55" y="270"></rect><text font-size="18" font-weight="700" x="105" y="305">SGD</text>
+<rect fill="#f7f1ff" height="58" rx="10" stroke="#65419a" stroke-width="2" width="180" x="280" y="270"></rect><text font-size="18" font-weight="700" x="304" y="305">Momentum / NAG</text>
+<rect fill="#fff7e8" height="58" rx="10" stroke="#7a4308" stroke-width="2" width="180" x="520" y="270"></rect><text font-size="18" font-weight="700" x="555" y="305">RMSProp / Adam</text>
+<rect fill="#eefaf5" height="58" rx="10" stroke="#0b6b4b" stroke-width="2" width="160" x="755" y="270"></rect><text font-size="18" font-weight="700" x="803" y="305">AdaGrad</text>
+<line marker-end="url(#arrowSel)" stroke="#172033" stroke-width="2" x1="135" x2="135" y1="200" y2="270"></line>
+<line marker-end="url(#arrowSel)" stroke="#172033" stroke-width="2" x1="370" x2="370" y1="200" y2="270"></line>
+<line marker-end="url(#arrowSel)" stroke="#172033" stroke-width="2" x1="605" x2="605" y1="200" y2="270"></line>
+<line marker-end="url(#arrowSel)" stroke="#172033" stroke-width="2" x1="830" x2="830" y1="200" y2="270"></line>
+<rect fill="#eefaf5" height="78" rx="10" stroke="#0b6b4b" stroke-width="2" width="330" x="315" y="405"></rect>
+<text font-size="17" font-weight="700" x="350" y="435">Modern deep model + weight decay?</text>
+<text font-size="20" font-weight="700" x="400" y="462">AdamW is a strong baseline</text>
+<line marker-end="url(#arrowSel)" stroke="#172033" stroke-width="2" x1="605" x2="520" y1="328" y2="405"></line>
+<text font-size="15" x="55" y="530">Always tune η and schedule; optimizer choice does not replace diagnosis.</text>
+</svg>
+<figcaption class="diagram-note">This map is a starting heuristic, not a theorem. The final choice should be validated on the actual problem using controlled experiments.</figcaption>
+</figure>
+<h3>One common simulation: select one, several, or all optimizers</h3>
+<p>To compare algorithms fairly, every optimizer below starts from the same point on the same objective:</p>
+<div class="math">L(w₁,w₂) = ½(a w₁² + b w₂²),   with b &gt; a</div>
+<p>The gradient is:</p>
+<div class="math">g = [a w₁, b w₂]ᵀ</div>
+<p>This deliberately creates a narrow ravine. It lets us see three optimizer behaviors in one place: <strong>direction memory</strong>, <strong>coordinate-wise scaling</strong>, and <strong>interaction with a global learning rate</strong>.</p>
+<div class="warning"><strong>Fair-comparison note:</strong> the same numerical learning rate is not equally optimal for every optimizer. The defaults below are selected only to make the qualitative differences visible. Use the result to understand behavior, not to rank optimizers universally.</div>
+<div class="grid3 interactive-only">
+<div>
+<label for="racePreset">Problem preset</label>
+<select id="racePreset">
+<option selected="" value="ravine">Narrow ravine — deterministic</option>
+<option value="well">Well-conditioned bowl</option>
+<option value="noisy">Noisy ravine — minibatch-like</option>
+<option value="extreme">Extreme curvature</option>
+</select>
+</div>
+<div>
+<label for="raceSteps">Simulation steps</label>
+<input id="raceSteps" max="200" min="5" type="number" value="45"/>
+</div>
+<div>
+<label for="raceSpeed">Playback speed</label>
+<select id="raceSpeed">
+<option value="650">Slow</option>
+<option selected="" value="350">Medium</option>
+<option value="160">Fast</option>
+</select>
+</div>
+</div>
+<h4>Choose optimizers to compare</h4>
+<div class="optimizer-picker interactive-only" id="optimizerPicker">
+<label class="optimizer-choice"><input checked="" class="raceOpt" type="checkbox" value="SGD"/> SGD</label>
+<label class="optimizer-choice"><input checked="" class="raceOpt" type="checkbox" value="Momentum"/> Momentum</label>
+<label class="optimizer-choice"><input checked="" class="raceOpt" type="checkbox" value="NAG"/> Nesterov (NAG)</label>
+<label class="optimizer-choice"><input checked="" class="raceOpt" type="checkbox" value="RPROP"/> RPROP</label>
+<label class="optimizer-choice"><input checked="" class="raceOpt" type="checkbox" value="AdaGrad"/> AdaGrad</label>
+<label class="optimizer-choice"><input checked="" class="raceOpt" type="checkbox" value="RMSProp"/> RMSProp</label>
+<label class="optimizer-choice"><input checked="" class="raceOpt" type="checkbox" value="Adadelta"/> Adadelta</label>
+<label class="optimizer-choice"><input checked="" class="raceOpt" type="checkbox" value="Adam"/> Adam</label>
+<label class="optimizer-choice"><input checked="" class="raceOpt" type="checkbox" value="AdamW"/> AdamW</label>
+</div>
+<div class="race-controls interactive-only">
+<button id="selectAllOptimizers" type="button">Select all</button>
+<button id="clearOptimizers" type="button">Clear all</button>
+<button id="coreOptimizers" type="button">Core comparison</button>
+<label style="display:inline-flex;gap:.4rem;align-items:center;font-weight:700">
+<input checked="" id="raceAutoRun" type="checkbox"/> Re-run automatically when settings change
+  </label>
+</div>
+<div class="sim-grid interactive-only">
+<div><label for="raceA">a — shallow curvature</label><input id="raceA" min=".001" step=".1" type="number" value="1"/></div>
+<div><label for="raceB">b — steep curvature</label><input id="raceB" min=".001" step=".5" type="number" value="20"/></div>
+<div><label for="raceNoise">Gradient noise σ</label><input id="raceNoise" max="5" min="0" step=".02" type="number" value="0"/></div>
+<div><label for="raceLr">Base learning rate η</label><input id="raceLr" min=".000001" step=".005" type="number" value=".05"/></div>
+</div>
+<div class="sim-grid interactive-only">
+<div><label for="raceX1">Starting w₁</label><input id="raceX1" step=".5" type="number" value="4"/></div>
+<div><label for="raceX2">Starting w₂</label><input id="raceX2" step=".5" type="number" value="4"/></div>
+<div><label for="raceDecay">AdamW weight decay λ</label><input id="raceDecay" min="0" step=".001" type="number" value="0"/></div>
+<div><label for="raceRpropStep">RPROP initial step Δ₀</label><input id="raceRpropStep" min=".000001" step=".01" type="number" value=".10"/></div>
+</div>
+<div class="race-controls interactive-only">
+<button class="primary" id="runSelectedRace" type="button">Run selected optimizers</button>
+<button id="racePrev" type="button">← Previous step</button>
+<button id="racePlay" type="button">▶ Play</button>
+<button id="raceNext" type="button">Next step →</button>
+<button id="resetOptimizerRaceBtn" type="button">Reset</button>
+</div>
+<div class="timeline-box">
+<label for="raceTimeline">Simulation time: step <span id="raceStepLabel">0</span></label>
+<input id="raceTimeline" max="45" min="0" step="1" type="range" value="45"/>
+<div class="small">Drag the slider backward to inspect how the optimizers separate over time, or press Play to animate the trajectories.</div>
+</div>
+<div aria-label="Selected optimizer trajectory legend" class="legend-list" id="dynamicRaceLegend"></div>
+<figure class="figure-card">
+<div class="figure-title">Selected optimizer trajectories on one common contour map</div>
+<div class="svg-wrap">
+<svg aria-labelledby="raceTitle raceDesc" id="raceSvg" role="img" viewbox="0 0 760 520">
+<title id="raceTitle">Selected optimizer trajectories on an ill-conditioned quadratic loss</title>
+<desc id="raceDesc">Selected optimizer trajectories start from the same point and move across elongated loss contours toward the minimum. Equivalent numerical results are provided below.</desc>
+<rect fill="#fff" height="400" stroke="#7a8799" width="620" x="60" y="35"></rect>
+<g fill="none" id="raceContours" stroke="#a9b6c6" stroke-width="2"></g>
+<line stroke="#d1d8e2" x1="370" x2="370" y1="25" y2="450"></line>
+<line stroke="#d1d8e2" x1="45" x2="695" y1="235" y2="235"></line>
+<g id="racePaths"></g>
+<g id="raceCurrentPoints"></g>
+<circle cx="370" cy="235" fill="#172033" r="7"></circle>
+<text font-size="13" x="382" y="226">minimum</text>
+<text font-size="14" x="640" y="480">w₁</text>
+<text font-size="14" x="20" y="45">w₂</text>
+</svg>
+</div>
+<figcaption>Every selected optimizer uses the same objective and initial point. Line style, color, labels, numerical tables, and textual interpretations provide redundant cues.</figcaption>
+</figure>
+<div aria-live="polite" class="output" id="raceInterpretation"></div>
+<div class="inspector">
+<h4>Optimizer inspector</h4>
+<div class="grid2 interactive-only">
+<div>
+<label for="raceInspect">Inspect selected optimizer</label>
+<select id="raceInspect"></select>
+</div>
+<div>
+<label for="raceMetric">Comparison metric</label>
+<select id="raceMetric">
+<option value="loss">Current loss</option>
+<option value="distance">Distance to minimum</option>
+<option value="path">Path length traveled</option>
+</select>
+</div>
+</div>
+<div id="raceInspectorText"></div>
+</div>
+<div aria-label="Selected optimizer simulation results" class="table-scroll" role="region" tabindex="0">
+<table id="raceTable">
+<caption>Selected optimizer results at the current simulation step</caption>
+<thead>
+<tr><th>Optimizer</th><th>Current loss</th><th>Current (w₁,w₂)</th><th>Distance to minimum</th><th>Path length</th><th>Mechanism</th></tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+<div class="grid2">
+<div class="card">
+<h4>Mechanism categories</h4>
+<ul>
+<li><strong>SGD:</strong> no optimizer history.</li>
+<li><strong>Momentum / NAG:</strong> directional memory.</li>
+<li><strong>RPROP:</strong> sign-based per-coordinate step sizes; best understood with deterministic gradients.</li>
+<li><strong>AdaGrad / RMSProp:</strong> coordinate-wise scale adaptation.</li>
+</ul>
+</div>
+<div class="card">
+<h4>Combined adaptive methods</h4>
+<ul>
+<li><strong>Adadelta:</strong> gradient-history plus update-history scaling.</li>
+<li><strong>Adam:</strong> first-moment direction plus second-moment scale.</li>
+<li><strong>AdamW:</strong> Adam update plus decoupled weight decay.</li>
+<li><strong>Select all:</strong> useful for overview; select 2–4 algorithms for easier visual comparison.</li>
+</ul>
+</div>
+</div>
+
+
+
+
+
+
+
+
+
+<details class="worked">
+<summary>Why this interactive comparison does not prove a universal winner</summary>
+<p>A toy quadratic isolates optimization geometry. Real neural networks have changing curvature, stochastic minibatches, nonstationary gradient scales, normalization layers, nonconvexity, regularization, and parameter groups. An optimizer that looks best here may not be best on a real network. Use the simulation to understand <strong>mechanisms</strong>, then validate choices empirically.</p>
+</details>
+<label class="unit-complete"><input class="completeBox" data-id="20" type="checkbox"/> Mark Unit 20 complete</label>
+</section>
+<section id="code">
+<h2>Code mapping: connect equations to implementation</h2>
+<div class="warning"><strong>Self-contained tutorial note:</strong> all explanations and code are contained in this HTML. Running the snippets requires a Python environment and the indicated numerical/deep-learning library; this page does not download or execute Python packages.</div>
+<h3>Minimal NumPy-style gradient descent</h3>
+<pre aria-label="Gradient descent pseudocode" class="codeblock" role="region" tabindex="0"><code>for step in range(num_steps):
+    loss = forward(x, y, params)
+    grads = backward(loss, params)   # backprop computes gradients
+    for p, g in zip(params, grads):
+        p -= lr * g                  # optimizer update</code></pre>
+<h3>Momentum</h3>
+<pre aria-label="Momentum pseudocode" class="codeblock" role="region" tabindex="0"><code>v = mu * v - lr * grad
+param += v</code></pre>
+<h3>PyTorch-style optimizers and schedules</h3>
+<pre aria-label="PyTorch optimizer code" class="codeblock" role="region" tabindex="0"><code>optimizer = torch.optim.SGD(model.parameters(), lr=0.1, momentum=0.9)
+# or:
+optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=1e-2)
+
+for x, y in loader:
+    optimizer.zero_grad()
+    loss = loss_fn(model(x), y)
+    loss.backward()
+    torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)  # optional
+    optimizer.step()</code></pre>
+<div class="key"><strong>Order matters:</strong> zero old gradients → forward → loss → backward → optional gradient transformation such as clipping → optimizer step → schedule step according to the scheduler's documented convention.</div>
+</section>
+<section id="mastery">
+<h2>Final mastery check</h2>
+<p>Suggested target: <strong>12/15</strong> before moving on.</p>
+<div class="scorecard"><strong>Score:</strong> <span class="big" id="masteryScore">0 / 15</span></div>
+<div id="masteryQuestions"></div>
+</section>
+<section id="summary">
+<h2>Chapter synthesis</h2>
+<div aria-label="Optimization chapter summary table" class="table-scroll" role="region" tabindex="0">
+<table>
+<caption>Optimization concepts in one view</caption>
+<tr><th>Concept</th><th>What it solves</th><th>Core warning</th></tr>
+<tr><td>Learning rate</td><td>Controls step scale</td><td>Too small is slow; too large can diverge</td></tr>
+<tr><td>Minibatches</td><td>Hardware/statistical tradeoff</td><td>Introduce gradient noise</td></tr>
+<tr><td>Preprocessing</td><td>Improves conditioning</td><td>Fit preprocessing statistics on training data</td></tr>
+<tr><td>Initialization</td><td>Breaks symmetry; stabilizes signal scale</td><td>Wrong scale can saturate or explode</td></tr>
+<tr><td>Momentum</td><td>Accelerates consistent directions; damps oscillation</td><td>μ and η interact</td></tr>
+<tr><td>Nesterov</td><td>Look-ahead correction</td><td>Implementation conventions vary</td></tr>
+<tr><td>RPROP</td><td>Sign-based per-coordinate step size</td><td>Minibatch sign noise is problematic</td></tr>
+<tr><td>AdaGrad</td><td>Coordinate-wise adaptation</td><td>Accumulator never forgets</td></tr>
+<tr><td>RMSProp</td><td>Leaky second-moment scaling</td><td>Still needs learning-rate tuning</td></tr>
+<tr><td>Adam</td><td>Momentum + second-moment scaling</td><td>Bias correction and η matter</td></tr>
+<tr><td>AdamW</td><td>Adam with decoupled weight decay</td><td>Decay is a separate hyperparameter</td></tr>
+<tr><td>Schedules</td><td>Fast early search + precise late convergence</td><td>Decay too early can stall learning</td></tr>
+<tr><td>Clipping</td><td>Caps extreme gradients</td><td>Can mask deeper instability</td></tr>
+<tr><td>Optimizer selection</td><td>Match optimizer state to the observed problem geometry/noise</td><td>No optimizer is universally best; tune learning rate and schedule</td></tr></table>
+</div>
+</section>
+<section id="cheat">
+<h2>Printable cheat sheet</h2>
+<div class="grid2">
+<div class="card"><h3>Core updates</h3>
+<div class="math">GD: θ←θ−ηg<br/><br/>
+Momentum: v←μv−ηg; θ←θ+v<br/><br/>
+AdaGrad: s←s+g²; θ←θ−ηg/√(s+ε)<br/><br/>
+RMSProp: s←ρs+(1−ρ)g²; θ←θ−ηg/√(s+ε)</div></div>
+<div class="card"><h3>Adam</h3>
+<div class="math">m←β₁m+(1−β₁)g<br/>
+v←β₂v+(1−β₂)g²<br/>
+m̂=m/(1−β₁ᵗ)<br/>
+v̂=v/(1−β₂ᵗ)<br/>
+θ←θ−ηm̂/(√v̂+ε)</div></div>
+<div class="card"><h3>Diagnosis</h3><ul>
+<li>slow smooth loss → consider larger η / better conditioning / momentum;</li>
+<li>oscillation → lower η, improve scaling, momentum may help;</li>
+<li>divergence/NaN → lower η, inspect initialization/numerics, consider clipping;</li>
+<li>tiny early gradients → initialization/activation/depth issue;</li>
+<li>noisy late convergence → decay η or increase batch size if feasible.</li>
+</ul></div>
+<div class="card"><h3>Initialization</h3><div class="math">Xavier Var≈2/(fan_in+fan_out)<br/><br/>He Var≈2/fan_in</div>
+<p>Randomness breaks symmetry; scale stabilizes signal and gradient propagation.</p></div>
+</div>
+</section>
+<section id="glossary">
+<h2>Glossary</h2>
+<div class="glossary">
+<div class="card"><h3>Conditioning</h3><p>How differently the objective responds across parameter directions; poor conditioning creates elongated contours and inefficient global steps.</p></div>
+<div class="card"><h3>Learning rate</h3><p>The global scale applied to an optimizer's update.</p></div>
+<div class="card"><h3>Epoch</h3><p>One complete pass through the training dataset.</p></div>
+<div class="card"><h3>Minibatch</h3><p>A subset of training examples used to estimate a gradient for one update.</p></div>
+<div class="card"><h3>Velocity</h3><p>Momentum state that accumulates a decaying history of previous update directions.</p></div>
+<div class="card"><h3>Exponential moving average</h3><p>A weighted history in which older observations receive exponentially decreasing weight.</p></div>
+<div class="card"><h3>First moment</h3><p>In Adam terminology, the moving average of gradients.</p></div>
+<div class="card"><h3>Second moment</h3><p>A moving average of squared gradients, used as a scale estimate.</p></div>
+<div class="card"><h3>Bias correction</h3><p>Adam's correction for moving averages initialized at zero.</p></div>
+<div class="card"><h3>Preconditioning</h3><p>Rescaling coordinates so optimization steps are better balanced across directions.</p></div>
+<div class="card"><h3>Warmup</h3><p>A schedule that begins with small learning rates and increases toward a target rate before later decay.</p></div>
+<div class="card"><h3>Gradient clipping</h3><p>Limiting gradient magnitude before the optimizer update to reduce extreme steps.</p></div>
+<div class="card"><h3>Optimizer state</h3><p>Historical information stored by an optimizer, such as momentum velocity or moving averages of gradients and squared gradients.</p></div><div class="card"><h3>Optimizer selection</h3><p>Choosing an update rule based on problem geometry, gradient noise/scale, model family, regularization needs, and empirical validation.</p></div></div>
+</section>
+<section id="accessibility">
+<h2>Accessibility of this tutorial</h2>
+<p>This tutorial is <strong>designed to support WCAG 2.1 Level AA accessibility practices</strong>. It is not a claim of formal certification. Before course deployment, run the normal institutional accessibility checker and perform keyboard-only and screen-reader spot checks.</p>
+<h3>Design measures included</h3>
+<ul>
+<li><strong>Semantic structure:</strong> landmarks, ordered headings, skip link, native tables, fieldsets/legends for quizzes, and descriptive control labels.</li>
+<li><strong>Keyboard operation:</strong> all interactive controls use native form elements or buttons; visible focus indicators are provided.</li>
+<li><strong>Non-text content:</strong> interactive SVGs include titles/descriptions and have equivalent numeric/text readouts.</li>
+<li><strong>Color independence:</strong> meaning is also communicated through text, line style, labels, and numeric output rather than color alone.</li>
+<li><strong>Reflow and text spacing:</strong> responsive layout works at narrow widths, text can be enlarged with the built-in controls, and equations wrap.</li>
+<li><strong>Motion:</strong> no essential animated motion; reduced-motion preferences are respected.</li>
+<li><strong>Status information:</strong> computed results use ordinary text regions and selected grading results are announced with appropriate live regions.</li>
+<li><strong>High contrast:</strong> a forced-colors mode is supported for meaningful borders and progress indicators.</li>
+<li><strong>Equivalent simulation output:</strong> the optimizer comparison includes labeled trajectories, a numerical table, step-by-step text interpretation, and an optimizer inspector, so conclusions do not depend on seeing the plot.</li></ul>
+<div class="warning"><strong>Known limit:</strong> a static numeric/text explanation will generally be more informative to a screen-reader user than a visual trajectory plot. Every interactive plot therefore includes an equivalent textual result.</div>
+</section>
+</main>
+</div>
+<footer style="max-width:1040px;margin:auto;padding:1rem 2rem 3rem;color:#526176">
+<p><strong>Optimization Algorithms for Neural Networks.</strong> Self-contained interactive course tutorial.</p>
+<p class="small">Designed to support WCAG 2.1 Level AA accessibility practices; use the normal institutional review process before publication.</p>
+</footer>
+<script>
+const STORE='optut:';
+const get=k=>{try{return localStorage.getItem(STORE+k)}catch(e){return null}};
+const put=(k,v)=>{try{localStorage.setItem(STORE+k,v)}catch(e){}};
+const el=id=>document.getElementById(id);
+const fmt=(x,d=4)=>Number(x).toFixed(d);
+const setText=(id,t)=>{const n=el(id);if(n)n.textContent=t};
+const setHTML=(id,h)=>{const n=el(id);if(n)n.innerHTML=h};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function updateConditioning(){
+ const r=+el('condSlider').value; setText('condLabel',r);
+ const g=el('ellipseGroup'); let s='';
+ [1,.78,.56,.34].forEach((k,i)=>{
+   const rx=205*k, ry=Math.max(14,205*k/Math.sqrt(r));
+   s+=`<ellipse cx="320" cy="155" rx="${rx}" ry="${ry}" stroke-width="${i===0?3:2}"/>`;
+ });
+ g.innerHTML=s;
+ setHTML('condOut',`Curvature ratio <strong>${r}:1</strong>. Larger ratios create a narrower valley: the stable step size is constrained by the steep direction while progress along the shallow direction can remain slow.`);
+ el('condDesc').textContent=`Loss contours with curvature ratio ${r} to 1. Larger ratios create increasingly elongated ellipses.`;
+}
+
+function gdDemo(){
+ let x=+el('gdStart').value, eta=+el('gdEta').value, steps=Math.max(1,Math.min(30,+el('gdSteps').value));
+ const xs=[x]; for(let i=0;i<steps;i++){x=x-eta*(2*x); xs.push(x); if(!Number.isFinite(x)||Math.abs(x)>1000)break;}
+ const status=Math.abs(x)<.01?'near the minimum':Math.abs(x)>Math.abs(xs[0])*2?'diverging or strongly overshooting':'still moving';
+ setHTML('gdOut',`Final x after ${xs.length-1} steps: <strong>${fmt(x,4)}</strong>. Behavior: <strong>${status}</strong>.<br>Sequence: ${xs.slice(0,12).map(v=>fmt(v,3)).join(' → ')}${xs.length>12?' …':''}`);
+ // draw parabola x in [-6,6], y normalized
+ let pts=[]; for(let i=0;i<=120;i++){const xv=-6+i*.1,y=xv*xv;pts.push(`${50+i/120*560},${235-y/36*190}`)}
+ el('gdCurve').setAttribute('d','M'+pts.join(' L'));
+ const mapX=v=>330+v/6*280, mapY=v=>235-Math.min(v*v,36)/36*190;
+ el('gdPoints').innerHTML=xs.slice(0,12).map((v,i)=>`<g><circle cx="${mapX(Math.max(-6,Math.min(6,v)))}" cy="${mapY(v)}" r="6" fill="#${i===0?'65419a':'174ea6'}" stroke="#172033"/><text x="${mapX(Math.max(-6,Math.min(6,v)))+7}" y="${mapY(v)-7}" font-size="11">${i}</text></g>`).join('');
+ el('gdDesc').textContent=`Gradient descent sequence on L(x)=x squared. Final x is ${fmt(x,3)} after ${xs.length-1} steps.`;
+}
+
+function batchDemo(){
+ const N=Math.max(1,+el('batchN').value),B=Math.max(1,+el('batchB').value),bytes=Math.max(1,+el('batchBytes').value);
+ const updates=Math.ceil(N/B),mem=B*bytes, mib=mem/1048576;
+ setHTML('batchOut',`Updates per epoch ≈ <strong>${updates}</strong>.<br>Illustrative working memory for batch-dependent values ≈ <strong>${fmt(mib,2)} MiB</strong> (${B}×${bytes.toLocaleString()} bytes).<br>A simple independent-sample intuition says gradient variance often falls roughly as batch averaging increases, but real hardware and data correlations make the tradeoff problem-specific.`);
+}
+
+function scheduleValues(type,base,E){
+ const arr=[]; const warm=Math.max(1,Math.round(.1*E));
+ for(let t=0;t<E;t++){let v=base;
+   if(type==='step')v=base*Math.pow(.5,Math.floor(t/(E/4)));
+   else if(type==='exp')v=base*Math.exp(-3*t/Math.max(1,E-1));
+   else if(type==='poly')v=base/Math.sqrt(1+5*t/Math.max(1,E-1));
+   else if(type==='cosine')v=.5*base*(1+Math.cos(Math.PI*t/Math.max(1,E-1)));
+   else if(type==='warmcos'){if(t<warm)v=base*(t+1)/warm; else {const q=(t-warm)/Math.max(1,E-warm-1);v=.5*base*(1+Math.cos(Math.PI*q));}}
+   arr.push(v);
+ } return arr;
+}
+function scheduleDemo(){
+ const type=el('schedType').value,base=Math.max(1e-9,+el('schedEta').value),E=Math.max(10,+el('schedEpochs').value);
+ const a=scheduleValues(type,base,E),max=Math.max(...a,base),pts=a.map((v,i)=>`${60+i/Math.max(1,E-1)*550},${250-v/max*205}`).join(' ');
+ el('schedLine').setAttribute('points',pts);
+ setHTML('schedOut',`Start: <strong>${fmt(a[0],5)}</strong> · midpoint: <strong>${fmt(a[Math.floor(E/2)],5)}</strong> · final: <strong>${fmt(a[E-1],5)}</strong>.`);
+ el('schedDesc').textContent=`${type} learning-rate schedule over ${E} epochs, from ${fmt(a[0],5)} to ${fmt(a[E-1],5)}.`;
+}
+function initDemo(){
+ const fi=Math.max(1,+el('fanIn').value),fo=Math.max(1,+el('fanOut').value),kind=el('initKind').value;
+ const variance=kind==='xavier'?2/(fi+fo):2/fi,sd=Math.sqrt(variance);
+ setHTML('initOut',`${kind==='xavier'?'Xavier':'He'} variance ≈ <strong>${fmt(variance,6)}</strong>; normal-distribution standard deviation ≈ <strong>${fmt(sd,6)}</strong>.`);
+}
+function momentumDemo(){
+ const mu=+el('momMu').value,eta=+el('momEta').value,g=+el('momGrad').value;setText('momMuLabel',fmt(mu,2));
+ let v=0,theta=0,rows=[];
+ for(let t=1;t<=8;t++){v=mu*v-eta*g;theta+=v;rows.push(`t${t}: v=${fmt(v,4)}, θ=${fmt(theta,4)}`)}
+ const eff=eta/(1-mu);
+ setHTML('momOut',rows.join('<br>')+`<br><br>Steady-gradient effective scale η/(1−μ) = <strong>${fmt(eff,4)}</strong>.`);
+}
+function nagDemo(){
+ const th=+el('nagTheta').value,v=+el('nagV').value,mu=+el('nagMu').value,eta=+el('nagEta').value;
+ const look=th+mu*v,g=2*look,vn=mu*v-eta*g,next=th+vn;
+ setHTML('nagOut',`Look-ahead θ̃ = ${fmt(th)} + ${fmt(mu)}(${fmt(v)}) = <strong>${fmt(look)}</strong>.<br>Gradient at look-ahead = 2θ̃ = <strong>${fmt(g)}</strong>.<br>New velocity = <strong>${fmt(vn)}</strong>; new θ = <strong>${fmt(next)}</strong>.`);
+}
+function parseSeq(id){return (el(id).value||'').split(',').map(x=>parseFloat(x.trim())).filter(Number.isFinite)}
+function rpropDemo(){
+ const gs=parseSeq('rpropSeq');let d=Math.max(1e-8,+el('rpropStep').value),prev=0,rows=[];
+ gs.forEach((g,i)=>{if(i>0){const p=g*prev;if(p>0)d=Math.min(50,d*1.2);else if(p<0)d=Math.max(1e-6,d*.5);} const upd=-Math.sign(g)*d;rows.push(`t${i+1}: g=${fmt(g,3)}, step=${fmt(d,5)}, Δw=${fmt(upd,5)}`);prev=g;});
+ setHTML('rpropOut',rows.length?rows.join('<br>'):'Enter at least one numeric gradient.');
+}
+function adagradDemo(){
+ const gs=parseSeq('adaSeq'),eta=+el('adaEta').value;let s=0,rows=[];
+ gs.forEach((g,i)=>{s+=g*g;const eff=eta/Math.sqrt(s+1e-8),upd=-eff*g;rows.push(`t${i+1}: s=${fmt(s,4)}, effective η=${fmt(eff,4)}, update=${fmt(upd,4)}`)});
+ setHTML('adaOut',rows.length?rows.join('<br>'):'Enter at least one numeric gradient.');
+}
+function rmsDemo(){
+ const gs=parseSeq('rmsSeq'),rho=+el('rmsRho').value,eta=+el('rmsEta').value;let s=0,rows=[];
+ gs.forEach((g,i)=>{s=rho*s+(1-rho)*g*g;const eff=eta/Math.sqrt(s+1e-8),upd=-eff*g;rows.push(`t${i+1}: s=${fmt(s,5)}, effective η=${fmt(eff,4)}, update=${fmt(upd,4)}`)});
+ setHTML('rmsOut',rows.length?rows.join('<br>'):'Enter at least one numeric gradient.');
+}
+function adamDemo(){
+ const g=+el('adamG').value,b1=+el('adamB1').value,b2=+el('adamB2').value,eta=+el('adamEta').value;let m=0,v=0,rows=[];
+ for(let t=1;t<=3;t++){m=b1*m+(1-b1)*g;v=b2*v+(1-b2)*g*g;const mh=m/(1-Math.pow(b1,t)),vh=v/(1-Math.pow(b2,t)),upd=-eta*mh/(Math.sqrt(vh)+1e-8);rows.push(`t${t}: m=${fmt(m,6)}, v=${fmt(v,8)}, m̂=${fmt(mh,5)}, v̂=${fmt(vh,5)}, update=${fmt(upd,6)}`)}
+ setHTML('adamOut',rows.join('<br>'));
+}
+function clipDemo(){
+ const g=parseSeq('clipVec'),c=Math.max(1e-9,+el('clipC').value);if(!g.length){setHTML('clipOut','Enter a numeric vector.');return}
+ const norm=Math.sqrt(g.reduce((s,x)=>s+x*x,0)),scale=norm>c?c/norm:1,cl=g.map(x=>x*scale);
+ setHTML('clipOut',`Original norm = <strong>${fmt(norm,4)}</strong>. Scale factor = <strong>${fmt(scale,4)}</strong>.<br>Clipped gradient = [<strong>${cl.map(x=>fmt(x,4)).join(', ')}</strong>] with norm ${fmt(Math.sqrt(cl.reduce((s,x)=>s+x*x,0)),4)}.`);
+}
+function diagnose(){
+ const loss=el('diagLoss').value,grad=el('diagGrad').value,batch=el('diagBatch').value,opt=el('diagOpt').value,scale=el('diagScale').value;const r=[];
+ if(scale==='no')r.push('Standardize/inspect input scales first; poor conditioning can make every optimizer harder to tune.');
+ if(loss==='osc')r.push('Strong oscillation suggests reducing the learning rate; momentum can help across a ravine only when its own coefficient is sensible.');
+ if(loss==='div')r.push('Divergence/NaN: reduce the learning rate, inspect numerical stability and initialization, then consider gradient clipping if gradients are genuinely exploding.');
+ if(loss==='slow')r.push('Slow but smooth decrease: consider a larger learning rate, better preprocessing, momentum, or an adaptive optimizer.');
+ if(loss==='plateau'&&grad==='tiny')r.push('Plateau + tiny gradients: inspect activation saturation, initialization, depth, and normalization before switching optimizers.');
+ if(grad==='huge')r.push('Very large gradients: inspect learning rate and initialization; norm clipping can provide a safety bound.');
+ if(grad==='noisy'&&batch==='small')r.push('Noisy gradients with a small batch: a somewhat larger batch or momentum/EMA-based optimizer may reduce variance.');
+ if(opt==='adam'&&loss==='good')r.push('Training is already smooth with Adam-family optimization; preserve the baseline and tune the schedule before changing optimizers.');
+ if(!r.length)r.push('No single dominant failure is identified. Compare controlled experiments with the same data split, initialization seed policy, and evaluation protocol.');
+ setHTML('diagOut','<strong>Diagnostic reasoning</strong><ul>'+r.map(x=>`<li>${x}</li>`).join('')+'</ul>');
+}
+
+const CHECKPOINTS={"A": [["What does backpropagation compute?", ["Gradients of the loss with respect to parameters", "The optimizer's learning rate", "The final parameter update itself"], 0, "Backpropagation computes gradients. The optimizer decides how to use them to update parameters."], ["On an elongated quadratic bowl, why can plain gradient descent zig-zag?", ["The gradient can be large across the steep direction and small along the shallow direction", "The loss has no gradient", "Every direction has identical curvature"], 0, "Different curvature across coordinates makes one global step size inefficient."], ["Which learning-rate symptom most strongly suggests the rate is too large?", ["Loss oscillates wildly or diverges", "Loss decreases steadily but very slowly", "Validation and training loss are identical"], 0, "Overshoot and divergence are classic high-learning-rate symptoms."], ["What does one epoch mean?", ["One complete pass through the training dataset", "One parameter only", "Exactly one minibatch"], 0, "An epoch is a full pass through all training examples."], ["Why center and scale inputs?", ["To improve conditioning and make optimization more balanced across coordinates", "To guarantee zero training loss", "To remove the need for nonlinear activations"], 0, "Feature scale strongly affects gradient geometry and useful step sizes."]], "B": [["What does momentum maintain in addition to parameters?", ["A velocity / exponentially weighted history of past updates or gradients", "A test set", "A Hessian matrix"], 0, "Momentum accumulates directional information over time."], ["In a direction where gradients keep the same sign, momentum tends to:", ["Build speed", "Force the gradient to zero", "Randomly flip direction"], 0, "Consistent gradients accumulate in the velocity."], ["Nesterov momentum differs conceptually because it:", ["Measures the gradient at a look-ahead location", "Uses no momentum", "Uses only gradient signs"], 0, "NAG first looks ahead using the current velocity, then corrects using the gradient there."], ["RPROP is most naturally associated with:", ["Sign-based per-parameter step sizes", "Batch normalization statistics", "Second derivatives of every parameter pair"], 0, "RPROP ignores gradient magnitude and adapts a separate step size using sign consistency."], ["Why can RPROP behave poorly with noisy minibatches?", ["Sign flips can reflect sampling noise rather than genuine overshoot", "It always uses the full Hessian", "Its step size is always zero"], 0, "Its sign-based logic is fragile when minibatch noise causes frequent sign changes."]], "C": [["What problem of AdaGrad does RMSProp address?", ["AdaGrad's denominator can grow forever and make later effective steps too small", "AdaGrad cannot use gradients", "AdaGrad has no per-coordinate scaling"], 0, "RMSProp uses a leaky moving average instead of a cumulative sum."], ["Adam combines which two broad ideas?", ["Momentum-like first-moment averaging and RMSProp-like second-moment scaling", "RPROP and Newton's method only", "Dropout and batch normalization"], 0, "Adam tracks both an EMA of gradients and an EMA of squared gradients."], ["Why does Adam use bias correction early in training?", ["The moment estimates start at zero and are biased toward zero", "The loss is always biased", "It removes the need for epsilon"], 0, "Bias correction compensates for the zero initialization of moving averages."], ["What does gradient clipping do?", ["Limits an excessively large gradient or update signal before the optimizer step", "Adds more parameters", "Guarantees global optimality"], 0, "Clipping is a stability intervention for large gradients, not a regularizer by itself."], ["Which statement is safest?", ["No single optimizer is universally best; learning rate and problem structure matter greatly", "Adam is always best", "SGD is always best"], 0, "Optimizer effectiveness depends on the task, model, data, schedule, and tuning."]]};
+const MASTERY=[["A learning rate that is too small usually causes:", ["Slow progress", "Immediate divergence", "Exact sparsity"], 0, "Small steps can be stable but inefficient."], ["Minibatch SGD is popular partly because it:", ["Balances gradient quality with efficient matrix/tensor computation", "Eliminates all gradient noise", "Requires no learning rate"], 0, "It trades off statistical and hardware efficiency."], ["The slide-style 'ravine' problem is an example of:", ["Ill-conditioning / very different curvature across directions", "No loss function", "Perfectly isotropic curvature"], 0, "Elongated contours signal different coordinate scales or curvature."], ["Random initialization is needed mainly to:", ["Break symmetry between hidden units", "Make every weight identical", "Disable gradients"], 0, "Identically initialized hidden units can remain identical."], ["For Xavier initialization, weight scale depends primarily on:", ["Fan-in and fan-out", "Number of epochs only", "Batch labels"], 0, "Xavier balances signal variance using incoming and outgoing widths."], ["For ReLU-family networks, He initialization commonly uses variance roughly:", ["2/fan-in", "fan-in²", "0 exactly"], 0, "He initialization is designed for rectifiers."], ["Momentum coefficient near 1 implies:", ["Longer memory and potentially much larger accumulated velocity", "No history", "A smaller model"], 0, "Large momentum retains more history and can amplify consistent motion."], ["Nesterov's look-ahead idea aims to:", ["Correct the momentum step using information from where momentum is taking us", "Ignore gradients", "Use only full-batch training"], 0, "NAG evaluates the gradient at a predicted future location."], ["AdaGrad is especially intuitive for:", ["Coordinates/features that appear at very different frequencies or gradient scales", "A problem with no gradients", "Removing all hyperparameters"], 0, "Its coordinate-wise accumulator adapts the effective step size."], ["RMSProp tracks:", ["An exponential moving average of squared gradients", "Only the sign of the current gradient", "The exact Hessian"], 0, "The moving second moment controls per-coordinate scaling."], ["Adam's first moment mainly tracks:", ["A smoothed gradient direction", "The squared loss only", "Model size"], 0, "The first moment is momentum-like."], ["AdamW differs conceptually from adding L2 inside Adam because it:", ["Decouples weight decay from the adaptive gradient update", "Removes weight decay", "Uses no gradients"], 0, "Decoupling avoids coordinate-wise adaptive scaling of the decay term."], ["A cosine learning-rate schedule typically:", ["Decreases the rate smoothly following a cosine-shaped curve", "Keeps it exactly constant", "Changes batch size instead"], 0, "Cosine decay is a smooth schedule."], ["Warmup is especially useful because it:", ["Starts with smaller steps before reaching the target learning rate", "Eliminates the optimizer", "Makes weights identical"], 0, "Warmup can reduce early instability."], ["Backpropagation and optimization are different because:", ["Backprop computes gradients; the optimizer updates parameters", "Backprop selects batch size", "Optimization computes labels"], 0, "This distinction is foundational."]];
+function seeded(s){let x=s>>>0||1;return()=> (x=(x*1664525+1013904223)>>>0)/4294967296}
+function shuffleOptions(opts,correct,seed){
+ const rand=seeded(seed),a=opts.map((v,i)=>({v,i}));
+ for(let i=a.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+ return {items:a,correct:a.findIndex(o=>o.i===correct)};
+}
+const cpCorrect={};
+function renderCheckpoints(){
+ ['A','B','C'].forEach((k,ki)=>{const host=el('cp'+k+'Questions');cpCorrect[k]=[];
+  host.innerHTML=CHECKPOINTS[k].map((q,i)=>{const sh=shuffleOptions(q[1],q[2],700+ki*50+i);cpCorrect[k][i]=sh.correct;
+   return `<div class="card"><fieldset><legend>${i+1}. ${esc(q[0])}</legend>${sh.items.map((o,j)=>`<label class="quizopt"><input type="radio" name="cp${k}q${i}" value="${j}"> ${esc(o.v)}</label>`).join('')}</fieldset><div class="feedback" id="cp${k}f${i}"></div></div>`}).join('');
+ });
+}
+function gradeCheckpoint(k){let s=0,a=0;CHECKPOINTS[k].forEach((q,i)=>{const x=document.querySelector(`input[name="cp${k}q${i}"]:checked`),f=el(`cp${k}f${i}`);if(x)a++;const ok=x&&+x.value===cpCorrect[k][i];if(ok)s++;f.textContent=(x?(ok?'Correct. ':'Review: '):'Not answered. ')+q[3];f.className='feedback '+(ok?'good':'bad')});setHTML('cp'+k+'Result',`Score: <strong>${s}/${CHECKPOINTS[k].length}</strong>${a<CHECKPOINTS[k].length?` (${CHECKPOINTS[k].length-a} unanswered)`:''}.`)}
+const masterCorrect=[];
+function renderMastery(){
+ const host=el('masteryQuestions');host.innerHTML=MASTERY.map((q,i)=>{const sh=shuffleOptions(q[1],q[2],1400+i);masterCorrect[i]=sh.correct;return `<div class="card"><fieldset><legend><h3>${i+1}. ${esc(q[0])}</h3></legend>${sh.items.map((o,j)=>`<label class="quizopt"><input type="radio" name="mq${i}" value="${j}"> ${esc(o.v)}</label>`).join('')}</fieldset><button type="button" onclick="checkMaster(${i})">Check answer</button><div class="feedback" id="mf${i}"></div></div>`}).join('');
+}
+function checkMaster(i){const x=document.querySelector(`input[name="mq${i}"]:checked`),f=el('mf'+i);if(!x){f.textContent='Choose an answer first.';f.className='feedback bad';return}const ok=+x.value===masterCorrect[i];put('master-'+i,ok?'1':'0');f.textContent=(ok?'Correct. ':'Not yet. ')+MASTERY[i][3];f.className='feedback '+(ok?'good':'bad');updateMastery()}
+function updateMastery(){let s=0;for(let i=0;i<MASTERY.length;i++)if(get('master-'+i)==='1')s++;setText('masteryScore',`${s} / ${MASTERY.length}`)}
+function updateProgress(){const bs=[...document.querySelectorAll('.completeBox')];let c=0;bs.forEach(b=>{const done=get('unit-'+b.dataset.id)==='1';b.checked=done;if(done)c++});const p=bs.length?Math.round(c/bs.length*100):0;el('progressBar').style.width=p+'%';setText('progressText',`${c} of ${bs.length} units complete (${p}%)`);el('progressMeter').setAttribute('aria-valuenow',p);el('progressMeter').setAttribute('aria-valuetext',`${c} of ${bs.length} units complete`)}
+document.querySelectorAll('.completeBox').forEach(b=>b.addEventListener('change',()=>{put('unit-'+b.dataset.id,b.checked?'1':'0');updateProgress()}));
+function applyFont(p){document.documentElement.style.setProperty('--font',p+'%');put('font',String(p))}
+const currentFont=()=>parseFloat(get('font'))||100;
+el('fontUp').addEventListener('click',()=>applyFont(Math.min(140,currentFont()+10)));
+el('fontDown').addEventListener('click',()=>applyFont(Math.max(85,currentFont()-10)));
+el('expandAll').addEventListener('click',()=>document.querySelectorAll('main details').forEach(d=>d.open=true));
+el('collapseAll').addEventListener('click',()=>document.querySelectorAll('main details').forEach(d=>d.open=false));
+el('resetProgress').addEventListener('click',()=>{if(!confirm('Reset saved progress and mastery answers in this browser?'))return;try{const doomed=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(STORE))doomed.push(k)}doomed.forEach(k=>localStorage.removeItem(k))}catch(e){}document.querySelectorAll('.completeBox').forEach(b=>b.checked=false);document.querySelectorAll('input[type=radio]').forEach(r=>r.checked=false);document.querySelectorAll('.feedback').forEach(f=>{f.textContent='';f.className='feedback'});updateProgress();updateMastery()});
+let opened=[];
+window.addEventListener('beforeprint',()=>{opened=[];document.querySelectorAll('details').forEach(d=>{if(!d.open){d.open=true;opened.push(d)}})});
+window.addEventListener('afterprint',()=>{opened.forEach(d=>d.open=false);opened=[]});
+
+applyFont(currentFont());renderCheckpoints();renderMastery();updateProgress();updateMastery();
+updateConditioning();gdDemo();batchDemo();scheduleDemo();initDemo();momentumDemo();nagDemo();rpropDemo();adagradDemo();rmsDemo();adamDemo();clipDemo();diagnose();
+
+
+
+
+const RACE_ALGOS = ['SGD','Momentum','NAG','RPROP','AdaGrad','RMSProp','Adadelta','Adam','AdamW'];
+const RACE_STYLE = {
+  SGD:{c:'#174ea6',dash:'',label:'SGD'},
+  Momentum:{c:'#65419a',dash:'10 5',label:'Momentum'},
+  NAG:{c:'#7a4308',dash:'3 5',label:'NAG'},
+  RPROP:{c:'#111827',dash:'13 5 3 5',label:'RPROP'},
+  AdaGrad:{c:'#0b6b4b',dash:'',label:'AdaGrad'},
+  RMSProp:{c:'#9d1717',dash:'10 4',label:'RMSProp'},
+  Adadelta:{c:'#3b6f8e',dash:'2 5',label:'Adadelta'},
+  Adam:{c:'#8b5a00',dash:'',label:'Adam'},
+  AdamW:{c:'#26734d',dash:'15 4 3 4',label:'AdamW'}
+};
+const RACE_INFO = {
+  SGD:{
+    eq:'θₜ₊₁ = θₜ − ηgₜ',
+    why:'Uses only the current gradient. It is the clean baseline for seeing the raw geometry of the problem.',
+    look:'In a narrow ravine, expect repeated cross-valley movement unless η is very small.'
+  },
+  Momentum:{
+    eq:'vₜ₊₁ = μvₜ − ηgₜ;  θₜ₊₁ = θₜ + vₜ₊₁',
+    why:'Keeps directional memory. Consistent directions accumulate; alternating directions tend to cancel.',
+    look:'Look for reduced zig-zag and faster movement along the shallow valley direction.'
+  },
+  NAG:{
+    eq:'θ̃ₜ=θₜ+μvₜ;  vₜ₊₁=μvₜ−η∇L(θ̃ₜ)',
+    why:'Evaluates the gradient at the momentum look-ahead point before correcting the velocity.',
+    look:'Its trajectory can anticipate overshoot differently from ordinary momentum.'
+  },
+  RPROP:{
+    eq:'Δⱼ adapts from sign(gₜⱼ gₜ₋₁ⱼ);  update ∝ −sign(gₜⱼ)',
+    why:'Uses gradient sign consistency rather than gradient magnitude to adapt a step size for each parameter.',
+    look:'Best interpreted when noise σ=0; noisy sign flips can trigger unnecessary step reductions.'
+  },
+  AdaGrad:{
+    eq:'sₜ=sₜ₋₁+gₜ²;  θₜ=θₜ₋₁−ηgₜ/√(sₜ+ε)',
+    why:'Coordinates with repeated large gradients accumulate large denominators and receive smaller future steps.',
+    look:'The steep coordinate is often damped strongly, but all effective step sizes can eventually become very small.'
+  },
+  RMSProp:{
+    eq:'sₜ=ρsₜ₋₁+(1−ρ)gₜ²;  θₜ=θₜ₋₁−ηgₜ/√(sₜ+ε)',
+    why:'Like AdaGrad, but old squared-gradient history fades rather than accumulating forever.',
+    look:'Adaptive scaling can reduce ravine oscillation while retaining the ability to move later.'
+  },
+  Adadelta:{
+    eq:'update scale ≈ RMS(previous updates) / RMS(recent gradients)',
+    why:'Tracks both squared-gradient history and squared-update history to determine a dimensionally matched step.',
+    look:'Its movement is governed by two adaptive memories rather than an explicit fixed global step alone.'
+  },
+  Adam:{
+    eq:'mₜ=β₁mₜ₋₁+(1−β₁)gₜ;  vₜ=β₂vₜ₋₁+(1−β₂)gₜ²',
+    why:'Combines momentum-like direction smoothing with RMSProp-like coordinate scaling and bias correction.',
+    look:'Often moves smoothly on unequal-scale coordinates, but the learning rate still matters.'
+  },
+  AdamW:{
+    eq:'Adam adaptive step, then decoupled decay −ηλθ',
+    why:'Separates weight decay from Adam’s adaptive gradient scaling.',
+    look:'When λ=0 it matches Adam here; with λ>0 the parameter norm is additionally shrunk.'
+  }
+};
+let OPT_RACE = null;
+let raceTimer = null;
+
+function raceRand(seed){
+  let x=seed>>>0||1;
+  return ()=>((x=(x*1664525+1013904223)>>>0)/4294967296);
+}
+function gaussianish(rand){
+  let s=0; for(let i=0;i<6;i++)s+=rand(); return (s-3)*Math.sqrt(2);
+}
+function loss2(w,a,b){return .5*(a*w[0]*w[0]+b*w[1]*w[1])}
+function grad2(w,a,b,noise,rand){
+  return [a*w[0]+noise*gaussianish(rand), b*w[1]+noise*gaussianish(rand)];
+}
+function clipFinite(x){return Number.isFinite(x)?Math.max(-100,Math.min(100,x)):100}
+function selectedRaceOptimizers(){
+  return [...document.querySelectorAll('.raceOpt:checked')].map(x=>x.value);
+}
+function pathLength(path, upto){
+  let s=0, n=Math.min(upto,path.length-1);
+  for(let i=1;i<=n;i++){
+    const dx=path[i][0]-path[i-1][0],dy=path[i][1]-path[i-1][1];
+    s+=Math.sqrt(dx*dx+dy*dy);
+  }
+  return s;
+}
+function stopRacePlayback(){
+  if(raceTimer){clearInterval(raceTimer);raceTimer=null;}
+  if(el('racePlay')) el('racePlay').textContent='▶ Play';
+}
+function setRacePreset(){
+  const p=el('racePreset').value;
+  const vals={
+    ravine:{a:1,b:20,noise:0,lr:.05,x1:4,x2:4,steps:45},
+    well:{a:1,b:2,noise:0,lr:.12,x1:4,x2:4,steps:35},
+    noisy:{a:1,b:20,noise:.35,lr:.035,x1:4,x2:4,steps:60},
+    extreme:{a:1,b:60,noise:0,lr:.015,x1:4,x2:4,steps:70}
+  }[p];
+  el('raceA').value=vals.a;el('raceB').value=vals.b;el('raceNoise').value=vals.noise;
+  el('raceLr').value=vals.lr;el('raceX1').value=vals.x1;el('raceX2').value=vals.x2;el('raceSteps').value=vals.steps;
+  if(el('raceAutoRun').checked) runOptimizerRace();
+}
+function updateRaceLegend(selected){
+  const host=el('dynamicRaceLegend');
+  host.innerHTML=selected.map(n=>{
+    const st=RACE_STYLE[n];
+    return `<span class="legend-item"><span class="line-sample" style="border-color:${st.c};border-top-style:${st.dash?'dashed':'solid'}"></span>${st.label}</span>`;
+  }).join('');
+}
+function updateRaceInspectorOptions(selected){
+  const sel=el('raceInspect'),old=sel.value;
+  sel.innerHTML=selected.map(n=>`<option value="${n}">${RACE_STYLE[n].label}</option>`).join('');
+  if(selected.includes(old))sel.value=old;
+}
+function buildOptimizerRace(){
+  stopRacePlayback();
+  const selected=selectedRaceOptimizers();
+  if(!selected.length){
+    setHTML('raceInterpretation','<strong>Select at least one optimizer.</strong> Use Select all or choose individual algorithms.');
+    el('racePaths').innerHTML='';el('raceCurrentPoints').innerHTML='';el('raceTable').querySelector('tbody').innerHTML='';
+    el('raceInspectorText').innerHTML='';
+    updateRaceLegend([]); updateRaceInspectorOptions([]);
+    return null;
+  }
+
+  const steps=Math.max(5,Math.min(200,+el('raceSteps').value||45));
+  const a=Math.max(.0001,+el('raceA').value||1), b=Math.max(.0001,+el('raceB').value||20);
+  const noise=Math.max(0,+el('raceNoise').value||0);
+  const start=[+el('raceX1').value||4,+el('raceX2').value||4];
+  const lr=Math.max(1e-8,+el('raceLr').value||.05);
+  const wd=Math.max(0,+el('raceDecay').value||0);
+  const rprop0=Math.max(1e-8,+el('raceRpropStep').value||.1);
+
+  const states={};
+  selected.forEach(n=>states[n]={w:[...start],path:[[...start]],loss:[loss2(start,a,b)]});
+  if(states.Momentum)states.Momentum.v=[0,0];
+  if(states.NAG)states.NAG.v=[0,0];
+  if(states.RPROP){states.RPROP.delta=[rprop0,rprop0];states.RPROP.prev=[0,0]}
+  if(states.AdaGrad)states.AdaGrad.s=[0,0];
+  if(states.RMSProp)states.RMSProp.s=[0,0];
+  if(states.Adadelta){states.Adadelta.s=[0,0];states.Adadelta.dx=[0,0]}
+  if(states.Adam){states.Adam.m=[0,0];states.Adam.v=[0,0]}
+  if(states.AdamW){states.AdamW.m=[0,0];states.AdamW.v=[0,0]}
+
+  const mu=.9,rho=.9,b1=.9,b2=.999,eps=1e-8;
+  const eta={SGD:lr,Momentum:lr*.5,NAG:lr*.5,AdaGrad:lr*4,RMSProp:lr*.4,Adadelta:1,Adam:lr*.4,AdamW:lr*.4};
+  // Separate deterministic RNG stream per optimizer gives comparable, reproducible teaching noise.
+  const rng={}; selected.forEach((n,i)=>rng[n]=raceRand(12345+RACE_ALGOS.indexOf(n)*101));
+
+  for(let t=1;t<=steps;t++){
+    if(states.SGD){
+      const s=states.SGD,g=grad2(s.w,a,b,noise,rng.SGD);
+      s.w=[clipFinite(s.w[0]-eta.SGD*g[0]),clipFinite(s.w[1]-eta.SGD*g[1])];
+    }
+    if(states.Momentum){
+      const s=states.Momentum,g=grad2(s.w,a,b,noise,rng.Momentum);
+      s.v=[mu*s.v[0]-eta.Momentum*g[0],mu*s.v[1]-eta.Momentum*g[1]];
+      s.w=[clipFinite(s.w[0]+s.v[0]),clipFinite(s.w[1]+s.v[1])];
+    }
+    if(states.NAG){
+      const s=states.NAG,look=[s.w[0]+mu*s.v[0],s.w[1]+mu*s.v[1]],g=grad2(look,a,b,noise,rng.NAG);
+      s.v=[mu*s.v[0]-eta.NAG*g[0],mu*s.v[1]-eta.NAG*g[1]];
+      s.w=[clipFinite(s.w[0]+s.v[0]),clipFinite(s.w[1]+s.v[1])];
+    }
+    if(states.RPROP){
+      const s=states.RPROP,g=grad2(s.w,a,b,noise,rng.RPROP);
+      for(let j=0;j<2;j++){
+        const prod=g[j]*s.prev[j];
+        let useg=g[j];
+        if(prod>0)s.delta[j]=Math.min(50,s.delta[j]*1.2);
+        else if(prod<0){s.delta[j]=Math.max(1e-6,s.delta[j]*.5);useg=0;}
+        if(useg!==0)s.w[j]=clipFinite(s.w[j]-Math.sign(useg)*s.delta[j]);
+        s.prev[j]=useg;
+      }
+    }
+    if(states.AdaGrad){
+      const s=states.AdaGrad,g=grad2(s.w,a,b,noise,rng.AdaGrad);
+      for(let j=0;j<2;j++){s.s[j]+=g[j]*g[j];s.w[j]=clipFinite(s.w[j]-eta.AdaGrad*g[j]/Math.sqrt(s.s[j]+eps))}
+    }
+    if(states.RMSProp){
+      const s=states.RMSProp,g=grad2(s.w,a,b,noise,rng.RMSProp);
+      for(let j=0;j<2;j++){s.s[j]=rho*s.s[j]+(1-rho)*g[j]*g[j];s.w[j]=clipFinite(s.w[j]-eta.RMSProp*g[j]/Math.sqrt(s.s[j]+eps))}
+    }
+    if(states.Adadelta){
+      const s=states.Adadelta,g=grad2(s.w,a,b,noise,rng.Adadelta);
+      for(let j=0;j<2;j++){
+        s.s[j]=rho*s.s[j]+(1-rho)*g[j]*g[j];
+        const upd=Math.sqrt(s.dx[j]+1e-6)/Math.sqrt(s.s[j]+1e-6)*g[j];
+        s.w[j]=clipFinite(s.w[j]-upd);
+        s.dx[j]=rho*s.dx[j]+(1-rho)*upd*upd;
+      }
+    }
+    if(states.Adam){
+      const s=states.Adam,g=grad2(s.w,a,b,noise,rng.Adam);
+      for(let j=0;j<2;j++){
+        s.m[j]=b1*s.m[j]+(1-b1)*g[j];s.v[j]=b2*s.v[j]+(1-b2)*g[j]*g[j];
+        const mh=s.m[j]/(1-Math.pow(b1,t)),vh=s.v[j]/(1-Math.pow(b2,t));
+        s.w[j]=clipFinite(s.w[j]-eta.Adam*mh/(Math.sqrt(vh)+eps));
+      }
+    }
+    if(states.AdamW){
+      const s=states.AdamW,g=grad2(s.w,a,b,noise,rng.AdamW);
+      for(let j=0;j<2;j++){
+        s.m[j]=b1*s.m[j]+(1-b1)*g[j];s.v[j]=b2*s.v[j]+(1-b2)*g[j]*g[j];
+        const mh=s.m[j]/(1-Math.pow(b1,t)),vh=s.v[j]/(1-Math.pow(b2,t));
+        const old=s.w[j];
+        s.w[j]=clipFinite(old-eta.AdamW*mh/(Math.sqrt(vh)+eps)-eta.AdamW*wd*old);
+      }
+    }
+    selected.forEach(n=>{
+      states[n].path.push([...states[n].w]);
+      states[n].loss.push(loss2(states[n].w,a,b));
+    });
+  }
+
+  let maxCoord=Math.max(5,Math.abs(start[0])*1.25,Math.abs(start[1])*1.25);
+  selected.forEach(n=>states[n].path.forEach(p=>{maxCoord=Math.max(maxCoord,Math.abs(p[0]),Math.abs(p[1]))}));
+  const lim=Math.min(30,Math.max(5,maxCoord));
+  OPT_RACE={selected,states,steps,a,b,noise,start,lr,wd,lim};
+  el('raceTimeline').max=steps;el('raceTimeline').value=steps;
+  updateRaceLegend(selected);updateRaceInspectorOptions(selected);
+  renderRaceStep(steps);
+  return OPT_RACE;
+}
+function runOptimizerRace(){return buildOptimizerRace()}
+function renderRaceStep(step){
+  if(!OPT_RACE)return;
+  step=Math.max(0,Math.min(OPT_RACE.steps,+step||0));
+  const {selected,states,a,b,noise,lim}=OPT_RACE;
+  el('raceTimeline').value=step;setText('raceStepLabel',step);
+  const mapX=x=>370+(x/lim)*280, mapY=y=>235-(y/lim)*170;
+
+  let contours='';
+  [0.15,.3,.5,.72,.95].forEach(k=>{
+    const rx=280*k,ry=Math.max(8,170*k/Math.sqrt(Math.max(1,b/a)));
+    contours+=`<ellipse cx="370" cy="235" rx="${rx}" ry="${ry}"/>`;
+  });
+  el('raceContours').innerHTML=contours;
+
+  let paths='',points='';
+  selected.forEach(n=>{
+    const st=RACE_STYLE[n],path=states[n].path.slice(0,step+1);
+    const pts=path.map(p=>`${mapX(Math.max(-lim,Math.min(lim,p[0])))},${mapY(Math.max(-lim,Math.min(lim,p[1])))}`).join(' ');
+    paths+=`<polyline points="${pts}" fill="none" stroke="${st.c}" stroke-width="3.5" ${st.dash?`stroke-dasharray="${st.dash}"`:''}/>`;
+    const cur=states[n].path[step];
+    points+=`<g><circle cx="${mapX(Math.max(-lim,Math.min(lim,cur[0])))}" cy="${mapY(Math.max(-lim,Math.min(lim,cur[1])))}" r="5.5" fill="${st.c}" stroke="#172033"/><text x="${mapX(Math.max(-lim,Math.min(lim,cur[0])))+7}" y="${mapY(Math.max(-lim,Math.min(lim,cur[1])))-7}" font-size="11">${n}</text></g>`;
+  });
+  el('racePaths').innerHTML=paths;el('raceCurrentPoints').innerHTML=points;
+
+  const tbody=el('raceTable').querySelector('tbody');
+  tbody.innerHTML=selected.map(n=>{
+    const cur=states[n].path[step],L=states[n].loss[step],dist=Math.hypot(cur[0],cur[1]),plen=pathLength(states[n].path,step);
+    return `<tr><td>${RACE_STYLE[n].label}</td><td>${fmt(L,6)}</td><td>(${fmt(cur[0],4)}, ${fmt(cur[1],4)})</td><td>${fmt(dist,4)}</td><td>${fmt(plen,4)}</td><td>${RACE_INFO[n].why}</td></tr>`;
+  }).join('');
+
+  const ranked=[...selected].sort((x,y)=>states[x].loss[step]-states[y].loss[step]);
+  const best=ranked[0];
+  const rpropNote=selected.includes('RPROP')&&noise>0?'<br><strong>RPROP caution:</strong> gradient noise can create sign flips that its step-size logic interprets as overshoot.':'';
+  setHTML('raceInterpretation',
+    `<strong>Step ${step} interpretation</strong><br>`+
+    `Lowest toy loss among the selected algorithms at this step: <strong>${best}</strong>. `+
+    `Curvature ratio b/a = <strong>${fmt(b/a,2)}</strong>. `+
+    (noise>0?`Noise σ=${fmt(noise,3)} is active.`:'The gradient is deterministic.')+
+    `<br><span class="small">This ranking is specific to this toy problem, settings, and time step—not a universal optimizer ranking.</span>${rpropNote}`
+  );
+  updateRaceInspector();
+  el('raceDesc').textContent=`${selected.length} selected optimizer trajectories at simulation step ${step} on a quadratic with curvature ratio ${fmt(b/a,2)}. ${best} currently has the lowest toy loss.`;
+}
+function updateRaceInspector(){
+  if(!OPT_RACE||!OPT_RACE.selected.length){el('raceInspectorText').innerHTML='';return}
+  let n=el('raceInspect').value;
+  if(!OPT_RACE.selected.includes(n))n=OPT_RACE.selected[0];
+  const step=+el('raceTimeline').value,cur=OPT_RACE.states[n].path[step],L=OPT_RACE.states[n].loss[step];
+  const dist=Math.hypot(cur[0],cur[1]),plen=pathLength(OPT_RACE.states[n].path,step);
+  const metric=el('raceMetric').value;
+  const metricText=metric==='loss'?`current loss ${fmt(L,6)}`:metric==='distance'?`distance ${fmt(dist,4)}`:`path length ${fmt(plen,4)}`;
+  setHTML('raceInspectorText',
+    `<h4>${RACE_STYLE[n].label}</h4>`+
+    `<div class="math">${RACE_INFO[n].eq}</div>`+
+    `<p><strong>Mechanism:</strong> ${RACE_INFO[n].why}</p>`+
+    `<p><strong>What to watch:</strong> ${RACE_INFO[n].look}</p>`+
+    `<div class="state-grid">`+
+      `<div class="metric"><span>step</span><strong>${step}</strong></div>`+
+      `<div class="metric"><span>loss</span><strong>${fmt(L,5)}</strong></div>`+
+      `<div class="metric"><span>distance</span><strong>${fmt(dist,4)}</strong></div>`+
+      `<div class="metric"><span>path length</span><strong>${fmt(plen,4)}</strong></div>`+
+    `</div><p class="small">Selected comparison metric: ${metricText}.</p>`
+  );
+}
+function toggleRacePlayback(){
+  if(!OPT_RACE)return;
+  if(raceTimer){stopRacePlayback();return}
+  let step=+el('raceTimeline').value;
+  if(step>=OPT_RACE.steps){step=0;renderRaceStep(0)}
+  el('racePlay').textContent='⏸ Pause';
+  const ms=+el('raceSpeed').value||350;
+  raceTimer=setInterval(()=>{
+    step++;
+    if(step>OPT_RACE.steps){stopRacePlayback();return}
+    renderRaceStep(step);
+  },ms);
+}
+function moveRaceStep(delta){
+  stopRacePlayback();
+  if(!OPT_RACE)return;
+  renderRaceStep((+el('raceTimeline').value)+delta);
+}
+function selectRaceSet(which){
+  const target=which==='all'?new Set(RACE_ALGOS):which==='core'?new Set(['SGD','Momentum','RMSProp','Adam','AdamW']):new Set();
+  document.querySelectorAll('.raceOpt').forEach(c=>c.checked=target.has(c.value));
+  if(el('raceAutoRun').checked)runOptimizerRace();
+}
+function resetOptimizerRace(){
+  stopRacePlayback();
+  el('racePreset').value='ravine';setRacePreset();
+  el('raceDecay').value=0;el('raceRpropStep').value=.1;
+  document.querySelectorAll('.raceOpt').forEach(c=>c.checked=true);
+  runOptimizerRace();
+}
+function maybeRunRace(){if(el('raceAutoRun').checked)runOptimizerRace()}
+
+el('selectAllOptimizers').addEventListener('click',()=>selectRaceSet('all'));
+el('clearOptimizers').addEventListener('click',()=>selectRaceSet('none'));
+el('coreOptimizers').addEventListener('click',()=>selectRaceSet('core'));
+el('runSelectedRace').addEventListener('click',runOptimizerRace);
+el('resetOptimizerRaceBtn').addEventListener('click',resetOptimizerRace);
+el('racePlay').addEventListener('click',toggleRacePlayback);
+el('racePrev').addEventListener('click',()=>moveRaceStep(-1));
+el('raceNext').addEventListener('click',()=>moveRaceStep(1));
+el('raceTimeline').addEventListener('input',()=>{stopRacePlayback();renderRaceStep(+el('raceTimeline').value)});
+el('raceInspect').addEventListener('change',updateRaceInspector);
+el('raceMetric').addEventListener('change',updateRaceInspector);
+el('racePreset').addEventListener('change',setRacePreset);
+document.querySelectorAll('.raceOpt').forEach(c=>c.addEventListener('change',maybeRunRace));
+['raceSteps','raceA','raceB','raceNoise','raceLr','raceX1','raceX2','raceDecay','raceRpropStep'].forEach(id=>{
+  el(id).addEventListener('change',maybeRunRace);
+});
+el('raceSpeed').addEventListener('change',()=>{if(raceTimer){stopRacePlayback();toggleRacePlayback()}});
+
+runOptimizerRace();
+</script>
+</body>
+</html>

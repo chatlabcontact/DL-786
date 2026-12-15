@@ -1,0 +1,1217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modern Recurrent Networks — Interactive Tutorial</title>
+<style>
+:root{
+  --bg:#f6f8fb;--card:#fff;--text:#172033;--muted:#596579;--blue:#174ea6;
+  --blue2:#2f6fd0;--green:#167a55;--purple:#6a3fb5;--amber:#9a6500;--red:#b3261e;
+  --border:#d9e1ee;--soft:#eef4ff;--shadow:0 8px 24px rgba(28,55,90,.08);
+  --radius:18px;--focus:#0b57d0;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.65 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+a{color:var(--blue)}
+.skip{position:absolute;left:-999px;top:8px;background:#fff;padding:10px 14px;border:2px solid var(--focus);z-index:99}
+.skip:focus{left:8px}
+header.hero{background:linear-gradient(135deg,#173d73,#6a3fb5);color:#fff;padding:56px 20px 42px}
+.wrap{max-width:1180px;margin:auto}
+.hero h1{font-size:clamp(2rem,5vw,4.1rem);line-height:1.06;margin:0 0 14px}
+.hero p{max-width:920px;font-size:1.15rem;margin:0 0 18px;color:#edf2ff}
+.badges{display:flex;gap:8px;flex-wrap:wrap}.badge{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.27);padding:7px 11px;border-radius:999px}
+.toolbar{position:sticky;top:0;z-index:30;background:rgba(246,248,251,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+.toolbar .wrap{display:flex;gap:8px;align-items:center;padding:10px 14px;flex-wrap:wrap}
+button,select,input{font:inherit}
+button{cursor:pointer;border:1px solid var(--border);background:#fff;color:var(--text);border-radius:10px;padding:9px 12px}
+button:hover{border-color:#9ab4da}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid #8ab4f8;outline-offset:2px}
+button.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.progress-shell{flex:1;min-width:180px;height:10px;background:#dfe7f2;border-radius:999px;overflow:hidden}
+#progress{height:100%;width:0;background:linear-gradient(90deg,var(--blue),#8a68cb)}
+main{max-width:1180px;margin:26px auto;padding:0 18px 80px}
+nav.toc{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0 30px}
+nav.toc a{text-decoration:none;background:#fff;border:1px solid var(--border);padding:16px;border-radius:14px;box-shadow:var(--shadow);font-weight:700}
+@media(max-width:900px){nav.toc{grid-template-columns:1fr 1fr}}
+@media(max-width:540px){nav.toc{grid-template-columns:1fr}}
+.part{margin:44px 0}.part>h2{font-size:clamp(1.7rem,3vw,2.5rem);margin-bottom:6px}.part-intro{color:var(--muted);max-width:930px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px;margin:18px 0}
+.card h3{margin-top:0;font-size:1.45rem}.card h4{margin-bottom:6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:860px){.grid2,.grid3,.grid4{grid-template-columns:1fr}}
+.callout{border-left:5px solid var(--blue);background:#f2f7ff;padding:14px 16px;border-radius:10px;margin:14px 0}
+.callout.green{border-left-color:var(--green);background:#effaf6}.callout.amber{border-left-color:#c48700;background:#fff8e7}.callout.purple{border-left-color:var(--purple);background:#f6f0ff}.callout.red{border-left-color:var(--red);background:#fff3f2}
+.eq{font-family:"STIX Two Math","Cambria Math","Latin Modern Math",Cambria,Georgia,serif;font-size:1.18rem;text-align:center;padding:16px 18px;margin:14px 0;background:#f8fafc;border:1px solid var(--border);border-radius:12px;overflow:auto}
+.eq math{font-size:1.28em;margin:auto}
+.eq-note{margin:-4px 6px 16px;color:var(--muted);font-size:.96rem}
+.math-key{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.math-key>div{padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:#fff}
+@media(max-width:720px){.math-key{grid-template-columns:1fr}}
+.k{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#eef2f7;padding:2px 6px;border-radius:6px}
+.diagram{overflow:auto;border:1px solid var(--border);border-radius:14px;background:#fff;padding:10px}
+svg text{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;fill:#172033}
+details{border:1px solid var(--border);border-radius:12px;background:#fff;margin:10px 0}
+details summary{cursor:pointer;font-weight:700;padding:14px 16px}
+details .inside{padding:0 16px 16px}
+label{font-weight:650;display:block;margin:6px 0}
+input[type=range]{width:100%}
+.control-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:920px){.control-grid{grid-template-columns:1fr 1fr}} @media(max-width:540px){.control-grid{grid-template-columns:1fr}}
+.output{background:#0f172a;color:#e8eef9;border-radius:12px;padding:14px;min-height:52px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap}
+.pillrow{display:flex;flex-wrap:wrap;gap:8px}.pill{padding:6px 10px;border:1px solid var(--border);border-radius:999px;background:#fff}
+.step{display:inline-flex;align-items:center;justify-content:center;min-width:46px;height:42px;border-radius:10px;background:#e9f1ff;border:1px solid #bcd0ee;font-weight:800;margin:3px}
+.step.active{background:#c7dcff;outline:3px solid #79a6e8}
+.meter{height:18px;background:#e4eaf2;border-radius:999px;overflow:hidden}.meter>div{height:100%;background:var(--blue);width:0}
+table{width:100%;border-collapse:collapse}th,td{border:1px solid var(--border);padding:10px;text-align:left;vertical-align:top}th{background:#f3f6fa}
+.answer{background:#f7fbff;border-left:4px solid var(--green);padding:12px 14px;border-radius:8px}
+.small{font-size:.92rem;color:var(--muted)}.center{text-align:center}
+hr{border:0;border-top:1px solid var(--border);margin:28px 0}
+.token{display:inline-block;padding:7px 10px;margin:4px;border-radius:9px;border:1px solid var(--border);background:#fff}
+.good{background:#eaf8f1;border-color:#9ed2b7}.warn{background:#fff6df;border-color:#e5c878}.bad{background:#fff0ef;border-color:#e2aaa5}
+.arch-choice{cursor:pointer}.arch-choice:hover{border-color:#8eaee0}
+.decision{cursor:pointer}.decision rect{transition:.2s}.decision:hover rect,.decision:focus rect{stroke:#174ea6;stroke-width:3}
+#decisionExplain{min-height:108px}
+footer{color:var(--muted);text-align:center;padding:35px 20px 60px}
+@media print{.toolbar,button,.skip{display:none!important}.card{box-shadow:none;break-inside:avoid}body{background:#fff;font-size:12pt}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+.large-text{font-size:20px}.xl-text{font-size:23px}
+
+.beam-layer{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin:10px 0 14px}
+.beam-node{min-width:170px;max-width:230px;border:2px solid var(--border);border-radius:12px;padding:10px;background:#fff}
+.beam-node.kept{border-color:var(--green);background:#effaf6}
+.beam-node.pruned{opacity:.55;border-style:dashed;background:#f7f8fa}
+.beam-node.done{box-shadow:inset 0 0 0 2px #c9b5e9}
+.beam-arrow{text-align:center;font-weight:800;color:var(--muted);margin:-2px 0 2px}
+.beam-badge{display:inline-block;padding:2px 7px;border-radius:999px;font-size:.8rem;font-weight:800;margin-top:5px}
+.beam-badge.keep{background:#dff4e9;color:#0d5d3e}.beam-badge.prune{background:#eceff3;color:#596579}
+.context-token{display:inline-flex;min-width:54px;min-height:42px;align-items:center;justify-content:center;padding:5px 9px;margin:4px;border-radius:9px;border:1px solid var(--border);background:#fff;font-weight:700}
+.context-token.selected{outline:3px solid #8ab4f8;background:#eef4ff}
+.context-note{font-size:.9rem;color:var(--muted);margin-top:8px}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to tutorial content</a>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>Modern Recurrent Networks</h1>
+    <p>A self-contained continuation from vanilla RNNs to image captioning, gradient flow, LSTMs, GRUs, deep and bidirectional RNNs, encoder–decoder models, and sequence decoding.</p>
+    <div class="badges">
+      <span class="badge">Original diagrams</span>
+      <span class="badge">Interactive gates</span>
+      <span class="badge">Image captioning walkthrough</span>
+      <span class="badge">D2L extensions</span>
+      <span class="badge">New case studies + solutions</span>
+    </div>
+  </div>
+</header>
+
+<div class="toolbar" aria-label="Tutorial controls">
+  <div class="wrap">
+    <button id="textBtn">Text size</button>
+    <button id="expandBtn">Expand explanations</button>
+    <button onclick="window.print()">Print / Save PDF</button>
+    <span class="small">Reading progress</span>
+    <div class="progress-shell" aria-hidden="true"><div id="progress"></div></div>
+    <span id="progressText" class="small">0%</span>
+  </div>
+</div>
+
+<main id="main" tabindex="-1">
+  <nav class="toc" aria-label="Tutorial sections">
+    <a href="#caption">Part I<br><span class="small">Image captioning</span></a>
+    <a href="#memory">Part II<br><span class="small">Gradient flow & LSTM</span></a>
+    <a href="#variants">Part III<br><span class="small">GRU, deep & bidirectional</span></a>
+    <a href="#seq2seq">Part IV<br><span class="small">Encoder–decoder & decoding</span></a>
+  </nav>
+
+  <section class="card">
+    <h2>Learning map</h2>
+    <p>After completing this tutorial, you should be able to explain how a visual feature vector conditions an autoregressive caption decoder, diagnose vanishing and exploding gradients, compute an LSTM and GRU update, distinguish deep from bidirectional recurrence, and design an encoder–decoder solution for variable-length sequence-to-sequence problems.</p>
+    <div class="callout green"><strong>Bridge from the previous tutorial:</strong> a vanilla RNN has one recurrent state update. This tutorial asks what to do when that update forgets too much, when we need richer context, or when the output itself is a generated sequence.</div>
+  </section>
+
+  <section id="caption" class="part">
+    <h2>Part I — Image captioning as conditional sequence generation</h2>
+    <p class="part-intro">The slide deck begins with the classic CNN–RNN image-captioning pipeline. We rebuild that idea from first principles and make the decoder behavior explicit.</p>
+
+    <article class="card">
+      <h3>1. From image to words: two different jobs</h3>
+      <div class="grid2">
+        <div>
+          <h4>Visual encoder</h4>
+          <p>A convolutional image encoder converts pixels into a compact feature vector <span class="k">v</span>. In the classic setup, we use a learned visual representation rather than the image classifier's final class decision.</p>
+          <div class="callout"><strong>Why?</strong> A caption needs information such as objects, attributes, and scene context—not merely a single class label.</div>
+        </div>
+        <div>
+          <h4>Sequence decoder</h4>
+          <p>An RNN or LSTM receives the image-conditioned state plus a special <span class="k">&lt;START&gt;</span> token and predicts one word at a time. The generated word is then fed back as the next decoder input.</p>
+          <div class="callout purple"><strong>Autoregressive rule:</strong> predict → choose a token → feed it back → predict the next token → stop at <span class="k">&lt;END&gt;</span>.</div>
+        </div>
+      </div>
+
+      <div class="diagram">
+        <svg viewBox="0 0 1040 390" role="img" aria-labelledby="capPipeTitle capPipeDesc">
+          <title id="capPipeTitle">CNN to recurrent image captioning pipeline</title>
+          <desc id="capPipeDesc">An image is encoded into a visual vector. The vector conditions recurrent decoder states. Start, a, dog, and runs are decoder inputs and a, dog, runs, and end are outputs.</desc>
+          <defs><marker id="a1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#57606a"/></marker></defs>
+          <text x="30" y="30" font-size="20" font-weight="700">Classic encoder → autoregressive decoder</text>
+          <g transform="translate(35,75)">
+            <rect x="0" y="35" width="150" height="150" rx="18" fill="#eef4ff" stroke="#174ea6"/>
+            <circle cx="50" cy="85" r="20" fill="#f1c27d"/>
+            <path d="M22 150 Q75 95 125 150" fill="#a7cf9a"/>
+            <rect x="35" y="120" width="80" height="38" rx="12" fill="#ddd2b6"/>
+            <text x="75" y="210" text-anchor="middle" font-size="16">input image</text>
+            <line x1="150" y1="110" x2="220" y2="110" stroke="#57606a" stroke-width="3" marker-end="url(#a1)"/>
+            <rect x="235" y="45" width="150" height="130" rx="16" fill="#fff2d8" stroke="#9a6500"/>
+            <text x="310" y="92" text-anchor="middle" font-weight="700">CNN / visual</text>
+            <text x="310" y="120" text-anchor="middle" font-weight="700">encoder</text>
+            <text x="310" y="210" text-anchor="middle">feature vector v</text>
+            <line x1="385" y1="110" x2="455" y2="110" stroke="#57606a" stroke-width="3" marker-end="url(#a1)"/>
+            <rect x="465" y="65" width="95" height="85" rx="13" fill="#e8f2ea" stroke="#167a55"/><text x="512" y="116" text-anchor="middle">h₀</text>
+            <rect x="620" y="65" width="95" height="85" rx="13" fill="#e8f2ea" stroke="#167a55"/><text x="667" y="116" text-anchor="middle">h₁</text>
+            <rect x="775" y="65" width="95" height="85" rx="13" fill="#e8f2ea" stroke="#167a55"/><text x="822" y="116" text-anchor="middle">h₂</text>
+            <rect x="930" y="65" width="75" height="85" rx="13" fill="#e8f2ea" stroke="#167a55"/><text x="967" y="116" text-anchor="middle">h₃</text>
+            <g stroke="#57606a" stroke-width="3" marker-end="url(#a1)">
+              <line x1="560" y1="108" x2="620" y2="108"/><line x1="715" y1="108" x2="775" y2="108"/><line x1="870" y1="108" x2="930" y2="108"/>
+            </g>
+            <g>
+              <rect x="468" y="210" width="90" height="42" rx="8" fill="#fff2d8" stroke="#9a6500"/><text x="513" y="237" text-anchor="middle">&lt;START&gt;</text>
+              <rect x="623" y="210" width="90" height="42" rx="8" fill="#fff2d8" stroke="#9a6500"/><text x="668" y="237" text-anchor="middle">a</text>
+              <rect x="778" y="210" width="90" height="42" rx="8" fill="#fff2d8" stroke="#9a6500"/><text x="823" y="237" text-anchor="middle">dog</text>
+              <rect x="928" y="210" width="78" height="42" rx="8" fill="#fff2d8" stroke="#9a6500"/><text x="967" y="237" text-anchor="middle">runs</text>
+            </g>
+            <g stroke="#57606a" stroke-width="2" marker-end="url(#a1)">
+              <line x1="513" y1="210" x2="513" y2="153"/><line x1="668" y1="210" x2="668" y2="153"/><line x1="823" y1="210" x2="823" y2="153"/><line x1="967" y1="210" x2="967" y2="153"/>
+            </g>
+            <g>
+              <rect x="478" y="4" width="70" height="38" rx="8" fill="#e7f0ff" stroke="#3a67b1"/><text x="513" y="29" text-anchor="middle">a</text>
+              <rect x="633" y="4" width="70" height="38" rx="8" fill="#e7f0ff" stroke="#3a67b1"/><text x="668" y="29" text-anchor="middle">dog</text>
+              <rect x="788" y="4" width="70" height="38" rx="8" fill="#e7f0ff" stroke="#3a67b1"/><text x="823" y="29" text-anchor="middle">runs</text>
+              <rect x="927" y="4" width="80" height="38" rx="8" fill="#e7f0ff" stroke="#3a67b1"/><text x="967" y="29" text-anchor="middle">&lt;END&gt;</text>
+            </g>
+            <g stroke="#57606a" stroke-width="2" marker-end="url(#a1)">
+              <line x1="513" y1="65" x2="513" y2="42"/><line x1="668" y1="65" x2="668" y2="42"/><line x1="823" y1="65" x2="823" y2="42"/><line x1="967" y1="65" x2="967" y2="42"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+      <details><summary>Two common ways to inject the image</summary><div class="inside">
+        <p><strong>Condition the initial state:</strong> transform the visual vector into the decoder's initial hidden state. <strong>Inject image features into the recurrence:</strong> add a visual term to the hidden-state update. A simplified form is:</p>
+        <div class="eq">
+          <math display="block" aria-label="h sub t equals tanh of W x h times x sub t plus W h h times h sub t minus 1 plus W v h times v plus b">
+            <msub><mi>h</mi><mi>t</mi></msub><mo>=</mo>
+            <mrow><mi>tanh</mi><mo>(</mo>
+            <msub><mi>W</mi><mrow><mi>x</mi><mi>h</mi></mrow></msub><msub><mi>x</mi><mi>t</mi></msub>
+            <mo>+</mo><msub><mi>W</mi><mrow><mi>h</mi><mi>h</mi></mrow></msub><msub><mi>h</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub>
+            <mo>+</mo><msub><mi>W</mi><mrow><mi>v</mi><mi>h</mi></mrow></msub><mi>v</mi>
+            <mo>+</mo><mi>b</mi><mo>)</mo></mrow>
+          </math>
+        </div>
+        <p class="eq-note"><strong>How to read it:</strong> the next hidden state combines three sources of evidence—the current word input, the previous language-model state, and the image feature vector. The <span class="k">tanh</span> nonlinearity then compresses that combined signal into the new recurrent state.</p>
+        <p>Both approaches express the same high-level idea: word generation is conditioned on visual information. The decoder is not generating a generic sentence; every next-word distribution is influenced by the visual representation.</p>
+      </div></details>
+    </article>
+
+    <article class="card">
+      <h3>2. Interactive caption decoder: watch the feedback loop</h3>
+      <p>This teaching simulator uses fixed conditional probabilities so you can isolate the decoding logic. It is not a trained vision model.</p>
+      <div class="control-grid">
+        <div><label for="capScene">Image feature scenario</label>
+          <select id="capScene"><option value="dog">dog on grass</option><option value="beach">people at beach</option></select>
+        </div>
+        <div><label for="capTemp">Temperature</label><input id="capTemp" type="range" min=".2" max="1.8" step=".1" value=".7"><span id="capTempVal"></span></div>
+        <div><label for="capMode">Token choice</label><select id="capMode"><option value="greedy">Greedy</option><option value="sample">Sample</option></select></div>
+        <div style="display:flex;align-items:end"><button id="capReset" class="primary" style="width:100%">Reset caption</button></div>
+      </div>
+      <div class="flex" style="margin:12px 0">
+        <button id="capStep">Generate next word</button>
+        <button id="capRun">Generate until &lt;END&gt;</button>
+      </div>
+      <div id="capTokens" aria-live="polite"></div>
+      <div id="capProb" class="diagram" style="margin-top:12px"></div>
+      <div id="capExplain" class="output" aria-live="polite"></div>
+      <div class="callout amber"><strong>Failure mechanism:</strong> if the decoder chooses a wrong word early, that word becomes part of the future context. Later predictions may then become fluent but visually incorrect.</div>
+    </article>
+
+    <article class="card">
+      <h3>3. Training versus inference for image captioning</h3>
+      <table>
+        <thead><tr><th></th><th>Training</th><th>Inference</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Previous word input</strong></td><td>Usually the true previous caption token (teacher forcing)</td><td>The model's own selected previous token</td></tr>
+          <tr><td><strong>Loss</strong></td><td>Cross-entropy at valid target positions</td><td>No target loss; decode tokens</td></tr>
+          <tr><td><strong>Stopping</strong></td><td>Known target length / mask</td><td>Stop at &lt;END&gt; or maximum length</td></tr>
+          <tr><td><strong>Main risk</strong></td><td>Training context is cleaner than test-time context</td><td>Error propagation across generated steps</td></tr>
+        </tbody>
+      </table>
+      <div class="callout purple"><strong>General lesson:</strong> image captioning is a conditional language model. The image changes what sequence is likely; autoregression determines how the sequence unfolds.</div>
+    </article>
+  </section>
+
+  <section id="memory" class="part">
+    <h2>Part II — Why vanilla RNNs struggle, and how LSTMs help</h2>
+    <p class="part-intro">The slides trace the problem from repeated recurrent multiplications to vanishing/exploding gradients, then motivate a gated additive memory path.</p>
+
+    <article class="card">
+      <h3>4. Gradient flow through a vanilla RNN</h3>
+      <div class="grid2">
+        <div>
+          <p>During BPTT, the gradient from a late time step must pass through many recurrent transformations. Repeated matrix multiplication and repeated activation derivatives can shrink or amplify the signal.</p>
+          <div class="eq">
+            <math display="block" aria-label="partial h T over partial h t is a product of recurrent Jacobians">
+              <mfrac><mrow><mo>∂</mo><msub><mi>h</mi><mi>T</mi></msub></mrow><mrow><mo>∂</mo><msub><mi>h</mi><mi>t</mi></msub></mrow></mfrac>
+              <mo>=</mo>
+              <munderover><mo>∏</mo><mrow><mi>k</mi><mo>=</mo><mi>t</mi><mo>+</mo><mn>1</mn></mrow><mi>T</mi></munderover>
+              <mfrac><mrow><mo>∂</mo><msub><mi>h</mi><mi>k</mi></msub></mrow><mrow><mo>∂</mo><msub><mi>h</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow></mfrac>
+            </math>
+          </div>
+          <p class="eq-note"><strong>Meaning:</strong> a learning signal from a late time step reaches an early state by multiplying many local derivatives. If those factors are repeatedly smaller than one, the signal shrinks; if they are repeatedly larger than one, it can grow rapidly.</p>
+          <div class="callout red"><strong>Exploding:</strong> gradient norm grows too large. A practical response is gradient clipping.</div>
+          <div class="callout amber"><strong>Vanishing:</strong> gradient arriving at early steps becomes tiny. Clipping does not solve this; the architecture needs a better information path.</div>
+        </div>
+        <div>
+          <h4>Interactive scalar intuition</h4>
+          <label for="vfW">Recurrent multiplier |w|</label><input id="vfW" type="range" min=".25" max="1.6" step=".01" value=".80"><span id="vfWVal"></span>
+          <label for="vfK">Temporal distance</label><input id="vfK" type="range" min="1" max="50" value="20"><span id="vfKVal"></span>
+          <div class="meter"><div id="vfMeter"></div></div>
+          <div id="vfOut" class="output" style="margin-top:10px"></div>
+          <p class="small">Real RNN gradients depend on matrices, nonlinearities, losses, and data. This scalar demo isolates repeated multiplication.</p>
+        </div>
+      </div>
+      <details><summary>Gradient clipping: what exactly is clipped?</summary><div class="inside">
+        <p>If the combined gradient norm exceeds a threshold θ, scale the gradient vector so its norm becomes θ:</p>
+        <div class="eq">
+          <math display="block" aria-label="g is assigned g times the minimum of 1 and theta divided by norm g">
+            <mi>g</mi><mo>←</mo><mi>g</mi><mo>·</mo>
+            <mi>min</mi><mo>(</mo><mn>1</mn><mo>,</mo>
+            <mfrac><mi>θ</mi><mrow><mo>∥</mo><mi>g</mi><mo>∥</mo></mrow></mfrac><mo>)</mo>
+          </math>
+        </div>
+        <p class="eq-note"><strong>Interpretation:</strong> when the gradient norm is already below the threshold <span class="k">θ</span>, nothing changes. When it exceeds the threshold, the entire vector is scaled down proportionally.</p>
+        <p>This controls exploding gradients without changing the direction of the gradient vector. It does not restore gradients that have already vanished.</p>
+      </div></details>
+    </article>
+
+    <article class="card">
+      <h3>5. LSTM: separate memory from exposed hidden state</h3>
+      <p>An LSTM maintains two related state vectors: a <strong>cell state</strong>, which acts as the longer-lived memory pathway, and a <strong>hidden state</strong>, which is the representation exposed to the rest of the network at the current step. Instead of forcing every new input to completely rewrite one recurrent state, the LSTM learns several soft gates that regulate information flow.</p>
+      <p>The easiest mental model is <strong>erase → write → reveal</strong>. First decide what old memory should be retained, then decide what new information deserves to be written, and finally decide what portion of the updated memory should influence the visible hidden state. These are learned, differentiable decisions—not hand-written rules.</p>
+      <div class="grid4">
+        <div class="callout"><strong>Forget gate fₜ</strong><br>How much of cₜ₋₁ should survive?</div>
+        <div class="callout green"><strong>Input gate iₜ</strong><br>How much new candidate information should be written?</div>
+        <div class="callout amber"><strong>Candidate gₜ</strong><br>What new content is available to write?</div>
+        <div class="callout purple"><strong>Output gate oₜ</strong><br>How much of updated memory should be exposed as hₜ?</div>
+      </div>
+      <div class="eq">
+        <math display="block" aria-label="LSTM gate equations">
+          <mtable columnalign="right center left" rowspacing="0.65em">
+            <mtr>
+              <mtd><msub><mi>f</mi><mi>t</mi></msub></mtd><mtd><mo>=</mo></mtd>
+              <mtd><mi>σ</mi><mo>(</mo><msub><mi>W</mi><mi>f</mi></msub><mo>[</mo><msub><mi>x</mi><mi>t</mi></msub><mo>,</mo><msub><mi>h</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>]</mo><mo>+</mo><msub><mi>b</mi><mi>f</mi></msub><mo>)</mo></mtd>
+            </mtr>
+            <mtr>
+              <mtd><msub><mi>i</mi><mi>t</mi></msub></mtd><mtd><mo>=</mo></mtd>
+              <mtd><mi>σ</mi><mo>(</mo><msub><mi>W</mi><mi>i</mi></msub><mo>[</mo><msub><mi>x</mi><mi>t</mi></msub><mo>,</mo><msub><mi>h</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>]</mo><mo>+</mo><msub><mi>b</mi><mi>i</mi></msub><mo>)</mo></mtd>
+            </mtr>
+            <mtr>
+              <mtd><msub><mi>g</mi><mi>t</mi></msub></mtd><mtd><mo>=</mo></mtd>
+              <mtd><mi>tanh</mi><mo>(</mo><msub><mi>W</mi><mi>g</mi></msub><mo>[</mo><msub><mi>x</mi><mi>t</mi></msub><mo>,</mo><msub><mi>h</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>]</mo><mo>+</mo><msub><mi>b</mi><mi>g</mi></msub><mo>)</mo></mtd>
+            </mtr>
+          </mtable>
+        </math>
+      </div>
+      <p class="eq-note">The three quantities above are computed from the same two pieces of current context: the new input <span class="k">xₜ</span> and the previous hidden state <span class="k">hₜ₋₁</span>. The sigmoid gates produce values between 0 and 1; the candidate uses <span class="k">tanh</span> to propose signed content.</p>
+      <div class="eq">
+        <math display="block" aria-label="c sub t equals f sub t elementwise times c sub t minus 1 plus i sub t elementwise times g sub t">
+          <msub><mi>c</mi><mi>t</mi></msub><mo>=</mo>
+          <msub><mi>f</mi><mi>t</mi></msub><mo>⊙</mo><msub><mi>c</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub>
+          <mo>+</mo>
+          <msub><mi>i</mi><mi>t</mi></msub><mo>⊙</mo><msub><mi>g</mi><mi>t</mi></msub>
+        </math>
+      </div>
+      <p class="eq-note"><strong>Memory update:</strong> this is the core LSTM equation. One term preserves selected old memory; the other writes selected new information. The two paths are added instead of repeatedly replacing the entire state.</p>
+      <div class="eq">
+        <math display="block" aria-label="output gate and hidden state equations">
+          <mtable columnalign="right center left" rowspacing="0.65em">
+            <mtr>
+              <mtd><msub><mi>o</mi><mi>t</mi></msub></mtd><mtd><mo>=</mo></mtd>
+              <mtd><mi>σ</mi><mo>(</mo><msub><mi>W</mi><mi>o</mi></msub><mo>[</mo><msub><mi>x</mi><mi>t</mi></msub><mo>,</mo><msub><mi>h</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>]</mo><mo>+</mo><msub><mi>b</mi><mi>o</mi></msub><mo>)</mo></mtd>
+            </mtr>
+            <mtr>
+              <mtd><msub><mi>h</mi><mi>t</mi></msub></mtd><mtd><mo>=</mo></mtd>
+              <mtd><msub><mi>o</mi><mi>t</mi></msub><mo>⊙</mo><mi>tanh</mi><mo>(</mo><msub><mi>c</mi><mi>t</mi></msub><mo>)</mo></mtd>
+            </mtr>
+          </mtable>
+        </math>
+      </div>
+      <p class="eq-note"><strong>Exposure step:</strong> the cell state can contain information that is not fully exposed at the current time. The output gate decides how much of the transformed memory becomes the hidden state used by downstream computation.</p>
+
+      <div class="math-key" aria-label="LSTM symbol guide">
+        <div><strong>xₜ</strong>: current input vector</div>
+        <div><strong>hₜ₋₁</strong>: previous hidden state</div>
+        <div><strong>cₜ₋₁</strong>: previous cell memory</div>
+        <div><strong>⊙</strong>: element-wise multiplication</div>
+      </div>
+      <div class="diagram">
+        <svg viewBox="0 0 1030 360" role="img" aria-labelledby="lstmTitle lstmDesc">
+          <title id="lstmTitle">LSTM cell with gates and additive cell-state path</title>
+          <desc id="lstmDesc">Previous cell state is multiplied by forget gate. Candidate content is multiplied by input gate. These are added to form new cell state. Output gate controls the hidden state.</desc>
+          <defs><marker id="larr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#57606a"/></marker></defs>
+          <text x="28" y="30" font-size="20" font-weight="700">Inside one LSTM cell</text>
+          <g transform="translate(45,90)">
+            <text x="0" y="45" font-size="18">cₜ₋₁</text>
+            <line x1="55" y1="40" x2="175" y2="40" stroke="#57606a" stroke-width="3" marker-end="url(#larr)"/>
+            <circle cx="205" cy="40" r="25" fill="#fff2d8" stroke="#9a6500"/><text x="205" y="47" text-anchor="middle">×</text>
+            <rect x="158" y="105" width="94" height="42" rx="8" fill="#e7f0ff" stroke="#3a67b1"/><text x="205" y="132" text-anchor="middle">forget fₜ</text>
+            <line x1="205" y1="105" x2="205" y2="66" stroke="#57606a" stroke-width="2" marker-end="url(#larr)"/>
+
+            <circle cx="475" cy="40" r="25" fill="#effaf6" stroke="#167a55"/><text x="475" y="47" text-anchor="middle">+</text>
+            <line x1="230" y1="40" x2="450" y2="40" stroke="#57606a" stroke-width="3" marker-end="url(#larr)"/>
+
+            <circle cx="380" cy="165" r="25" fill="#fff2d8" stroke="#9a6500"/><text x="380" y="172" text-anchor="middle">×</text>
+            <rect x="270" y="225" width="90" height="42" rx="8" fill="#e7f0ff" stroke="#3a67b1"/><text x="315" y="252" text-anchor="middle">input iₜ</text>
+            <rect x="400" y="225" width="110" height="42" rx="8" fill="#f6f0ff" stroke="#6a3fb5"/><text x="455" y="252" text-anchor="middle">candidate gₜ</text>
+            <line x1="315" y1="225" x2="365" y2="187" stroke="#57606a" stroke-width="2" marker-end="url(#larr)"/>
+            <line x1="455" y1="225" x2="395" y2="187" stroke="#57606a" stroke-width="2" marker-end="url(#larr)"/>
+            <line x1="396" y1="151" x2="460" y2="60" stroke="#57606a" stroke-width="2" marker-end="url(#larr)"/>
+
+            <line x1="500" y1="40" x2="650" y2="40" stroke="#57606a" stroke-width="3" marker-end="url(#larr)"/>
+            <text x="665" y="46" font-size="18">cₜ</text>
+
+            <line x1="590" y1="40" x2="590" y2="120" stroke="#57606a" stroke-width="2" marker-end="url(#larr)"/>
+            <rect x="545" y="130" width="90" height="42" rx="8" fill="#f3f6fa" stroke="#596579"/><text x="590" y="157" text-anchor="middle">tanh</text>
+            <circle cx="715" cy="150" r="25" fill="#fff2d8" stroke="#9a6500"/><text x="715" y="157" text-anchor="middle">×</text>
+            <line x1="635" y1="151" x2="690" y2="151" stroke="#57606a" stroke-width="2" marker-end="url(#larr)"/>
+            <rect x="665" y="225" width="100" height="42" rx="8" fill="#e7f0ff" stroke="#3a67b1"/><text x="715" y="252" text-anchor="middle">output oₜ</text>
+            <line x1="715" y1="225" x2="715" y2="176" stroke="#57606a" stroke-width="2" marker-end="url(#larr)"/>
+            <line x1="740" y1="150" x2="855" y2="150" stroke="#57606a" stroke-width="3" marker-end="url(#larr)"/>
+            <text x="870" y="157" font-size="18">hₜ</text>
+
+            <rect x="160" y="300" width="420" height="45" rx="10" fill="#f8fafc" stroke="#d9e1ee"/>
+            <text x="370" y="329" text-anchor="middle">all gates are computed from xₜ and hₜ₋₁</text>
+          </g>
+        </svg>
+      </div>
+      <div class="callout amber"><strong>Precision point:</strong> the additive cell-state path improves gradient flow, but the gradient is still modulated by forget gates. It is better to say LSTMs <em>mitigate</em> vanishing gradients rather than that gradients are always perfectly “uninterrupted.”</div>
+    </article>
+
+    <article class="card">
+      <h3>6. Interactive LSTM cell: memory accounting</h3>
+      <p>Use the sliders to see exactly how old memory and new candidate content combine.</p>
+      <div class="control-grid">
+        <div><label for="lcprev">Previous memory cₜ₋₁</label><input id="lcprev" type="range" min="-2" max="2" step=".05" value="1.2"><span id="lcprevVal"></span></div>
+        <div><label for="lf">Forget gate fₜ</label><input id="lf" type="range" min="0" max="1" step=".01" value=".85"><span id="lfVal"></span></div>
+        <div><label for="li">Input gate iₜ</label><input id="li" type="range" min="0" max="1" step=".01" value=".35"><span id="liVal"></span></div>
+        <div><label for="lg">Candidate gₜ</label><input id="lg" type="range" min="-1" max="1" step=".01" value=".6"><span id="lgVal"></span></div>
+        <div><label for="lo">Output gate oₜ</label><input id="lo" type="range" min="0" max="1" step=".01" value=".7"><span id="loVal"></span></div>
+      </div>
+      <div id="lstmCalc" class="output" aria-live="polite"></div>
+      <div id="lstmViz" class="diagram" style="margin-top:12px"></div>
+      <details><summary>Interpret the gates as soft decisions, not switches</summary><div class="inside">
+        <p>A sigmoid gate can take any value between 0 and 1. So “forget” and “write” are usually partial. A gate value of 0.85 means retain about 85% of that memory component, not a hard yes/no decision.</p>
+      </div></details>
+    </article>
+
+    <article class="card">
+      <h3>7. Case study: long-distance evidence in a review</h3>
+      <p>Consider the review:</p>
+      <div class="callout">“The opening scene was <strong>brilliant</strong>. The middle was slow, the acting became uneven, and after two exhausting hours I would <strong>never recommend</strong> this film.”</div>
+      <p>A classifier must preserve some early evidence, revise its belief as new evidence arrives, and ultimately let the decisive late phrase dominate.</p>
+      <details><summary>Student task</summary><div class="inside">
+        <p>Explain, qualitatively, how the forget gate, input gate, candidate, and output gate could behave when processing <span class="k">brilliant</span>, the neutral middle, and <span class="k">never recommend</span>. Why is an LSTM conceptually better suited than a vanilla RNN?</p>
+      </div></details>
+      <details><summary>Show model answer</summary><div class="inside answer">
+        <p>At <strong>brilliant</strong>, the input gate could open to write positive sentiment into memory. Across mostly neutral words, the forget gate can remain high while the input gate stays relatively low, preserving the useful summary instead of overwriting it at every step. At <strong>never recommend</strong>, the input gate can strongly admit a negative candidate and the forget gate can selectively reduce the earlier positive contribution. The output gate then reveals the updated negative state to the classifier. A vanilla RNN has only one repeatedly transformed hidden state, so preserving a useful signal across many nonlinear transitions is harder.</p>
+      </div></details>
+    </article>
+  </section>
+
+  <section id="variants" class="part">
+    <h2>Part III — GRU, deep RNNs, and bidirectional context</h2>
+    <p class="part-intro">The slide deck briefly introduces multilayer RNNs and GRUs. D2L adds useful structure: how a GRU simplifies gating, how recurrence can be stacked in depth, and when bidirectional recurrence is appropriate.</p>
+
+    <article class="card">
+      <h3>8. GRU: a lighter gated recurrent unit</h3>
+      <p>A GRU keeps one hidden state rather than separate hidden and cell states. It reaches a similar goal to the LSTM with fewer moving parts. Its two primary gates are the <strong>reset gate rₜ</strong> and <strong>update gate zₜ</strong>.</p>
+      <p>A useful way to think about the GRU is as a <strong>state mixer</strong>. The reset gate influences how much history is consulted when proposing new content; the update gate then decides how much of the old state should survive versus how much of the candidate should replace it. This direct additive mixture provides an easier gradient path than repeatedly overwriting the whole state with a nonlinear transformation.</p>
+      <div class="eq">
+        <math display="block" aria-label="GRU reset and update gate equations">
+          <mtable columnalign="right center left" rowspacing="0.65em">
+            <mtr><mtd><msub><mi>r</mi><mi>t</mi></msub></mtd><mtd><mo>=</mo></mtd><mtd><mi>σ</mi><mo>(</mo><msub><mi>W</mi><mi>r</mi></msub><msub><mi>x</mi><mi>t</mi></msub><mo>+</mo><msub><mi>U</mi><mi>r</mi></msub><msub><mi>h</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>b</mi><mi>r</mi></msub><mo>)</mo></mtd></mtr>
+            <mtr><mtd><msub><mi>z</mi><mi>t</mi></msub></mtd><mtd><mo>=</mo></mtd><mtd><mi>σ</mi><mo>(</mo><msub><mi>W</mi><mi>z</mi></msub><msub><mi>x</mi><mi>t</mi></msub><mo>+</mo><msub><mi>U</mi><mi>z</mi></msub><msub><mi>h</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>b</mi><mi>z</mi></msub><mo>)</mo></mtd></mtr>
+          </mtable>
+        </math>
+      </div>
+      <p class="eq-note">The reset gate controls how strongly old state participates in constructing a new candidate. The update gate controls the later interpolation between keeping the old state and accepting the candidate.</p>
+      <div class="eq">
+        <math display="block" aria-label="GRU candidate equation">
+          <msub><mover><mi>h</mi><mo>~</mo></mover><mi>t</mi></msub><mo>=</mo>
+          <mi>tanh</mi><mo>(</mo>
+          <msub><mi>W</mi><mi>h</mi></msub><msub><mi>x</mi><mi>t</mi></msub><mo>+</mo>
+          <msub><mi>U</mi><mi>h</mi></msub><mo>(</mo><msub><mi>r</mi><mi>t</mi></msub><mo>⊙</mo><msub><mi>h</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>)</mo>
+          <mo>+</mo><msub><mi>b</mi><mi>h</mi></msub><mo>)</mo>
+        </math>
+      </div>
+      <p class="eq-note">If the reset gate is near zero for a component, the candidate can largely ignore that component of the old hidden state. This helps the GRU “reset” parts of its memory when context changes.</p>
+      <div class="eq">
+        <math display="block" aria-label="GRU hidden state update equation">
+          <msub><mi>h</mi><mi>t</mi></msub><mo>=</mo>
+          <msub><mi>z</mi><mi>t</mi></msub><mo>⊙</mo><msub><mi>h</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub>
+          <mo>+</mo><mo>(</mo><mn>1</mn><mo>−</mo><msub><mi>z</mi><mi>t</mi></msub><mo>)</mo><mo>⊙</mo>
+          <msub><mover><mi>h</mi><mo>~</mo></mover><mi>t</mi></msub>
+        </math>
+      </div>
+      <p class="eq-note">This is a weighted blend. A large update-gate value preserves more of the old hidden state; a small value favors the newly computed candidate.</p>
+      <div class="grid3">
+        <div class="callout"><strong>Reset gate rₜ</strong><br>Controls how much old state participates when forming the candidate.</div>
+        <div class="callout green"><strong>Update gate zₜ</strong><br>Controls how much old state is copied directly into the new state.</div>
+        <div class="callout purple"><strong>Candidate h̃ₜ</strong><br>The proposed new content for the hidden representation.</div>
+      </div>
+      <div class="callout amber"><strong>LSTM vs GRU:</strong> both use multiplicative gates and additive state updates. A GRU is structurally simpler and often faster, while performance depends on the task and implementation.</div>
+    </article>
+
+    <article class="card">
+      <h3>9. Interactive GRU update</h3>
+      <div class="control-grid">
+        <div><label for="ghprev">Previous hₜ₋₁</label><input id="ghprev" type="range" min="-1" max="1" step=".01" value=".7"><span id="ghprevVal"></span></div>
+        <div><label for="gz">Update gate zₜ</label><input id="gz" type="range" min="0" max="1" step=".01" value=".75"><span id="gzVal"></span></div>
+        <div><label for="gr">Reset gate rₜ</label><input id="gr" type="range" min="0" max="1" step=".01" value=".4"><span id="grVal"></span></div>
+        <div><label for="gcand">Candidate h̃ₜ</label><input id="gcand" type="range" min="-1" max="1" step=".01" value="-.3"><span id="gcandVal"></span></div>
+      </div>
+      <div id="gruOut" class="output"></div>
+      <div id="gruViz" class="diagram" style="margin-top:12px"></div>
+      <p class="small">In this isolated mixer demo, the reset gate is displayed but the candidate value is set directly by the slider. In a real GRU, rₜ influences how h̃ₜ is computed.</p>
+    </article>
+
+    <article class="card">
+      <h3>10. Deep RNN: recurrence across time, hierarchy across depth</h3>
+      <p>Stacking recurrent layers creates two directions of computation: <strong>time</strong> within each layer and <strong>depth</strong> between layers at the same time step.</p>
+      <div class="diagram">
+        <svg viewBox="0 0 920 410" role="img" aria-labelledby="deepTitle deepDesc">
+          <title id="deepTitle">Three-layer deep recurrent network</title>
+          <desc id="deepDesc">Hidden states are connected horizontally through time and vertically through three recurrent layers.</desc>
+          <defs><marker id="darr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#57606a"/></marker></defs>
+          <text x="25" y="30" font-size="20" font-weight="700">Deep recurrence = time + depth</text>
+          <g transform="translate(100,70)">
+            <g stroke="#57606a" stroke-width="2" marker-end="url(#darr)">
+              <line x1="75" y1="270" x2="75" y2="220"/><line x1="285" y1="270" x2="285" y2="220"/><line x1="495" y1="270" x2="495" y2="220"/><line x1="705" y1="270" x2="705" y2="220"/>
+              <line x1="75" y1="180" x2="75" y2="130"/><line x1="285" y1="180" x2="285" y2="130"/><line x1="495" y1="180" x2="495" y2="130"/><line x1="705" y1="180" x2="705" y2="130"/>
+              <line x1="75" y1="90" x2="75" y2="40"/><line x1="285" y1="90" x2="285" y2="40"/><line x1="495" y1="90" x2="495" y2="40"/><line x1="705" y1="90" x2="705" y2="40"/>
+              <line x1="125" y1="200" x2="235" y2="200"/><line x1="335" y1="200" x2="445" y2="200"/><line x1="545" y1="200" x2="655" y2="200"/>
+              <line x1="125" y1="110" x2="235" y2="110"/><line x1="335" y1="110" x2="445" y2="110"/><line x1="545" y1="110" x2="655" y2="110"/>
+              <line x1="125" y1="20" x2="235" y2="20"/><line x1="335" y1="20" x2="445" y2="20"/><line x1="545" y1="20" x2="655" y2="20"/>
+            </g>
+            <g>
+              <rect x="25" y="180" width="100" height="40" rx="9" fill="#e8f2ea" stroke="#167a55"/><text x="75" y="206" text-anchor="middle">h₁¹</text>
+              <rect x="235" y="180" width="100" height="40" rx="9" fill="#e8f2ea" stroke="#167a55"/><text x="285" y="206" text-anchor="middle">h₂¹</text>
+              <rect x="445" y="180" width="100" height="40" rx="9" fill="#e8f2ea" stroke="#167a55"/><text x="495" y="206" text-anchor="middle">h₃¹</text>
+              <rect x="655" y="180" width="100" height="40" rx="9" fill="#e8f2ea" stroke="#167a55"/><text x="705" y="206" text-anchor="middle">h₄¹</text>
+              <rect x="25" y="90" width="100" height="40" rx="9" fill="#eef4ff" stroke="#174ea6"/><text x="75" y="116" text-anchor="middle">h₁²</text>
+              <rect x="235" y="90" width="100" height="40" rx="9" fill="#eef4ff" stroke="#174ea6"/><text x="285" y="116" text-anchor="middle">h₂²</text>
+              <rect x="445" y="90" width="100" height="40" rx="9" fill="#eef4ff" stroke="#174ea6"/><text x="495" y="116" text-anchor="middle">h₃²</text>
+              <rect x="655" y="90" width="100" height="40" rx="9" fill="#eef4ff" stroke="#174ea6"/><text x="705" y="116" text-anchor="middle">h₄²</text>
+              <rect x="25" y="0" width="100" height="40" rx="9" fill="#f6f0ff" stroke="#6a3fb5"/><text x="75" y="26" text-anchor="middle">h₁³</text>
+              <rect x="235" y="0" width="100" height="40" rx="9" fill="#f6f0ff" stroke="#6a3fb5"/><text x="285" y="26" text-anchor="middle">h₂³</text>
+              <rect x="445" y="0" width="100" height="40" rx="9" fill="#f6f0ff" stroke="#6a3fb5"/><text x="495" y="26" text-anchor="middle">h₃³</text>
+              <rect x="655" y="0" width="100" height="40" rx="9" fill="#f6f0ff" stroke="#6a3fb5"/><text x="705" y="26" text-anchor="middle">h₄³</text>
+              <rect x="35" y="270" width="80" height="40" rx="8" fill="#fff2d8" stroke="#9a6500"/><text x="75" y="296" text-anchor="middle">x₁</text>
+              <rect x="245" y="270" width="80" height="40" rx="8" fill="#fff2d8" stroke="#9a6500"/><text x="285" y="296" text-anchor="middle">x₂</text>
+              <rect x="455" y="270" width="80" height="40" rx="8" fill="#fff2d8" stroke="#9a6500"/><text x="495" y="296" text-anchor="middle">x₃</text>
+              <rect x="665" y="270" width="80" height="40" rx="8" fill="#fff2d8" stroke="#9a6500"/><text x="705" y="296" text-anchor="middle">x₄</text>
+            </g>
+            <text x="390" y="350" text-anchor="middle">time →</text>
+            <text x="-38" y="145" transform="rotate(-90 -38 145)" text-anchor="middle">depth →</text>
+          </g>
+        </svg>
+      </div>
+      <div class="callout"><strong>Intuition:</strong> lower layers can model short/local temporal patterns while upper layers can represent more abstract combinations. More depth also makes optimization harder, so regularization, clipping, initialization, and learning rate matter.</div>
+    </article>
+
+    <article class="card">
+      <h3>11. Bidirectional RNN: use left and right context when both are available</h3>
+      <div class="grid2">
+        <div>
+          <p>A bidirectional RNN computes one hidden sequence left-to-right and another right-to-left, then combines them for each position. The purpose is not to “predict the future”; it is to build a richer representation when the entire input sequence is already available.</p>
+          <p>For example, the meaning of an ambiguous word may depend on what appears later in the sentence. A forward RNN has not seen that future context yet, while the backward RNN has. Combining both states lets the classifier use evidence from both sides of the current token.</p>
+          <div class="eq">
+            <math display="block" aria-label="bidirectional recurrent equations">
+              <mtable columnalign="right center left" rowspacing="0.65em">
+                <mtr>
+                  <mtd><msubsup><mi>h</mi><mi>t</mi><mo>→</mo></msubsup></mtd><mtd><mo>=</mo></mtd>
+                  <mtd><msub><mi>RNN</mi><mtext>forward</mtext></msub><mo>(</mo><msub><mi>x</mi><mi>t</mi></msub><mo>,</mo><msubsup><mi>h</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><mo>→</mo></msubsup><mo>)</mo></mtd>
+                </mtr>
+                <mtr>
+                  <mtd><msubsup><mi>h</mi><mi>t</mi><mo>←</mo></msubsup></mtd><mtd><mo>=</mo></mtd>
+                  <mtd><msub><mi>RNN</mi><mtext>backward</mtext></msub><mo>(</mo><msub><mi>x</mi><mi>t</mi></msub><mo>,</mo><msubsup><mi>h</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow><mo>←</mo></msubsup><mo>)</mo></mtd>
+                </mtr>
+              </mtable>
+            </math>
+          </div>
+          <p class="eq-note">The forward state summarizes the prefix to the left of position <span class="k">t</span>; the backward state summarizes the suffix to the right. They are computed by separate recurrent passes.</p>
+          <div class="eq">
+            <math display="block" aria-label="representation sub t is the concatenation of forward and backward hidden states">
+              <msub><mi>representation</mi><mi>t</mi></msub><mo>=</mo>
+              <mo>[</mo><msubsup><mi>h</mi><mi>t</mi><mo>→</mo></msubsup><mo>;</mo><msubsup><mi>h</mi><mi>t</mi><mo>←</mo></msubsup><mo>]</mo>
+            </math>
+          </div>
+          <p class="eq-note">Concatenating the two states gives each token representation information from both directions. This is powerful for offline labeling, but it would leak future information in a live causal predictor.</p>
+          <div class="callout green"><strong>Good fit:</strong> part-of-speech tagging, named-entity recognition, offline sequence classification—tasks where the whole input is already known.</div>
+          <div class="callout red"><strong>Wrong fit for ordinary autoregressive generation:</strong> when predicting the next token online, future tokens do not exist yet.</div>
+        </div>
+        <div class="diagram">
+          <svg viewBox="0 0 640 350" role="img" aria-labelledby="biTitle biDesc">
+            <title id="biTitle">Bidirectional recurrent network</title>
+            <desc id="biDesc">A forward recurrent chain moves left to right and a backward recurrent chain moves right to left above the same input tokens.</desc>
+            <defs><marker id="barr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#57606a"/></marker></defs>
+            <g transform="translate(55,60)">
+              <text x="0" y="22" font-weight="700">forward</text>
+              <rect x="90" y="0" width="75" height="45" rx="9" fill="#e8f2ea" stroke="#167a55"/><text x="128" y="29" text-anchor="middle">→h₁</text>
+              <rect x="220" y="0" width="75" height="45" rx="9" fill="#e8f2ea" stroke="#167a55"/><text x="258" y="29" text-anchor="middle">→h₂</text>
+              <rect x="350" y="0" width="75" height="45" rx="9" fill="#e8f2ea" stroke="#167a55"/><text x="388" y="29" text-anchor="middle">→h₃</text>
+              <g stroke="#57606a" stroke-width="2" marker-end="url(#barr)"><line x1="165" y1="22" x2="220" y2="22"/><line x1="295" y1="22" x2="350" y2="22"/></g>
+              <text x="0" y="122" font-weight="700">backward</text>
+              <rect x="90" y="100" width="75" height="45" rx="9" fill="#f6f0ff" stroke="#6a3fb5"/><text x="128" y="129" text-anchor="middle">←h₁</text>
+              <rect x="220" y="100" width="75" height="45" rx="9" fill="#f6f0ff" stroke="#6a3fb5"/><text x="258" y="129" text-anchor="middle">←h₂</text>
+              <rect x="350" y="100" width="75" height="45" rx="9" fill="#f6f0ff" stroke="#6a3fb5"/><text x="388" y="129" text-anchor="middle">←h₃</text>
+              <g stroke="#57606a" stroke-width="2" marker-end="url(#barr)"><line x1="350" y1="122" x2="295" y2="122"/><line x1="220" y1="122" x2="165" y2="122"/></g>
+              <g>
+                <rect x="90" y="210" width="75" height="42" rx="8" fill="#fff2d8" stroke="#9a6500"/><text x="128" y="237" text-anchor="middle">bank</text>
+                <rect x="220" y="210" width="75" height="42" rx="8" fill="#fff2d8" stroke="#9a6500"/><text x="258" y="237" text-anchor="middle">near</text>
+                <rect x="350" y="210" width="75" height="42" rx="8" fill="#fff2d8" stroke="#9a6500"/><text x="388" y="237" text-anchor="middle">river</text>
+              </g>
+              <g stroke="#57606a" stroke-width="2"><line x1="128" y1="145" x2="128" y2="210"/><line x1="258" y1="145" x2="258" y2="210"/><line x1="388" y1="145" x2="388" y2="210"/><line x1="128" y1="45" x2="128" y2="210"/><line x1="258" y1="45" x2="258" y2="210"/><line x1="388" y1="45" x2="388" y2="210"/></g>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <h3>12. Architecture chooser</h3>
+      <p>Select a task and compare a reasonable recurrent architecture choice.</p>
+      <div class="control-grid">
+        <div style="grid-column:span 2"><label for="taskChoice">Task</label>
+          <select id="taskChoice">
+            <option value="tag">Offline token tagging</option>
+            <option value="stream">Streaming sensor prediction</option>
+            <option value="long">Long-document classification</option>
+            <option value="small">Small sequence model on limited compute</option>
+          </select>
+        </div>
+      </div>
+      <div id="archAnswer" class="callout"></div>
+    </article>
+  </section>
+
+  <section id="seq2seq" class="part">
+    <h2>Part IV — Encoder–decoder sequence learning and decoding</h2>
+    <p class="part-intro">D2L extends the recurrent story to general variable-length input/output problems: encoder–decoder models, teacher forcing, masking, prediction, and beam search.</p>
+
+    <article class="card">
+      <h3>13. Encoder–decoder: variable length in, variable length out</h3>
+      <p>The encoder reads the source sequence and transforms it into an internal representation. The decoder is then a <strong>conditional language model</strong>: it predicts the next target token using both the encoded source information and the target prefix generated so far.</p>
+      <p>This separates two problems that are easy to confuse. The <strong>encoder</strong> answers “what does the source sequence contain?” The <strong>decoder</strong> answers “given that source and what I have already produced, what should come next?” Because source and target lengths can differ, this architecture is more general than aligned many-to-many prediction.</p>
+      <div class="diagram">
+        <svg viewBox="0 0 1040 360" role="img" aria-labelledby="edTitle edDesc">
+          <title id="edTitle">Recurrent encoder decoder architecture</title>
+          <desc id="edDesc">A three-token source is encoded by recurrent states. A context state initializes a decoder that generates target tokens one by one.</desc>
+          <defs><marker id="edarr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#57606a"/></marker></defs>
+          <text x="25" y="28" font-size="20" font-weight="700">Encoder → state → conditional decoder</text>
+          <g transform="translate(40,105)">
+            <text x="160" y="-25" text-anchor="middle" font-weight="700">encoder</text>
+            <rect x="10" y="60" width="90" height="42" rx="8" fill="#fff2d8" stroke="#9a6500"/><text x="55" y="87" text-anchor="middle">They</text>
+            <rect x="120" y="60" width="90" height="42" rx="8" fill="#fff2d8" stroke="#9a6500"/><text x="165" y="87" text-anchor="middle">watch</text>
+            <rect x="230" y="60" width="90" height="42" rx="8" fill="#fff2d8" stroke="#9a6500"/><text x="275" y="87" text-anchor="middle">.</text>
+            <rect x="10" y="0" width="90" height="42" rx="8" fill="#e8f2ea" stroke="#167a55"/><text x="55" y="27" text-anchor="middle">h₁</text>
+            <rect x="120" y="0" width="90" height="42" rx="8" fill="#e8f2ea" stroke="#167a55"/><text x="165" y="27" text-anchor="middle">h₂</text>
+            <rect x="230" y="0" width="90" height="42" rx="8" fill="#e8f2ea" stroke="#167a55"/><text x="275" y="27" text-anchor="middle">h₃</text>
+            <g stroke="#57606a" stroke-width="2" marker-end="url(#edarr)"><line x1="100" y1="21" x2="120" y2="21"/><line x1="210" y1="21" x2="230" y2="21"/><line x1="55" y1="60" x2="55" y2="42"/><line x1="165" y1="60" x2="165" y2="42"/><line x1="275" y1="60" x2="275" y2="42"/></g>
+
+            <rect x="385" y="-5" width="120" height="52" rx="10" fill="#eef4ff" stroke="#174ea6"/><text x="445" y="27" text-anchor="middle">context/state</text>
+            <line x1="320" y1="21" x2="385" y2="21" stroke="#57606a" stroke-width="3" marker-end="url(#edarr)"/>
+
+            <text x="715" y="-25" text-anchor="middle" font-weight="700">decoder</text>
+            <rect x="560" y="0" width="90" height="42" rx="8" fill="#f6f0ff" stroke="#6a3fb5"/><text x="605" y="27" text-anchor="middle">s₁</text>
+            <rect x="680" y="0" width="90" height="42" rx="8" fill="#f6f0ff" stroke="#6a3fb5"/><text x="725" y="27" text-anchor="middle">s₂</text>
+            <rect x="800" y="0" width="90" height="42" rx="8" fill="#f6f0ff" stroke="#6a3fb5"/><text x="845" y="27" text-anchor="middle">s₃</text>
+            <line x1="505" y1="21" x2="560" y2="21" stroke="#57606a" stroke-width="3" marker-end="url(#edarr)"/>
+            <g stroke="#57606a" stroke-width="2" marker-end="url(#edarr)"><line x1="650" y1="21" x2="680" y2="21"/><line x1="770" y1="21" x2="800" y2="21"/></g>
+            <rect x="560" y="72" width="90" height="42" rx="8" fill="#fff2d8" stroke="#9a6500"/><text x="605" y="99" text-anchor="middle">&lt;START&gt;</text>
+            <rect x="680" y="72" width="90" height="42" rx="8" fill="#fff2d8" stroke="#9a6500"/><text x="725" y="99" text-anchor="middle">Ils</text>
+            <rect x="800" y="72" width="90" height="42" rx="8" fill="#fff2d8" stroke="#9a6500"/><text x="845" y="99" text-anchor="middle">regardent</text>
+            <g stroke="#57606a" stroke-width="2" marker-end="url(#edarr)"><line x1="605" y1="72" x2="605" y2="42"/><line x1="725" y1="72" x2="725" y2="42"/><line x1="845" y1="72" x2="845" y2="42"/></g>
+            <rect x="570" y="-68" width="70" height="38" rx="8" fill="#e7f0ff" stroke="#3a67b1"/><text x="605" y="-43" text-anchor="middle">Ils</text>
+            <rect x="680" y="-68" width="90" height="38" rx="8" fill="#e7f0ff" stroke="#3a67b1"/><text x="725" y="-43" text-anchor="middle">regardent</text>
+            <rect x="810" y="-68" width="70" height="38" rx="8" fill="#e7f0ff" stroke="#3a67b1"/><text x="845" y="-43" text-anchor="middle">.</text>
+            <g stroke="#57606a" stroke-width="2" marker-end="url(#edarr)"><line x1="605" y1="0" x2="605" y2="-30"/><line x1="725" y1="0" x2="725" y2="-30"/><line x1="845" y1="0" x2="845" y2="-30"/></g>
+          </g>
+        </svg>
+      </div>
+      <div class="callout"><strong>Important bottleneck:</strong> in the simplest recurrent encoder–decoder, a fixed-shape state must summarize an arbitrarily long source sequence. Attention was later introduced to reduce this bottleneck by allowing the decoder to access encoder states more directly.</div>
+    </article>
+
+    <article class="card">
+      <h3>14. The fixed-context bottleneck problem</h3>
+      <p>In the simplest recurrent encoder–decoder, the entire source sequence is compressed into a <strong>single fixed-size context/state vector</strong> before decoding begins. The vector dimension does not grow when the source sequence becomes longer.</p>
+      <p>This becomes especially challenging when the decoder later needs a very specific detail from far back in a long source sequence. The information has passed through many recurrent updates and then must compete with all other source information inside the same final summary. The decoder cannot simply “look back” at the original encoder position unless the architecture provides such a path.</p>
+
+      <div class="grid2">
+        <div>
+          <h4>Why this can become a bottleneck</h4>
+          <p>The encoder must preserve every source detail that may matter later—names, numbers, long-distance relationships, word order, and local phrases—in the same fixed-shape state.</p>
+          <div class="callout amber"><strong>Thought experiment:</strong> compare encoding a 4-token sentence and a 40-token sentence into the same-size vector. The longer sequence asks the same representation to preserve much more information.</div>
+          <p>This does <em>not</em> mean that a fixed-size vector literally has a fixed number of “slots.” Neural representations are distributed. The problem is architectural: the decoder has no direct route back to a particular encoder state once everything has been compressed into the final summary.</p>
+        </div>
+        <div>
+          <h4>Why attention changes the information path</h4>
+          <p>With attention, the decoder can use the collection of encoder states and assign different weights to them at each decoding step. Instead of relying only on one final summary, it can retrieve source information more directly.</p>
+          <div class="eq">
+            <math display="block" aria-label="context sub t equals sum over i of alpha t i times h i">
+              <msub><mi>context</mi><mi>t</mi></msub><mo>=</mo>
+              <munderover><mo>∑</mo><mi>i</mi><mi>n</mi></munderover>
+              <msub><mi>α</mi><mrow><mi>t</mi><mi>i</mi></mrow></msub><msub><mi>h</mi><mi>i</mi></msub>
+            </math>
+          </div>
+          <p class="eq-note"><strong>How to read it:</strong> at decoder step <span class="k">t</span>, the model forms a weighted average of encoder states. Larger <span class="k">αₜᵢ</span> means source position <span class="k">i</span> contributes more strongly to the current decoder context.</p>
+          <p class="small">Attention is introduced here only to explain how the bottleneck is relaxed; the focus of this tutorial remains recurrent models.</p>
+        </div>
+      </div>
+
+      <div class="diagram" style="margin-top:14px">
+        <svg viewBox="0 0 1040 330" role="img" aria-labelledby="bottleTitle bottleDesc">
+          <title id="bottleTitle">Fixed context bottleneck compared with attention access</title>
+          <desc id="bottleDesc">The top path compresses all encoder states into one final context before the decoder. The lower path shows a decoder able to access individual encoder states with attention.</desc>
+          <defs><marker id="cbarr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#57606a"/></marker></defs>
+          <text x="20" y="28" font-size="20" font-weight="700">Two information paths</text>
+          <text x="20" y="68" font-weight="700">Fixed context</text>
+          <g transform="translate(135,48)">
+            <g>
+              <rect x="0" y="0" width="70" height="45" rx="8" fill="#e8f2ea" stroke="#167a55"/><text x="35" y="29" text-anchor="middle">h₁</text>
+              <rect x="95" y="0" width="70" height="45" rx="8" fill="#e8f2ea" stroke="#167a55"/><text x="130" y="29" text-anchor="middle">h₂</text>
+              <rect x="190" y="0" width="70" height="45" rx="8" fill="#e8f2ea" stroke="#167a55"/><text x="225" y="29" text-anchor="middle">h₃</text>
+              <text x="292" y="29" text-anchor="middle">…</text>
+              <rect x="330" y="0" width="70" height="45" rx="8" fill="#e8f2ea" stroke="#167a55"/><text x="365" y="29" text-anchor="middle">hₙ</text>
+            </g>
+            <g stroke="#57606a" stroke-width="2" marker-end="url(#cbarr)">
+              <line x1="70" y1="22" x2="95" y2="22"/><line x1="165" y1="22" x2="190" y2="22"/><line x1="260" y1="22" x2="330" y2="22"/>
+              <line x1="400" y1="22" x2="510" y2="22"/>
+            </g>
+            <rect x="520" y="-5" width="145" height="55" rx="10" fill="#eef4ff" stroke="#174ea6"/><text x="593" y="20" text-anchor="middle" font-weight="700">one context c</text><text x="593" y="40" text-anchor="middle" font-size="13">fixed shape</text>
+            <line x1="665" y1="22" x2="760" y2="22" stroke="#57606a" stroke-width="3" marker-end="url(#cbarr)"/>
+            <rect x="770" y="-5" width="115" height="55" rx="10" fill="#f6f0ff" stroke="#6a3fb5"/><text x="828" y="29" text-anchor="middle">decoder</text>
+          </g>
+
+          <text x="20" y="195" font-weight="700">Attention access</text>
+          <g transform="translate(135,165)">
+            <g>
+              <rect x="0" y="0" width="70" height="45" rx="8" fill="#e8f2ea" stroke="#167a55"/><text x="35" y="29" text-anchor="middle">h₁</text>
+              <rect x="95" y="0" width="70" height="45" rx="8" fill="#e8f2ea" stroke="#167a55"/><text x="130" y="29" text-anchor="middle">h₂</text>
+              <rect x="190" y="0" width="70" height="45" rx="8" fill="#e8f2ea" stroke="#167a55"/><text x="225" y="29" text-anchor="middle">h₃</text>
+              <text x="292" y="29" text-anchor="middle">…</text>
+              <rect x="330" y="0" width="70" height="45" rx="8" fill="#e8f2ea" stroke="#167a55"/><text x="365" y="29" text-anchor="middle">hₙ</text>
+            </g>
+            <rect x="770" y="-5" width="115" height="55" rx="10" fill="#f6f0ff" stroke="#6a3fb5"/><text x="828" y="29" text-anchor="middle">decoder</text>
+            <g stroke="#174ea6" stroke-width="2" marker-end="url(#cbarr)" opacity=".8">
+              <path d="M35,45 C180,115 650,110 780,45" fill="none"/>
+              <path d="M130,45 C250,95 650,90 785,42" fill="none"/>
+              <path d="M225,45 C340,76 660,75 790,39" fill="none"/>
+              <path d="M365,45 C490,62 690,58 795,36" fill="none"/>
+            </g>
+            <text x="560" y="105" text-anchor="middle" fill="#174ea6">decoder can form a different weighted context at each step</text>
+          </g>
+        </svg>
+      </div>
+
+      <h4 style="margin-top:20px">Interactive bottleneck explorer</h4>
+      <p>Choose a source length and ask the decoder to recover information from one source position. The visualization shows the <strong>architectural access path</strong>, not a measured probability of success.</p>
+      <div class="control-grid">
+        <div><label for="ctxLen">Source length</label><input id="ctxLen" type="range" min="4" max="12" value="8"><span id="ctxLenVal"></span></div>
+        <div><label for="ctxQuery">Information needed from position</label><input id="ctxQuery" type="range" min="1" max="8" value="2"><span id="ctxQueryVal"></span></div>
+        <div><label for="ctxMode">Decoder access</label><select id="ctxMode"><option value="fixed">Fixed final context only</option><option value="attention">Attention over encoder states</option></select></div>
+      </div>
+      <div id="ctxTokens" style="margin:12px 0" aria-live="polite"></div>
+      <div id="ctxViz" class="diagram"></div>
+      <div id="ctxExplain" class="callout"></div>
+
+      <details><summary>Case study: remembering a name from a long source sentence</summary><div class="inside">
+        <p>Suppose the source begins, “<strong>Dr. Rivera</strong> arrived at the clinic …” and many details follow before the target sequence needs to generate the person's name. In a fixed-context encoder–decoder, the decoder must recover that early identity from the same final state that also summarizes everything else. With attention, the decoder can place high weight on the encoder states around “Dr. Rivera” when that information becomes relevant.</p>
+        <p><strong>Takeaway:</strong> the bottleneck is not simply “RNNs forget.” It is also a structural compression problem in early encoder–decoder models: all source information must pass through one fixed-shape interface.</p>
+      </div></details>
+    </article>
+
+    <article class="card">
+      <h3>15. Teacher forcing and masked loss</h3>
+      <div class="grid2">
+        <div>
+          <h4>Teacher forcing</h4>
+          <p>During training, the decoder usually receives the <strong>true previous target token</strong> rather than its own previous prediction. This makes optimization easier and parallels the character-language-model training pattern.</p>
+          <div class="callout purple"><strong>Train:</strong> true previous token → next-token prediction.<br><strong>Test:</strong> predicted previous token → next-token prediction.</div>
+        </div>
+        <div>
+          <h4>Masked sequence loss</h4>
+          <p>Sequences in a minibatch are commonly padded to a shared length. Padding positions are not real targets, so their losses should not count.</p>
+          <div class="eq">
+            <math display="block" aria-label="masked sequence loss">
+              <mi>L</mi><mo>=</mo>
+              <mfrac>
+                <mrow><munderover><mo>∑</mo><mi>t</mi><mi>T</mi></munderover><msub><mi>m</mi><mi>t</mi></msub><mo>·</mo><mi>CE</mi><mo>(</mo><msub><mi>y</mi><mi>t</mi></msub><mo>,</mo><msub><mover><mi>y</mi><mo>^</mo></mover><mi>t</mi></msub><mo>)</mo></mrow>
+                <mrow><munderover><mo>∑</mo><mi>t</mi><mi>T</mi></munderover><msub><mi>m</mi><mi>t</mi></msub></mrow>
+              </mfrac>
+              <mo>,</mo><mspace width="0.6em"/><msub><mi>m</mi><mi>t</mi></msub><mo>∈</mo><mo>{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>}</mo>
+            </math>
+          </div>
+          <p class="eq-note"><strong>Mask logic:</strong> <span class="k">mₜ = 1</span> for a real target token and <span class="k">mₜ = 0</span> for padding. The numerator therefore accumulates loss only at valid positions, while the denominator averages over the number of real targets rather than the padded sequence length.</p>
+          <div id="maskDemo" class="pillrow">
+            <span class="token good">I ✓</span><span class="token good">run ✓</span><span class="token good">&lt;END&gt; ✓</span><span class="token bad">&lt;PAD&gt; ignored</span><span class="token bad">&lt;PAD&gt; ignored</span>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="card">
+      <h3>16. Greedy decoding versus beam search</h3>
+      <p><strong>Greedy decoding</strong> keeps only the best next token. <strong>Beam search</strong> keeps the best <span class="k">k</span> partial sequences after every expansion. This matters because the locally best first choice does not have to belong to the globally best sequence.</p>
+      <p>Think of decoding as searching a tree. Every partial sentence is a node, and every possible next token creates a branch. Exhaustively exploring the entire tree is usually impossible because the number of possible sequences grows exponentially. Greedy search follows one branch; beam search keeps a small frontier of promising branches and repeatedly prunes the rest.</p>
+
+      <div class="grid2">
+        <div class="callout amber"><strong>Greedy (beam size 1)</strong><br>Fast and simple, but once a candidate is discarded it can never recover.</div>
+        <div class="callout green"><strong>Beam search (beam size &gt; 1)</strong><br>Preserves alternative hypotheses long enough to compare their later sequence scores.</div>
+      </div>
+
+      <div class="control-grid">
+        <div><label for="beamK">Beam size k</label><input id="beamK" type="range" min="1" max="3" value="2"><span id="beamKVal"></span></div>
+        <div><label for="beamDepth">Maximum decoding steps</label><input id="beamDepth" type="range" min="2" max="4" value="3"><span id="beamDepthVal"></span></div>
+        <div style="display:flex;align-items:end"><button id="beamNext" class="primary" style="width:100%">Next expansion</button></div>
+        <div style="display:flex;align-items:end;gap:8px"><button id="beamReset" style="width:50%">Reset</button><button id="beamRun" style="width:50%">Run all</button></div>
+      </div>
+
+      <div id="beamStatus" class="callout purple" aria-live="polite"></div>
+      <div id="beamViz" class="diagram" style="margin-top:12px" aria-live="polite"></div>
+      <div id="beamOut" class="output" style="margin-top:12px"></div>
+
+      <details><summary>How are sequence scores computed?</summary><div class="inside">
+        <p>If a partial sequence contains tokens y₁,…,yₜ, a standard beam-search score is the sum of log conditional probabilities:</p>
+        <div class="eq">
+          <math display="block" aria-label="beam search sequence score">
+            <mi>score</mi><mo>(</mo><msub><mi>y</mi><mrow><mn>1</mn><mo>:</mo><mi>t</mi></mrow></msub><mo>)</mo>
+            <mo>=</mo>
+            <munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>t</mi></munderover>
+            <mi>log</mi>
+            <mi>P</mi><mo>(</mo>
+            <msub><mi>y</mi><mi>j</mi></msub>
+            <mo>|</mo>
+            <msub><mi>y</mi><mrow><mn>1</mn><mo>:</mo><mi>j</mi><mo>−</mo><mn>1</mn></mrow></msub>
+            <mo>,</mo><mi>context</mi><mo>)</mo>
+          </math>
+        </div>
+        <p class="eq-note"><strong>Interpretation:</strong> every chosen token contributes its log conditional probability. Adding log probabilities is equivalent to multiplying the original probabilities, but it is numerically easier and makes sequence comparison straightforward.</p>
+        <p>Because log probabilities are usually negative, a score closer to zero is better. This toy visualization deliberately uses a small hand-built probability tree so every pruning decision can be inspected.</p>
+      </div></details>
+
+      <details><summary>Why the toy example is useful</summary><div class="inside">
+        <p>The first token <span class="k">I</span> has the largest local probability, so greedy decoding starts there. But the lower-probability first token <span class="k">We</span> can lead to the stronger complete sequence <span class="k">We learn &lt;END&gt;</span>. With beam size 2, that alternative remains alive long enough to win.</p>
+      </div></details>
+    </article>
+
+    <article class="card">
+      <h3>17. Case study: streaming predictive maintenance</h3>
+      <p>A machine emits a vector every second: vibration, temperature, current, and pressure. You want to predict whether a fault will occur in the next 60 seconds. The stream may run for hours.</p>
+      <details><summary>Student design questions</summary><div class="inside">
+        <ol>
+          <li>Is this many-to-one, many-to-many, or sequence-to-sequence?</li>
+          <li>Would a bidirectional RNN be appropriate for live deployment?</li>
+          <li>Would you choose a vanilla RNN, LSTM, or GRU as a baseline?</li>
+          <li>How would TBPTT help during training?</li>
+          <li>What is the danger of randomly splitting individual time steps into train and test sets?</li>
+        </ol>
+      </div></details>
+      <details><summary>Show complete solution</summary><div class="inside answer">
+        <p><strong>1.</strong> If a fault probability is produced every second, this is many-to-many aligned. If the system waits for a window and then produces one decision, it is many-to-one.</p>
+        <p><strong>2.</strong> A bidirectional model is generally unsuitable for strict live prediction because it requires future observations. It can be used for offline retrospective labeling.</p>
+        <p><strong>3.</strong> A GRU is a sensible efficient baseline; an LSTM is also reasonable when longer memory is important. Compare them empirically rather than assuming one always wins.</p>
+        <p><strong>4.</strong> TBPTT allows the forward hidden state to continue across a long stream while limiting the backward graph to manageable windows.</p>
+        <p><strong>5.</strong> Random time-step splitting can leak nearly identical neighboring observations across train and test. Split by time block, machine, run, or operating episode as appropriate.</p>
+      </div></details>
+    </article>
+  </section>
+
+  <section class="part" id="pipeline">
+    <h2>End-to-end architecture decision pipeline</h2>
+    <p class="part-intro">Click a stage to see the decision it represents.</p>
+    <article class="card">
+      <div class="diagram">
+        <svg viewBox="0 0 1100 330" role="img" aria-labelledby="decTitle decDesc">
+          <title id="decTitle">Decision pipeline for recurrent sequence models</title>
+          <desc id="decDesc">A pipeline goes from task structure to directionality, cell type, depth, training, and decoding.</desc>
+          <defs><marker id="parr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#57606a"/></marker></defs>
+          <g transform="translate(28,95)">
+            <g class="decision" data-d="task" tabindex="0"><rect x="0" y="0" width="155" height="82" rx="14" fill="#eef4ff" stroke="#174ea6"/><text x="78" y="34" text-anchor="middle" font-weight="700">1. Task</text><text x="78" y="60" text-anchor="middle">mapping</text></g>
+            <g class="decision" data-d="dir" tabindex="0"><rect x="190" y="0" width="155" height="82" rx="14" fill="#effaf6" stroke="#167a55"/><text x="268" y="34" text-anchor="middle" font-weight="700">2. Direction</text><text x="268" y="60" text-anchor="middle">uni / bi</text></g>
+            <g class="decision" data-d="cell" tabindex="0"><rect x="380" y="0" width="155" height="82" rx="14" fill="#fff8e7" stroke="#9a6500"/><text x="458" y="34" text-anchor="middle" font-weight="700">3. Cell</text><text x="458" y="60" text-anchor="middle">RNN / GRU / LSTM</text></g>
+            <g class="decision" data-d="depth" tabindex="0"><rect x="570" y="0" width="155" height="82" rx="14" fill="#f6f0ff" stroke="#6a3fb5"/><text x="648" y="34" text-anchor="middle" font-weight="700">4. Depth</text><text x="648" y="60" text-anchor="middle">layers</text></g>
+            <g class="decision" data-d="train" tabindex="0"><rect x="760" y="0" width="155" height="82" rx="14" fill="#fff3f2" stroke="#b3261e"/><text x="838" y="34" text-anchor="middle" font-weight="700">5. Training</text><text x="838" y="60" text-anchor="middle">BPTT / TBPTT</text></g>
+            <g class="decision" data-d="decode" tabindex="0"><rect x="950" y="0" width="120" height="82" rx="14" fill="#eef4ff" stroke="#174ea6"/><text x="1010" y="34" text-anchor="middle" font-weight="700">6. Decode</text><text x="1010" y="60" text-anchor="middle">if needed</text></g>
+            <g stroke="#57606a" stroke-width="3" marker-end="url(#parr)">
+              <line x1="155" y1="41" x2="190" y2="41"/><line x1="345" y1="41" x2="380" y2="41"/><line x1="535" y1="41" x2="570" y2="41"/><line x1="725" y1="41" x2="760" y2="41"/><line x1="915" y1="41" x2="950" y2="41"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+      <div id="decisionExplain" class="callout"></div>
+    </article>
+  </section>
+
+  <section class="part" id="mastery">
+    <h2>Mastery check</h2>
+    <article class="card">
+      <details><summary>1. Why does gradient clipping help exploding gradients but not vanishing gradients?</summary><div class="inside answer"><p>Clipping rescales gradients only when their norm is too large. A vanished gradient is already tiny; clipping does not increase it. Addressing vanishing gradients requires better state/gradient pathways, shorter dependency paths, gated architectures, or different model designs.</p></div></details>
+      <details><summary>2. In an LSTM, what is the difference between the cell state and hidden state?</summary><div class="inside answer"><p>The cell state is the gated memory pathway that carries stored information through time. The hidden state is the exposed representation used by the recurrent computation and output layers. The output gate controls how much transformed cell memory becomes visible in hₜ.</p></div></details>
+      <details><summary>3. Why can a bidirectional RNN be excellent for tagging but inappropriate for next-token generation?</summary><div class="inside answer"><p>Tagging an already available sequence can legally use both past and future context. Next-token generation cannot condition on future tokens that have not been generated yet.</p></div></details>
+      <details><summary>4. What is the central structural difference between an LSTM and GRU?</summary><div class="inside answer"><p>An LSTM explicitly maintains both cell state and hidden state with forget, input, candidate, and output mechanisms. A GRU merges memory into one hidden state and uses reset and update gates, giving a simpler gated architecture.</p></div></details>
+      <details><summary>5. Why is padding masked in sequence-to-sequence training?</summary><div class="inside answer"><p>Padding exists only to create rectangular minibatches. It is not a true target token, so including its loss would train the model on artificial positions and distort the objective.</p></div></details>
+      <details><summary>6. What does beam search change compared with greedy decoding?</summary><div class="inside answer"><p>Greedy decoding keeps one partial sequence. Beam search keeps the top k partial sequences, allowing a locally second-best token to survive if it leads to a better overall sequence later.</p></div></details>
+    </article>
+  </section>
+
+  <section class="card">
+    <h2>Concept map: what was added beyond the source slides?</h2>
+    <table>
+      <thead><tr><th>Topic</th><th>Role in this tutorial</th></tr></thead>
+      <tbody>
+        <tr><td>Image captioning</td><td>Expanded into an explicit training/inference/autoregressive pipeline and an interactive decoder.</td></tr>
+        <tr><td>Gradient flow</td><td>Connected to clipping, long temporal products, and the reason architecture—not clipping—is needed for vanishing gradients.</td></tr>
+        <tr><td>LSTM</td><td>Rebuilt gate-by-gate with equations, a clean cell diagram, interactive memory accounting, and gradient-flow nuance.</td></tr>
+        <tr><td>GRU</td><td>Expanded from equations into reset/update intuition and an interactive mixer.</td></tr>
+        <tr><td>Deep RNN</td><td>Added a clear time-vs-depth interpretation.</td></tr>
+        <tr><td>Bidirectional RNN</td><td>Added from D2L, including the important constraint that future context makes it inappropriate for ordinary autoregressive generation.</td></tr>
+        <tr><td>Encoder–decoder + context bottleneck</td><td>Added from D2L, including an interactive comparison between a single fixed context and direct attention-based access to encoder states.</td></tr>
+        <tr><td>Teacher forcing + masked loss</td><td>Added to make seq2seq training operationally complete.</td></tr>
+        <tr><td>Beam search</td><td>Added as a step-through interactive search tree showing expansion, cumulative log scores, kept hypotheses, and pruned hypotheses.</td></tr>
+        <tr><td>New case studies</td><td>Long-distance review evidence and streaming predictive maintenance.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Further reading</h2>
+    <p>This tutorial was organized using the supplied slide deck as the primary basis and cross-checked against the modern recurrent-network sequence in <em>Dive into Deep Learning</em>: LSTM, GRU, deep RNNs, bidirectional RNNs, encoder–decoder models, seq2seq training, and beam search.</p>
+    <p class="small">The diagrams and interactive simulations in this tutorial are original teaching illustrations. They intentionally simplify implementation details to make the computational ideas visible.</p>
+  </section>
+</main>
+
+<footer>Self-contained interactive tutorial • no external JavaScript required</footer>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+
+let textMode=0;
+$('#textBtn').addEventListener('click',()=>{
+  textMode=(textMode+1)%3;
+  document.body.classList.remove('large-text','xl-text');
+  if(textMode===1)document.body.classList.add('large-text');
+  if(textMode===2)document.body.classList.add('xl-text');
+});
+let expanded=false;
+$('#expandBtn').addEventListener('click',()=>{
+  expanded=!expanded; $$('details').forEach(d=>d.open=expanded);
+  $('#expandBtn').textContent=expanded?'Collapse explanations':'Expand explanations';
+});
+function updateProgress(){
+  const h=document.documentElement, max=h.scrollHeight-h.clientHeight;
+  const p=max?Math.round(100*h.scrollTop/max):0;
+  $('#progress').style.width=p+'%'; $('#progressText').textContent=p+'%';
+}
+document.addEventListener('scroll',updateProgress,{passive:true}); updateProgress();
+
+// Image caption simulator
+const capModels={
+ dog:{
+  '<START>':{a:.62,the:.25,two:.08,dog:.05},
+  'a':{dog:.72,small:.12,brown:.10,person:.06},
+  'the':{dog:.58,animal:.19,person:.13,grass:.10},
+  'two':{dogs:.72,people:.20,animals:.08},
+  'dog':{runs:.43,is:.31,plays:.18,'<END>':.08},
+  'dogs':{play:.62,run:.25,are:.13},
+  'runs':{on:.46,in:.43,'<END>':.11},
+  'plays':{on:.36,in:.54,'<END>':.10},
+  'play':{on:.45,in:.45,'<END>':.10},
+  'run':{on:.48,in:.42,'<END>':.10},
+  'is':{running:.64,playing:.26,'<END>':.10},
+  'running':{in:.58,on:.34,'<END>':.08},
+  'playing':{in:.58,on:.34,'<END>':.08},
+  'on':{grass:.70,the:.25,'<END>':.05},
+  'in':{the:.62,grass:.30,'<END>':.08},
+  'grass':{'<END>':.85,field:.15},
+  'field':{'<END>':1}, 'small':{dog:.8,animal:.2},'brown':{dog:.82,animal:.18},
+  'person':{with:.55,on:.2,'<END>':.25},'animal':{runs:.4,is:.4,'<END>':.2},'are':{playing:.7,running:.3},
+  'with':{dog:.7,frisbee:.3},'frisbee':{'<END>':1}
+ },
+ beach:{
+  '<START>':{two:.48,a:.35,people:.12,the:.05},
+  'two':{people:.78,men:.12,surfers:.10},
+  'a':{person:.56,man:.24,woman:.20},
+  'people':{walking:.46,stand:.23,are:.21,'<END>':.10},
+  'men':{walking:.58,holding:.32,'<END>':.10},
+  'surfers':{walking:.52,stand:.38,'<END>':.10},
+  'person':{walking:.58,holding:.30,'<END>':.12},
+  'man':{walking:.55,holding:.35,'<END>':.10},
+  'woman':{walking:.55,holding:.35,'<END>':.10},
+  'walking':{on:.58,along:.32,'<END>':.10},
+  'holding':{surfboards:.72,a:.18,'<END>':.10},
+  'on':{the:.86,beach:.14},'along':{the:.90,beach:.10},'the':{beach:.72,shore:.28},
+  'beach':{'<END>':.82,with:.18},'shore':{'<END>':.9,with:.1},
+  'stand':{on:.6,with:.25,'<END>':.15},'are':{walking:.72,standing:.28},'standing':{on:.75,with:.25},
+  'with':{surfboards:.66,a:.22,'<END>':.12},'surfboards':{'<END>':.94,near:.06},
+  'near':{water:.85,'<END>':.15},'water':{'<END>':1}
+ }
+};
+let capState={tokens:['<START>'],done:false};
+function tdist(obj,T){
+  const entries=Object.entries(obj||{'<END>':1}); const vals=entries.map(([,p])=>Math.pow(Math.max(p,1e-9),1/T));
+  const s=vals.reduce((a,b)=>a+b,0); return Object.fromEntries(entries.map(([k],i)=>[k,vals[i]/s]));
+}
+function pick(dist,mode){
+  if(mode==='greedy') return Object.entries(dist).sort((a,b)=>b[1]-a[1])[0][0];
+  let r=Math.random(),a=0; for(const [k,p] of Object.entries(dist)){a+=p;if(r<=a)return k}
+  return Object.keys(dist).at(-1);
+}
+function capRender(){
+  $('#capTokens').innerHTML=capState.tokens.map((t,i)=>`<span class="token ${i===capState.tokens.length-1?'good':''}">${t}</span>`).join('');
+  const last=capState.tokens.at(-1), scene=$('#capScene').value, T=+$('#capTemp').value;
+  const dist=tdist(capModels[scene][last],T);
+  $('#capProb').innerHTML='<strong>Next-token distribution</strong>'+Object.entries(dist).sort((a,b)=>b[1]-a[1]).map(([k,p])=>`<div style="display:grid;grid-template-columns:100px 1fr 58px;gap:8px;align-items:center;margin:6px 0"><span>${k}</span><div class="meter"><div style="width:${(p*100).toFixed(1)}%"></div></div><span>${(p*100).toFixed(1)}%</span></div>`).join('');
+  $('#capExplain').textContent=capState.done?'Caption complete: <END> was generated.':'The last generated token is now the decoder input for the next step.';
+}
+function capStep(){
+  if(capState.done)return;
+  const scene=$('#capScene').value,last=capState.tokens.at(-1),T=+$('#capTemp').value,mode=$('#capMode').value;
+  const dist=tdist(capModels[scene][last],T), next=pick(dist,mode);
+  capState.tokens.push(next); if(next==='<END>'||capState.tokens.length>14)capState.done=true; capRender();
+}
+function capReset(){capState={tokens:['<START>'],done:false};capRender()}
+$('#capStep').addEventListener('click',capStep);
+$('#capRun').addEventListener('click',()=>{let guard=0;while(!capState.done&&guard++<14)capStep()});
+$('#capReset').addEventListener('click',capReset);
+$('#capScene').addEventListener('change',capReset);
+$('#capTemp').addEventListener('input',()=>{$('#capTempVal').textContent=(+$('#capTemp').value).toFixed(1);capRender()});
+$('#capMode').addEventListener('change',capRender);
+$('#capTempVal').textContent=(+$('#capTemp').value).toFixed(1); capRender();
+
+// Vanilla gradient
+function vfUpdate(){
+ const w=+$('#vfW').value,k=+$('#vfK').value,g=Math.pow(w,k);
+ $('#vfWVal').textContent=w.toFixed(2);$('#vfKVal').textContent=k;
+ const label=g<1e-4?'strongly vanishing':g<.1?'vanishing':g<10?'moderate':g<1e3?'exploding':'strongly exploding';
+ $('#vfOut').textContent=`Approximation: |w|^K = ${g.toExponential(3)} → ${label}`;
+ const pct=clamp((Math.log10(Math.max(g,1e-12))+8)/16*100,0,100);$('#vfMeter').style.width=pct+'%';
+}
+['vfW','vfK'].forEach(id=>$('#'+id).addEventListener('input',vfUpdate));vfUpdate();
+
+// LSTM playground
+function lstmUpdate(){
+ const c=+$('#lcprev').value,f=+$('#lf').value,i=+$('#li').value,g=+$('#lg').value,o=+$('#lo').value;
+ [['lcprevVal',c],['lfVal',f],['liVal',i],['lgVal',g],['loVal',o]].forEach(([id,v])=>$('#'+id).textContent=v.toFixed(2));
+ const old=f*c,newc=i*g,ct=old+newc,h=o*Math.tanh(ct);
+ $('#lstmCalc').textContent=`retained old memory = f × c_prev = ${f.toFixed(2)} × ${c.toFixed(2)} = ${old.toFixed(3)}
+new write = i × g = ${i.toFixed(2)} × ${g.toFixed(2)} = ${newc.toFixed(3)}
+c_t = retained + write = ${ct.toFixed(3)}
+h_t = o × tanh(c_t) = ${o.toFixed(2)} × tanh(${ct.toFixed(3)}) = ${h.toFixed(3)}`;
+ const max=2.5,bar=v=>Math.min(100,Math.abs(v)/max*100);
+ $('#lstmViz').innerHTML=`
+ <div><strong>Memory contribution view</strong></div>
+ <div style="display:grid;grid-template-columns:150px 1fr 72px;gap:8px;align-items:center;margin:8px 0"><span>old contribution</span><div class="meter"><div style="width:${bar(old)}%"></div></div><span>${old.toFixed(2)}</span></div>
+ <div style="display:grid;grid-template-columns:150px 1fr 72px;gap:8px;align-items:center;margin:8px 0"><span>new contribution</span><div class="meter"><div style="width:${bar(newc)}%"></div></div><span>${newc.toFixed(2)}</span></div>
+ <div style="display:grid;grid-template-columns:150px 1fr 72px;gap:8px;align-items:center;margin:8px 0"><span>updated c_t</span><div class="meter"><div style="width:${bar(ct)}%"></div></div><span>${ct.toFixed(2)}</span></div>`;
+}
+['lcprev','lf','li','lg','lo'].forEach(id=>$('#'+id).addEventListener('input',lstmUpdate));lstmUpdate();
+
+// GRU
+function gruUpdate(){
+ const hp=+$('#ghprev').value,z=+$('#gz').value,r=+$('#gr').value,c=+$('#gcand').value,h=z*hp+(1-z)*c;
+ [['ghprevVal',hp],['gzVal',z],['grVal',r],['gcandVal',c]].forEach(([id,v])=>$('#'+id).textContent=v.toFixed(2));
+ $('#gruOut').textContent=`h_t = z × h_prev + (1−z) × candidate
+= ${z.toFixed(2)} × ${hp.toFixed(2)} + ${(1-z).toFixed(2)} × ${c.toFixed(2)}
+= ${h.toFixed(3)}
+
+reset gate r = ${r.toFixed(2)} (in a real GRU this controls how old state enters the candidate computation)`;
+ const p1=Math.abs(z*hp)*100,p2=Math.abs((1-z)*c)*100;
+ $('#gruViz').innerHTML=`<strong>State mixture</strong>
+ <div style="display:grid;grid-template-columns:160px 1fr 70px;gap:8px;align-items:center;margin:8px 0"><span>copied old state</span><div class="meter"><div style="width:${Math.min(100,p1)}%"></div></div><span>${(z*hp).toFixed(2)}</span></div>
+ <div style="display:grid;grid-template-columns:160px 1fr 70px;gap:8px;align-items:center;margin:8px 0"><span>new candidate</span><div class="meter"><div style="width:${Math.min(100,p2)}%"></div></div><span>${((1-z)*c).toFixed(2)}</span></div>`;
+}
+['ghprev','gz','gr','gcand'].forEach(id=>$('#'+id).addEventListener('input',gruUpdate));gruUpdate();
+
+// Architecture chooser
+const choices={
+ tag:'<strong>Suggested baseline:</strong> bidirectional GRU/LSTM for offline token tagging. Both left and right context are available, so bidirectionality can improve each token representation.',
+ stream:'<strong>Suggested baseline:</strong> unidirectional GRU or LSTM. Live prediction cannot use future observations. Use stateful chunking/TBPTT if streams are long.',
+ long:'<strong>Suggested baseline:</strong> LSTM or GRU before a simple vanilla RNN. Evaluate whether the task actually needs recurrent modeling; long documents also motivate attention-based models.',
+ small:'<strong>Suggested baseline:</strong> GRU. Its simpler gate structure often makes it attractive when compute or parameter count is constrained, but validate against an LSTM.'
+};
+function archUpdate(){$('#archAnswer').innerHTML=choices[$('#taskChoice').value]}
+$('#taskChoice').addEventListener('change',archUpdate);archUpdate();
+
+// Context bottleneck explorer
+const ctxWords=['Dr.','Rivera','arrived','early','at','the','busy','clinic','after','a','long','drive'];
+function renderContext(){
+  const n=+$('#ctxLen').value;
+  const q=Math.min(+$('#ctxQuery').value,n);
+  $('#ctxQuery').max=n;
+  if(+$('#ctxQuery').value!==q) $('#ctxQuery').value=q;
+  const mode=$('#ctxMode').value;
+  $('#ctxLenVal').textContent=n;
+  $('#ctxQueryVal').textContent=q;
+  $('#ctxTokens').innerHTML=ctxWords.slice(0,n).map((w,i)=>`<span class="context-token ${i===q-1?'selected':''}">${w}<sub>${i+1}</sub></span>`).join('');
+
+  const W=1000,H=300,left=45,right=930,top=70;
+  const xs=[];
+  for(let i=0;i<n;i++) xs.push(left+i*(590/Math.max(1,n-1)));
+  const states=xs.map((x,i)=>`
+    <rect x="${x-27}" y="${top}" width="54" height="42" rx="8" fill="${i===q-1?'#e7f0ff':'#e8f2ea'}" stroke="${i===q-1?'#174ea6':'#167a55'}" stroke-width="${i===q-1?3:1.5}"/>
+    <text x="${x}" y="${top+27}" text-anchor="middle">h${i+1}</text>`).join('');
+  const chain=xs.slice(0,-1).map((x,i)=>`<line x1="${x+27}" y1="${top+21}" x2="${xs[i+1]-27}" y2="${top+21}" stroke="#596579" stroke-width="2"/>`).join('');
+  let extra='',summary='';
+  if(mode==='fixed'){
+    const cx=720,cy=70;
+    extra=`
+      <line x1="${xs.at(-1)+27}" y1="${top+21}" x2="${cx-40}" y2="${cy+21}" stroke="#596579" stroke-width="3"/>
+      <rect x="${cx-40}" y="${cy}" width="100" height="44" rx="9" fill="#eef4ff" stroke="#174ea6"/>
+      <text x="${cx+10}" y="${cy+27}" text-anchor="middle">context c</text>
+      <line x1="${cx+60}" y1="${cy+22}" x2="865" y2="${cy+22}" stroke="#596579" stroke-width="3"/>
+      <rect x="865" y="${cy}" width="100" height="44" rx="9" fill="#f6f0ff" stroke="#6a3fb5"/>
+      <text x="915" y="${cy+27}" text-anchor="middle">decoder</text>
+      <text x="500" y="190" text-anchor="middle" fill="#b3261e">Needed information is at h${q}, but decoder only receives the final compressed context.</text>`;
+    summary=`Fixed-context mode: source length = ${n}, but the decoder still receives one fixed-shape context vector. The highlighted information lives at source position ${q}; there is no direct decoder-to-h${q} access path.`;
+  } else {
+    const qx=xs[q-1];
+    extra=`
+      <rect x="865" y="${top}" width="100" height="44" rx="9" fill="#f6f0ff" stroke="#6a3fb5"/>
+      <text x="915" y="${top+27}" text-anchor="middle">decoder</text>
+      <path d="M${qx},${top+42} C${qx},220 820,220 890,${top+44}" fill="none" stroke="#174ea6" stroke-width="5"/>
+      <text x="610" y="220" text-anchor="middle" fill="#174ea6">high attention weight to h${q}</text>
+      <g opacity=".28">${xs.filter((_,i)=>i!==q-1).map(x=>`<path d="M${x},${top+42} C${x},245 820,245 900,${top+44}" fill="none" stroke="#596579" stroke-width="1.5"/>`).join('')}</g>`;
+    summary=`Attention mode: the decoder can form a step-specific context from all encoder states. For this query it can place strong weight on h${q}, creating a shorter information path to the needed source detail.`;
+  }
+  $('#ctxViz').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Interactive encoder decoder information path">
+    <text x="25" y="28" font-size="19" font-weight="700">Source hidden states</text>
+    ${chain}${states}${extra}
+    <text x="35" y="278" font-size="14" fill="#596579">Illustration of access paths only; this is not an empirical accuracy model.</text>
+  </svg>`;
+  $('#ctxExplain').innerHTML='<strong>What to notice:</strong> '+summary;
+}
+['ctxLen','ctxQuery','ctxMode'].forEach(id=>$('#'+id).addEventListener('input',renderContext));
+$('#ctxMode').addEventListener('change',renderContext);
+renderContext();
+
+// Beam search
+const beamModel={
+  '':{'I':.46,'We':.34,'They':.20},
+  'I':{'run':.40,'learn':.35,'<END>':.25},
+  'We':{'run':.15,'learn':.60,'<END>':.25},
+  'They':{'run':.65,'learn':.15,'<END>':.20},
+  'I|run':{'<END>':.45,'fast':.55},
+  'I|learn':{'<END>':.80,'fast':.20},
+  'We|run':{'<END>':.60,'fast':.40},
+  'We|learn':{'<END>':.92,'fast':.08},
+  'They|run':{'<END>':.70,'fast':.30},
+  'They|learn':{'<END>':.65,'fast':.35},
+  'I|run|fast':{'<END>':1},
+  'I|learn|fast':{'<END>':1},
+  'We|run|fast':{'<END>':1},
+  'We|learn|fast':{'<END>':1},
+  'They|run|fast':{'<END>':1},
+  'They|learn|fast':{'<END>':1}
+};
+let beamState;
+function beamKey(seq){return seq.join('|')}
+function fmtSeq(seq,done){return (seq.length?seq.join(' '):'&lt;START&gt;')+(done?' &lt;END&gt;':'')}
+function resetBeam(){
+  beamState={step:0,beams:[{seq:[],score:0,done:false}],history:[]};
+  $('#beamKVal').textContent=$('#beamK').value;
+  $('#beamDepthVal').textContent=$('#beamDepth').value;
+  renderBeam();
+}
+function expandBeam(){
+  const k=+$('#beamK').value, maxDepth=+$('#beamDepth').value;
+  if(beamState.step>=maxDepth || beamState.beams.every(b=>b.done)) return;
+  let candidates=[];
+  beamState.beams.forEach((b,parentIndex)=>{
+    if(b.done){
+      candidates.push({...b,parentIndex,token:'(finished)',stepP:1});
+      return;
+    }
+    const dist=beamModel[beamKey(b.seq)]||{'<END>':1};
+    Object.entries(dist).forEach(([tok,p])=>{
+      const done=tok==='<END>';
+      const seq=done?[...b.seq]:[...b.seq,tok];
+      candidates.push({seq,score:b.score+Math.log(p),done,parentIndex,token:tok,stepP:p});
+    });
+  });
+  candidates.sort((a,b)=>b.score-a.score);
+  const kept=candidates.slice(0,k).map(x=>({...x,kept:true}));
+  const keptSignatures=new Set(kept.map(x=>JSON.stringify([x.seq,x.done,x.parentIndex,x.token,x.score])));
+  const annotated=candidates.map(x=>{
+    const sig=JSON.stringify([x.seq,x.done,x.parentIndex,x.token,x.score]);
+    return {...x,kept:keptSignatures.has(sig)};
+  });
+  beamState.history.push({step:beamState.step+1,candidates:annotated});
+  beamState.beams=kept.map(({kept,...rest})=>rest);
+  beamState.step++;
+  renderBeam();
+}
+function renderBeam(){
+  const maxDepth=+$('#beamDepth').value,k=+$('#beamK').value;
+  $('#beamKVal').textContent=k; $('#beamDepthVal').textContent=maxDepth;
+  const finished=beamState.beams.every(b=>b.done)||beamState.step>=maxDepth;
+  $('#beamNext').disabled=finished;
+  $('#beamStatus').innerHTML=finished
+    ? `<strong>Search paused/completed.</strong> Current best hypothesis is <span class="k">${fmtSeq(beamState.beams[0].seq,beamState.beams[0].done)}</span>.`
+    : `<strong>Step ${beamState.step} of ${maxDepth}.</strong> Click <em>Next expansion</em> to expand every current beam, score all children, and keep only the top ${k}.`;
+
+  let vis=`<div class="beam-layer"><div class="beam-node kept"><strong>&lt;START&gt;</strong><br><span class="small">score = 0.000</span><br><span class="beam-badge keep">initial beam</span></div></div>`;
+  beamState.history.forEach(layer=>{
+    vis+=`<div class="beam-arrow">↓ expand all surviving hypotheses ↓</div><div><strong>Step ${layer.step}: all candidates</strong></div><div class="beam-layer">`;
+    layer.candidates.forEach(c=>{
+      vis+=`<div class="beam-node ${c.kept?'kept':'pruned'} ${c.done?'done':''}">
+        <strong>${fmtSeq(c.seq,c.done)}</strong>
+        <br><span class="small">new token: ${c.token} (p=${c.stepP.toFixed(2)})</span>
+        <br><span class="small">cumulative log score = ${c.score.toFixed(3)}</span>
+        <br><span class="beam-badge ${c.kept?'keep':'prune'}">${c.kept?'KEEP':'PRUNE'}</span>
+      </div>`;
+    });
+    vis+='</div>';
+  });
+  $('#beamViz').innerHTML=vis;
+
+  const sorted=[...beamState.beams].sort((a,b)=>b.score-a.score);
+  $('#beamOut').textContent='Current beam:\n'+sorted.map((b,i)=>`${i+1}. ${b.seq.join(' ')||'<START>'}${b.done?' <END>':''}   log score=${b.score.toFixed(3)}   probability≈${Math.exp(b.score).toFixed(4)}`).join('\n')+
+    `\n\nBeam size 1 is greedy decoding. Try k=1, reset, and run all; then compare with k=2.`;
+}
+$('#beamNext').addEventListener('click',expandBeam);
+$('#beamReset').addEventListener('click',resetBeam);
+$('#beamRun').addEventListener('click',()=>{let guard=0;while(!$('#beamNext').disabled&&guard++<10)expandBeam()});
+['beamK','beamDepth'].forEach(id=>$('#'+id).addEventListener('input',resetBeam));
+resetBeam();
+
+// Pipeline decision explanations
+const dtext={
+ task:'<strong>1. Task mapping:</strong> decide whether the output is one label, an aligned output per step, or a generated sequence of a different length. This determines the head and loss structure.',
+ dir:'<strong>2. Directionality:</strong> use unidirectional recurrence when inference must respect time/causality. Use bidirectional recurrence only when future input context is available.',
+ cell:'<strong>3. Cell type:</strong> vanilla RNN is the simplest teaching baseline; GRU and LSTM introduce gating for more robust temporal memory and gradient flow.',
+ depth:'<strong>4. Depth:</strong> stacking recurrent layers can create richer hierarchical temporal features but increases optimization and regularization demands.',
+ train:'<strong>5. Training:</strong> use BPTT for manageable sequences and TBPTT for long streams. Clip exploding gradients; mask padding positions.',
+ decode:'<strong>6. Decoding:</strong> sequence generators require a token-selection strategy. Greedy is cheap; sampling adds diversity; beam search keeps several candidate sequences.'
+};
+$$('.decision').forEach(g=>{
+ const fn=()=>$('#decisionExplain').innerHTML=dtext[g.dataset.d];
+ g.addEventListener('click',fn);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn()}});
+});
+$('#decisionExplain').innerHTML=dtext.task;
+</script>
+</body>
+</html>

@@ -1,0 +1,2096 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Self-Contained Interactive Tutorial: Regularization and Generalization</title>
+<style>
+:root{
+  --bg:#f7f8fb;--surface:#fff;--text:#172033;--muted:#526176;--border:#d7dfeb;
+  --accent:#174ea6;--green:#0b6b4b;--red:#9d1717;--amber:#7a4308;--purple:#65419a;
+  --soft:#eef4ff;--softg:#eefaf5;--softw:#fff7e8;--softp:#f7f1ff;
+  --shadow:0 6px 22px rgba(23,32,51,.08);--radius:14px;--font:100%;
+  --line:#6b7a8f;--line-soft:#c3cddd
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;font-size:var(--font)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;font-size:1rem;line-height:1.62}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,
+textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{
+  outline:3px solid #0b3d91;outline-offset:2px;box-shadow:0 0 0 6px #ffbf47
+}
+a:focus,button:focus,input:focus,select:focus,textarea:focus,summary:focus{
+  outline:3px solid #0b3d91;outline-offset:2px
+}
+.visually-hidden{
+  position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;
+  overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0
+}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+legend{font-weight:700;padding:0;display:block;margin-bottom:.3rem}
+.table-scroll{overflow-x:auto;margin:.9rem 0}
+.table-scroll table{margin:0;min-width:30rem}
+.skip{position:absolute;left:-9999px;top:0;background:#000;color:#fff;padding:.7rem 1rem;z-index:999}
+.skip:focus{left:.5rem;top:.5rem}
+header{background:linear-gradient(135deg,#123a75,#175a9b);color:#fff;padding:2.1rem max(1rem,calc((100vw - 1320px)/2))}
+header h1{font-size:clamp(2rem,4vw,3.25rem);line-height:1.1;margin:0 0 .45rem}
+header p{max-width:1020px;margin:.4rem 0}
+.topbar{display:flex;gap:.55rem;flex-wrap:wrap;margin-top:1rem}
+button{border:1px solid #9fb2cf;background:#fff;color:#17345e;padding:.6rem .82rem;border-radius:10px;font-weight:700;cursor:pointer}
+button:hover{background:#f1f5fb}
+button.primary{background:#174ea6;color:#fff;border-color:#174ea6}
+.layout{display:grid;grid-template-columns:315px minmax(0,1fr);max-width:1350px;margin:0 auto}
+nav{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;background:#fff;border-right:1px solid var(--border);padding:1rem}
+nav h2{font-size:1rem;margin:.2rem 0 .55rem}
+nav a{display:block;text-decoration:none;padding:.38rem .5rem;border-radius:8px;color:#29364c}
+nav a:hover{background:#eef4ff}
+main{padding:1.35rem 2rem 4rem;max-width:1000px;width:100%}
+section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:1.45rem;margin-bottom:1.4rem}
+h2{font-size:1.75rem;line-height:1.22;margin-top:0}
+h3{font-size:1.24rem;margin-top:1.4rem}
+h4{font-size:1.05rem}
+.small{font-size:.9rem;color:var(--muted)}
+.math{font-family:"Courier New",monospace;background:#f8fafc;border:1px solid var(--line-soft);border-radius:10px;padding:.82rem 1rem;margin:.75rem 0;overflow-wrap:anywhere;word-break:break-word}
+.objectives,.key,.warning,.example,.predict,.takeaway,.scope,.mistake,.bridge,.slide-note{
+  padding:.9rem 1rem;border-radius:12px;margin:.9rem 0
+}
+.objectives{background:#f1f6ff;border-left:5px solid var(--accent)}
+.key{background:var(--softg);border-left:5px solid var(--green)}
+.warning{background:var(--softw);border-left:5px solid var(--amber)}
+.example{background:var(--softp);border-left:5px solid var(--purple)}
+.predict{background:#fff8e8;border:1px solid #ecd39f;border-left:5px solid #a86500}
+.takeaway{background:var(--softg);border:1px solid #b9decf;border-left:5px solid var(--green)}
+.scope{background:#f6f7f9;border:1px solid #d8dee8}
+.mistake{background:#fff2f2;border:1px solid #e5bcbc;border-left:5px solid var(--red)}
+.bridge{background:#eef4ff;border:1px solid #bfd1ec;border-left:5px solid var(--accent)}
+.slide-note{background:#f7f8fa;border:1px solid #d9dfe8}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem}
+.card{border:1px solid var(--border);border-radius:12px;padding:1rem;background:#fff}
+.card h3,.card h4{margin-top:.1rem}
+.flow{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap;margin:.9rem 0}
+.flow span{background:#eef4ff;border:1px solid #bdd0ee;border-radius:10px;padding:.45rem .65rem;font-weight:700}
+.flow b{font-size:1.25rem}
+label{display:block;font-weight:700;margin:.65rem 0 .18rem}
+input[type="range"]{width:100%}
+input[type="number"],input[type="text"],select,textarea{width:100%;padding:.56rem;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--text);font-size:1rem;font-family:inherit;min-height:2.6rem}
+input[type="checkbox"],input[type="radio"]{accent-color:#174ea6;width:1.15rem;height:1.15rem}
+.output{margin-top:.75rem;padding:.85rem;border:1px solid var(--line);border-radius:10px;background:#f7fbff}
+.big{font-size:1.45rem;font-weight:800}
+table{width:100%;border-collapse:collapse;margin:.9rem 0}
+th,td{border:1px solid #7a8799;padding:.58rem;text-align:left;vertical-align:top}
+th{background:#eef4ff}
+caption{text-align:left;font-weight:700;margin-bottom:.35rem}
+details{border:1px solid var(--border);border-radius:10px;padding:.72rem .86rem;margin:.8rem 0;background:#fff}
+details.deep>summary{color:#123f88}
+details.worked{background:#fffaf0;border-color:#e4c988}
+details.worked>summary{color:#714300}
+summary{font-weight:700;cursor:pointer}
+.quizopt{display:block;padding:.4rem .5rem;border-radius:8px;font-weight:400}
+.quizopt:hover{background:#f3f6fb}
+.feedback{font-weight:700;margin-top:.55rem}
+.good{color:var(--green)}.bad{color:var(--red)}
+.progress-wrap{height:14px;background:#dbe4f2;border-radius:99px;overflow:hidden;margin:.45rem 0}
+.progress-bar{height:100%;background:#174ea6;width:0}
+.unit-complete{display:flex;gap:.5rem;align-items:center;border-top:1px solid var(--border);padding-top:.8rem;margin-top:1rem}
+.unit-complete input{width:1.15rem;height:1.15rem}
+.codeblock{background:#0f172a;color:#e5e7eb;border-radius:10px;padding:1rem;overflow:auto;font-family:"Courier New",monospace;font-size:.92rem;white-space:pre}
+.checkpoint{border:2px solid #b7c8e1;background:#fbfdff}
+.scorecard{background:#eef4ff;border:1px solid #bdd0ee;border-radius:12px;padding:1rem;margin:1rem 0}
+.neuron-grid{display:grid;grid-template-columns:repeat(8,minmax(58px,1fr));gap:.5rem;margin:1rem 0}
+.neuron{border:2px solid #174ea6;border-radius:12px;padding:.62rem .2rem;text-align:center;background:#eef4ff;font-weight:700}
+.neuron.dropped{border-style:dashed;background:#f3f4f6;color:#667085;text-decoration:line-through}
+.fold-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:.3rem;margin:1rem 0}
+.fold{padding:.75rem .2rem;text-align:center;border:1px solid #9fb2cf;border-radius:8px;background:#eef4ff;font-weight:700}
+.fold.val{background:#fff0d7;border:2px solid #7a4308}
+.coeff-wrap{display:grid;gap:.42rem}
+.coeff-row{display:grid;grid-template-columns:50px 1fr 85px;gap:.5rem;align-items:center}
+.coeff-track{height:18px;background:#edf1f6;border-radius:99px;position:relative;overflow:hidden}
+.coeff-zero{position:absolute;left:50%;top:0;bottom:0;width:1px;background:#7e8897}
+.coeff-fill{position:absolute;top:0;height:100%;background:#174ea6;border-radius:99px}
+.timeline{display:flex;gap:.25rem;align-items:end;height:185px;padding:.5rem 0}
+.epochbar{flex:1;min-width:4px;position:relative}
+.epochbar .train{position:absolute;bottom:0;left:5%;width:40%;background:#174ea6;border-radius:3px 3px 0 0}
+.epochbar .val{position:absolute;bottom:0;right:5%;width:40%;background:#65419a;border-radius:3px 3px 0 0}
+.legend{display:flex;gap:1rem;flex-wrap:wrap;font-size:.9rem;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:.8rem;height:.8rem;margin-right:.3rem;border:1px solid #4d5968}
+.legend .trainleg::before{background:#174ea6}.legend .valleg::before{background:#65419a}
+.status{display:inline-block;padding:.18rem .5rem;border-radius:99px;font-size:.84rem;font-weight:700;background:#e9eef6}
+.matrix4{display:grid;grid-template-columns:160px repeat(2,1fr);gap:1px;background:#bfc9d8;border:1px solid #bfc9d8;margin:1rem 0}
+.matrix4>div{background:#fff;padding:.7rem}
+.matrix4 .head{background:#eef4ff;font-weight:700}
+.bar-row{display:grid;grid-template-columns:90px 1fr 75px;gap:.5rem;align-items:center;margin:.35rem 0}
+.bar-track{height:18px;background:#edf1f6;border-radius:99px;overflow:hidden}
+.bar-fill{height:100%;background:#174ea6;border-radius:99px}
+.glossary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr}
+  nav{position:relative;height:auto;border-right:0;border-bottom:1px solid var(--border)}
+  main{padding:1rem}
+  .grid2,.grid3,.grid4,.glossary{grid-template-columns:1fr}
+  .neuron-grid{grid-template-columns:repeat(4,minmax(58px,1fr))}
+  .matrix4{grid-template-columns:120px repeat(2,1fr)}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{
+  nav,.topbar,.interactive-only{display:none!important}.layout{display:block}main{max-width:none}
+  section,.card,details{box-shadow:none;break-inside:avoid}
+  details>*{display:block!important}
+  .table-scroll{overflow:visible}.table-scroll table{min-width:0}
+  a[href^="#"]{text-decoration:none;color:inherit}
+}
+@media (forced-colors: active){
+  .neuron,.bn-step,.fold,.cv-bar,.card,section,.output{border:1px solid CanvasText}
+  .progress-bar,.bar-fill,.coeff-fill,.bn-bar{background:Highlight;forced-color-adjust:none}
+  .bn-step.active,.fold.val,.cv-bar.active{outline:3px solid Highlight}
+}
+
+.figure-card{
+  border:1px solid var(--border);border-radius:12px;padding:1rem;background:#fff;margin:1rem 0
+}
+.figure-card figcaption{font-size:.94rem;color:var(--muted);margin-top:.55rem}
+.figure-title{font-weight:800;margin:.1rem 0 .6rem}
+.panel3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}
+.mini-panel{border:1px solid var(--line);border-radius:10px;padding:.65rem;background:#fbfdff}
+.mini-panel h4{margin:.1rem 0 .45rem}
+.visual-note{margin-top:.6rem;padding:.7rem;border-left:4px solid #174ea6;background:#f7fbff}
+.bn-pipeline{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:1rem 0}
+.bn-step{
+  border:2px solid var(--line);border-radius:10px;padding:.75rem;background:#fff;
+  min-width:125px;text-align:center;font-weight:700
+}
+.bn-step.active{border-color:#174ea6;box-shadow:0 0 0 3px rgba(23,78,166,.12);background:#eef4ff}
+.bn-arrow{font-size:1.35rem;font-weight:700;color:#657084}
+.network-panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.network-box{border:1px solid var(--line);border-radius:10px;padding:.75rem;background:#fbfdff}
+.network-box h4{margin-top:.1rem}
+.plot-legend{display:flex;gap:1rem;flex-wrap:wrap;font-size:.9rem;color:var(--muted);margin:.45rem 0}
+.plot-key{display:inline-flex;align-items:center;gap:.35rem}
+.line-sample{display:inline-block;width:28px;height:0;border-top:4px solid #174ea6}
+.line-sample.dashed{border-top-style:dashed;border-top-color:#65419a}
+.line-sample.dotted{border-top-style:dotted;border-top-color:#7a4308}
+.line-sample.gray{border-top-color:#526176}
+@media(max-width:900px){
+  .panel3,.network-panels{grid-template-columns:1fr}
+  .bn-pipeline{display:grid;grid-template-columns:1fr}
+  .bn-arrow{text-align:center;transform:rotate(90deg)}
+}
+
+.epoch-readout{margin-top:.75rem;padding:.8rem 1rem;border:1px solid #bfd1ec;border-radius:10px;background:#f7fbff}
+
+.cv-bars{display:grid;grid-template-columns:repeat(5,1fr);gap:.45rem;margin:.8rem 0}
+.cv-bar{border:1px solid #c7d2e2;border-radius:10px;padding:.7rem .35rem;text-align:center;background:#fbfdff;font-weight:700}
+.cv-bar.active{background:#fff0d7;border:2px solid #7a4308}
+.eq-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.eq-card{border:1px solid var(--line);border-radius:12px;padding:1rem;background:#fff}
+.stat-box{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;margin:.8rem 0}
+.stat-box .cardmini{border:1px solid #d7dfeb;border-radius:10px;padding:.75rem;background:#fbfdff}
+.bn-bars{display:grid;grid-template-columns:repeat(8,1fr);gap:.35rem;align-items:end;height:180px;margin:.8rem 0}
+.bn-bar-wrap{text-align:center}
+.bn-bar{width:100%;border-radius:8px 8px 0 0;border:1px solid #174ea6;background:#eef4ff}
+.bn-bar.after{border-color:#65419a;background:#f7f1ff}
+.reg-stage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin:.9rem 0}
+.reg-stage .stage{border:1px solid var(--line);border-radius:10px;padding:.75rem;background:#fff}
+.small-math{font-family:"Courier New",monospace;background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:.55rem .7rem;display:block;margin:.35rem 0}
+.note-strip{padding:.75rem 1rem;border-left:4px solid #65419a;background:#f7f1ff;margin:.7rem 0}
+@media(max-width:900px){
+ .cv-bars,.eq-grid,.stat-box,.reg-stage{grid-template-columns:1fr}
+ .bn-bars{grid-template-columns:repeat(4,1fr);height:220px}
+}
+
+.kfold-slide-redraw{border:1px solid #9fb2cf;border-radius:12px;padding:1rem;background:#fff}
+.kfold-row{display:grid;grid-template-columns:92px 1fr;gap:.65rem;align-items:center;margin:.6rem 0}
+.kfold-label{font-weight:700;text-align:right}
+.kfold-dots{display:grid;gap:3px;position:relative}
+.kfold-dot{
+  width:100%;aspect-ratio:1/1;border-radius:50%;border:1px solid #657084;
+  background:#0b6b4b;display:grid;place-items:center;font-size:.65rem;font-weight:700;color:#fff
+}
+
+.kfold-dot.validation{
+  outline:3px solid #172033;outline-offset:1px;background:#7a4308
+}
+.kfold-block-labels{display:grid;gap:3px;margin-left:98px}
+.kfold-block-label{
+  text-align:center;font-size:.8rem;color:#526176;border-top:2px solid #9fb2cf;padding-top:.25rem
+}
+.kfold-brace{margin-left:98px;text-align:center;border-top:2px solid #526176;padding-top:.35rem;font-weight:700}
+.kfold-legend{display:flex;gap:1rem;flex-wrap:wrap;margin:.6rem 0;font-size:.9rem}
+.kfold-legend span{display:inline-flex;align-items:center;gap:.35rem}
+.kfold-swatch{width:18px;height:18px;border:2px solid #172033;background:#eef4ff;display:inline-block}
+.kfold-swatch.train{border:1px solid #657084;background:#0b6b4b;border-radius:50%}
+.kfold-swatch.val{border-radius:50%;background:#7a4308;outline:2px solid #172033}
+@media(max-width:900px){
+ .kfold-row{grid-template-columns:1fr}
+ .kfold-label{text-align:left}
+ .kfold-block-labels,.kfold-brace{margin-left:0}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to tutorial</a>
+<header>
+<h1>Regularization and Generalization</h1>
+<p><strong>Complete self-contained interactive tutorial.</strong> This chapter follows the feedforward-neural-network tutorial and integrates the concepts from the regularization lecture into one readable learning path.</p>
+<p>Core question: <strong>How do we build a model that learns the real pattern rather than memorizing the training set?</strong></p>
+<div class="topbar interactive-only">
+<button id="fontDown" type="button">A−</button>
+<button id="fontUp" type="button">A+</button>
+<button id="expandAll" type="button">Open all explanations</button>
+<button id="collapseAll" type="button">Close explanations</button>
+<button id="resetProgress" type="button">Reset progress</button>
+<button class="primary" onclick="window.print()" type="button">Print / Save PDF</button>
+</div>
+</header>
+<div class="layout">
+<nav aria-label="Tutorial navigation">
+<h2>Progress</h2>
+<div aria-label="Tutorial completion" aria-valuemax="100" aria-valuemin="0" aria-valuenow="0" class="progress-wrap" id="progressMeter" role="progressbar"><div class="progress-bar" id="progressBar"></div></div>
+<div aria-live="polite" class="small" id="progressText">0 of 20 units complete</div>
+<details open="">
+<summary>Jump to a unit</summary>
+<a href="#start">0. Chapter roadmap</a>
+<a href="#u1">1. Basic ML recipe</a>
+<a href="#u2">2. K-fold cross-validation</a>
+<a href="#u3">3. Training vs generalization error</a>
+<a href="#u4">4. Bias, variance, under/overfitting</a>
+<a href="#u5">5. Model capacity</a>
+<a href="#u6">6. Data complexity</a>
+<a href="#u7">7. Capacity relative to data</a>
+<a href="#u8">8. Preventing overfitting</a>
+<a href="#cp1">Checkpoint A</a>
+<a href="#u9">9. Regularization objective</a>
+<a href="#u10">10. Dropout fundamentals</a>
+<a href="#u11">11. Dropout train/test &amp; inverted dropout</a>
+<a href="#u12">12. Dropout as robustness/model averaging</a>
+<a href="#u13">13. Batch normalization fundamentals</a>
+<a href="#u14">14. Batch normalization math</a>
+<a href="#u15">15. BN gradients, regularization, train/test</a>
+<a href="#cp2">Checkpoint B</a>
+<a href="#u16">16. Early stopping</a>
+<a href="#u17">17. L2 / weight decay</a>
+<a href="#u18">18. L1 / sparsity</a>
+<a href="#u19">19. Elastic Net &amp; L1 vs L2</a>
+<a href="#u20">20. Regularization design studio</a>
+<a href="#cp3">Checkpoint C</a>
+<a href="#code">Code mapping</a>
+<a href="#mastery">Final mastery check</a>
+<a href="#summary">Final summary</a>
+<a href="#cheat">Printable cheat sheet</a>
+<a href="#accessibility">Accessibility of this tutorial</a>
+</details>
+</nav>
+<main id="main" tabindex="-1">
+<section id="start">
+<h2>0. Chapter roadmap: from fitting to generalizing</h2>
+<div class="bridge"><strong>Bridge from the previous chapter.</strong> A feedforward network can represent complex nonlinear functions. This chapter asks whether that expressive model will perform well on examples it did not see during training.</div>
+<div class="flow"><span>split data</span><b>→</b><span>fit model</span><b>→</b><span>measure generalization</span><b>→</b><span>diagnose capacity</span><b>→</b><span>regularize</span><b>→</b><span>validate</span></div>
+<p>The course slides organize this chapter around basic ML concepts, overfitting/underfitting, model capacity, regularization, dropout, weight decay, early stopping, model averaging, batch normalization, and weight-regularization structures. This tutorial preserves that content but reorganizes it into a student-friendly sequence.</p>
+<details class="deep"><summary>Click for the big idea of the entire chapter</summary>
+<p>A model needs enough capacity to represent the true regularities in the data, but its <em>effective capacity</em> should not be so unconstrained—relative to the amount, complexity, and noise of the available data—that it simply memorizes accidental details. Regularization changes the learning problem so the model is biased toward solutions that are expected to generalize better.</p>
+</details>
+<div class="scope"><strong>Self-contained design.</strong> Every unit below contains explanation, interpretation, and a worked example with an answer. The external links from the lecture slides are not required to understand this tutorial.</div>
+</section>
+<section data-unit="1" id="u1">
+<h2>1. The basic machine-learning recipe: train, validation, test</h2>
+<div class="objectives"><strong>Goal:</strong> understand what each split is for before discussing regularization.</div>
+<p>The lecture's basic recipe uses a <strong>60% training / 20% validation / 20% test</strong> example. The percentages are illustrative; the important idea is that the three subsets serve different purposes.</p>
+<div aria-label="Purpose of each split, scrollable table" class="table-scroll" role="region" tabindex="0"><table>
+<caption>Purpose of each split</caption>
+<tr><th scope="col">Subset</th><th scope="col">Purpose</th><th scope="col">What it may influence</th></tr>
+<tr><td>Training</td><td>Fit model parameters such as weights and biases.</td><td>Direct gradient-based learning.</td></tr>
+<tr><td>Validation</td><td>Choose hyperparameters and design decisions.</td><td>λ, dropout rate, architecture, stopping point, etc.</td></tr>
+<tr><td>Test</td><td>Estimate final performance after choices are fixed.</td><td>Nothing in model development.</td></tr>
+</table></div>
+<div class="key" id="iidGeneralizationBox">
+<strong>Generalization assumes the future resembles the data-generating process used for evaluation.</strong>
+  In the standard supervised-learning setup, we usually begin with an <strong>IID assumption</strong>: examples are independently sampled from the same underlying distribution. 
+  A held-out test set estimates future performance only to the extent that it represents the population and conditions in which the model will actually be used.
+</div>
+<div class="grid2" id="selectionLeakageBox">
+<div class="card">
+<h3>Validation overuse can itself overfit</h3>
+<p>If you repeatedly try many architectures, preprocessing choices, λ values, dropout rates, and stopping rules and keep selecting whatever looks best on one validation set, your design decisions gradually adapt to that validation set.</p>
+<p><strong>Practical response:</strong> keep a final test set untouched, use cross-validation or repeated validation when data are scarce, and avoid reporting the best result from a huge search as though it were a single unbiased estimate.</p>
+</div>
+<div class="card">
+<h3>Distribution shift is different from ordinary overfitting</h3>
+<p>A model may perform well on held-out IID data yet fail when deployment data come from a different population, time period, sensor, site, or policy environment.</p>
+<p><strong>Diagnostic:</strong> before adding regularization, ask whether the validation data actually match the intended deployment setting.</p>
+</div>
+</div>
+<div class="grid3 interactive-only">
+<div><label for="splitN">Number of examples</label><input id="splitN" min="30" type="number" value="1000"/></div>
+<div><label for="splitTrain">Train %</label><input id="splitTrain" max="90" min="10" type="number" value="60"/></div>
+<div><label for="splitVal">Validation %</label><input id="splitVal" max="80" min="5" type="number" value="20"/></div>
+</div>
+<button onclick="splitDemo()" type="button">Calculate split</button>
+<div aria-live="polite" class="output" id="splitOut"></div>
+<details class="deep"><summary>Click for more: why not tune on the test set?</summary>
+<p>If test performance influences architecture, λ, dropout probability, feature preprocessing, or any other design choice, then the test set becomes part of the development process. It no longer measures performance on truly untouched data. That is why the validation set exists.</p>
+</details>
+<details class="worked"><summary>Worked example + answer</summary>
+<p><strong>Problem.</strong> A dataset contains 5,000 examples. Using the lecture's 60/20/20 recipe, how many examples go to each split?</p>
+<p><strong>Solution.</strong></p>
+<div class="math">Training = 0.60 × 5000 = 3000<br/>Validation = 0.20 × 5000 = 1000<br/>Test = 0.20 × 5000 = 1000</div>
+<p><strong>Answer:</strong> 3,000 training, 1,000 validation, 1,000 test examples.</p>
+</details>
+<div class="takeaway"><strong>Remember:</strong> training fits; validation chooses; test reports.</div>
+<label class="unit-complete"><input class="completeBox" data-id="1" type="checkbox"/> Mark Unit 1 complete</label>
+</section>
+<section data-unit="2" id="u2">
+<h2>2. K-fold cross-validation when data are limited</h2>
+<div class="objectives"><strong>Goal:</strong> understand how K-fold CV reuses limited training data for validation.</div>
+<p>The lecture describes K-fold cross-validation as useful when there is not enough data for a large fixed validation set. Partition the available development data into K parts. For each fold, train on K−1 parts and validate on the remaining part. Then average the K validation errors.</p>
+<div class="math">CV error = (E₁ + E₂ + ... + E_K) / K</div>
+<label for="kfoldK">K: <span id="kfoldLabel">5</span></label>
+<input id="kfoldK" max="10" min="3" oninput="kfoldDemo()" type="range" value="5"/>
+<label for="kfoldI">Validation fold: <span id="kfoldILabel">1</span></label>
+<input id="kfoldI" max="5" min="1" oninput="kfoldDemo()" type="range" value="1"/>
+<div aria-label="Cross-validation folds" class="fold-grid" id="foldVisual" role="img"></div>
+<div class="output" id="kfoldOut"></div><figure class="figure-card" id="kfoldFigureEnhanced">
+<div class="figure-title">Interactive K-fold cross-validation — faithful redraw of the lecture figure</div>
+<p>The <strong>same full development dataset</strong> is partitioned into K folds. In each iteration, one fold is held out for <strong>validation</strong> and every other fold is used for <strong>training</strong>. Then the validation errors from all K iterations are averaged.</p>
+<div class="warning"><strong>Terminology note from the slide:</strong> the source figure labels the highlighted block “Test data,” while the slide algorithm text calls the i-th block the <strong>validation set</strong>. In this tutorial, we use the algorithm's terminology: <strong>validation fold</strong>. A separate final test set should remain outside model selection.</div>
+<div class="grid3 interactive-only">
+<div>
+<label for="kfoldK2">Number of folds K</label>
+<select id="kfoldK2" onchange="updateKFoldFigure()">
+<option selected="" value="5">5 folds</option>
+<option value="10">10 folds</option>
+</select>
+</div>
+<div>
+<label for="kfoldActive2">Show iteration</label>
+<input id="kfoldActive2" max="5" min="1" oninput="updateKFoldFigure()" type="range" value="1"/>
+<div class="small">Iteration <span id="kfoldActiveLabel2">1</span></div>
+</div>
+<div>
+<label for="kfoldErrs">Validation errors, one per fold</label>
+<input id="kfoldErrs" type="text" value="0.18,0.16,0.20,0.17,0.19"/>
+</div>
+</div>
+<button onclick="updateKFoldFigure()" type="button">Update errors / diagram</button>
+<div class="kfold-slide-redraw">
+<div class="kfold-legend">
+<span><span aria-hidden="true" class="kfold-swatch train"></span> Training example, marked T</span>
+<span><span aria-hidden="true" class="kfold-swatch val"></span> Held-out validation example, marked V and outlined</span>
+</div>
+<div id="kfoldRows2"></div>
+<div class="kfold-block-labels" id="kfoldBlockLabels2"></div>
+<div class="kfold-brace">← same full dataset partitioned into K folds →</div>
+</div>
+<div class="output" id="kfoldFigureOut"></div>
+<details class="deep">
+<summary>Click for step-by-step interpretation</summary>
+<ol>
+<li>Partition the available training/development data into K non-overlapping folds.</li>
+<li>Iteration 1: hold out Fold 1 for validation; train on Folds 2…K.</li>
+<li>Iteration 2: hold out Fold 2; train on every other fold.</li>
+<li>Continue until every fold has served as validation exactly once.</li>
+<li>Average the K validation errors to estimate performance for this model/hyperparameter setting.</li>
+<li>After model selection is complete, evaluate once on a separate untouched test set.</li>
+</ol>
+</details>
+<figcaption>This redraw follows the organization of the lecture's K-fold figure: repeated rows of the same dataset, with the held-out block shifting across iterations. Each dot is one example, marked T for training or V for validation, so the role never depends on colour alone. Each row also carries a plain-text summary for screen-reader users.</figcaption>
+</figure>
+<details class="deep"><summary>Click for more: where is the final test set?</summary>
+<p>K-fold CV usually operates on the training/development portion. If you want an unbiased final report, keep an independent test set outside the cross-validation loop. Cross-validation helps choose settings; the held-out test set evaluates the chosen procedure.</p>
+</details>
+<div class="warning" id="kfoldCostBox">
+<strong>K-fold is statistically useful but computationally expensive.</strong>
+  One hyperparameter setting requires <strong>K separate model fits</strong>. If you compare many settings, the total training cost multiplies quickly. 
+  For very large neural networks, a fixed validation split or a smaller number of folds may be more practical.
+</div>
+<div class="key">
+<strong>Fold construction must respect the data structure.</strong>
+  Random IID folds are appropriate only when examples can reasonably be treated as exchangeable. If multiple records come from the same person, device, subject, or time sequence, keep related records together so information does not leak between training and validation folds.
+</div>
+<details class="worked"><summary>Worked example + answer</summary>
+<p><strong>Problem.</strong> Five-fold CV produces validation errors 0.18, 0.16, 0.20, 0.17, and 0.19. What is the average validation error?</p>
+<div class="math">(0.18+0.16+0.20+0.17+0.19)/5 = 0.90/5 = 0.18</div>
+<p><strong>Answer:</strong> average CV error = <strong>0.18</strong> (18%).</p>
+</details>
+<div class="takeaway"><strong>Remember:</strong> K-fold CV rotates which fold acts as validation so every example can contribute to validation once.</div>
+<label class="unit-complete"><input class="completeBox" data-id="2" type="checkbox"/> Mark Unit 2 complete</label>
+</section>
+<section data-unit="3" id="u3">
+<h2>3. Training error versus generalization error</h2>
+<div class="objectives"><strong>Goal:</strong> understand why excellent training performance is not the final goal.</div>
+<p><strong>Training error</strong> is model error on the data used to fit the model. <strong>Generalization error</strong> is error on new data from the intended problem distribution.</p>
+<div class="slide-note" id="riskNotationBox">
+<h3>Formal view: empirical risk vs. population risk</h3>
+<p>Training error is an <strong>empirical average on the finite training sample</strong>:</p>
+<div class="math">R_emp(f) = (1/n) Σ_i ℓ(f(x_i), y_i)</div>
+<p>Generalization error is the <strong>expected loss on a fresh draw from the underlying population</strong>:</p>
+<div class="math">R(f) = E_(x,y)~P [ ℓ(f(x),y) ]</div>
+<p>We cannot normally compute the population expectation exactly, so validation and test sets provide finite-sample estimates of it.</p>
+</div>
+<div class="example"><strong>Exam analogy from the lecture.</strong> A student who memorizes past exam answers may score perfectly on those past exams but fail on a new exam. Another student who understands the underlying concepts may make a few mistakes on practice questions yet perform better on the future exam.</div>
+<label for="trainErr">Training error: <span id="trainErrLabel">0.05</span></label>
+<input id="trainErr" max=".5" min="0" oninput="genGapDemo()" step=".01" type="range" value=".05"/>
+<label for="genErr">Validation/generalization error: <span id="genErrLabel">0.18</span></label>
+<input id="genErr" max=".5" min="0" oninput="genGapDemo()" step=".01" type="range" value=".18"/>
+<div class="output" id="gapOut"></div>
+<details class="deep"><summary>Click for more: why can training error be optimistic?</summary>
+<p>The model's parameters were selected using the training sample, so training error evaluates the model on examples that directly influenced its construction. A flexible model can exploit accidental patterns in those examples. New data provide a more meaningful check on whether the learned rule transfers.</p>
+</details>
+<details class="worked"><summary>Worked example + answer</summary>
+<p><strong>Problem.</strong> Model A has 1% training error and 18% validation error. Model B has 5% training error and 7% validation error. Which model currently appears to generalize better?</p>
+<p><strong>Answer:</strong> Model B. Although its training error is higher, its validation error is much lower. The goal is not the smallest training error; it is strong performance on unseen data.</p>
+</details>
+<div class="takeaway"><strong>Remember:</strong> low training error ≠ low generalization error.</div>
+<label class="unit-complete"><input class="completeBox" data-id="3" type="checkbox"/> Mark Unit 3 complete</label>
+</section>
+<section data-unit="4" id="u4">
+<h2>4. Underfitting, overfitting, bias, and variance</h2>
+<div class="objectives"><strong>Goal:</strong> connect error patterns to bias and variance.</div>
+<div class="grid2">
+<div class="card"><h3>Underfitting</h3><p>Model is not expressive enough to capture relevant structure. Typical symptoms: high training error, high validation/test error, high bias, relatively low variance.</p></div>
+<div class="card"><h3>Overfitting</h3><p>Model becomes too specific to the training set. Typical symptoms: very low training error, higher validation/test error, low bias, high variance.</p></div>
+</div>
+<p><strong>Variance</strong> describes how much predictions can change when the training dataset or stochastic conditions change. <strong>Bias</strong> describes systematic error between the average learned prediction and the true function.</p>
+<label for="capacitySlider">Effective complexity: <span id="capacitySliderLabel">5</span></label>
+<input id="capacitySlider" max="10" min="1" oninput="biasVarDemo()" type="range" value="5"/>
+<div class="output" id="biasVarOut"></div><figure class="figure-card" id="fitBoundaryFigure">
+<div class="figure-title">Visual model: underfitting → useful fit → overfitting</div>
+<div class="panel3">
+<div class="mini-panel">
+<h3>Underfitting</h3>
+<svg aria-labelledby="underTitle underDesc" role="img" viewbox="0 0 260 190">
+<title id="underTitle">Underfitting boundary</title>
+<desc id="underDesc">Two classes of points are separated poorly by one overly simple straight boundary.</desc>
+<rect fill="#fff" height="160" stroke="#d7dfeb" width="240" x="10" y="10"></rect>
+<g aria-hidden="true">
+<circle cx="50" cy="130" fill="#174ea6" r="6"></circle><circle cx="75" cy="115" fill="#174ea6" r="6"></circle>
+<circle cx="95" cy="135" fill="#174ea6" r="6"></circle><circle cx="115" cy="105" fill="#174ea6" r="6"></circle>
+<circle cx="150" cy="70" fill="#9d1717" r="6"></circle><circle cx="170" cy="90" fill="#9d1717" r="6"></circle>
+<circle cx="190" cy="55" fill="#9d1717" r="6"></circle><circle cx="205" cy="82" fill="#9d1717" r="6"></circle>
+</g>
+<line stroke="#172033" stroke-width="4" x1="25" x2="235" y1="55" y2="135"></line>
+</svg>
+<p class="small"><strong>High bias:</strong> boundary is too rigid to capture structure.</p>
+</div>
+<div class="mini-panel">
+<h3>Appropriate fit</h3>
+<svg aria-labelledby="goodTitle goodDesc" role="img" viewbox="0 0 260 190">
+<title id="goodTitle">Appropriate nonlinear boundary</title>
+<desc id="goodDesc">Two classes are separated by a smooth curved boundary that captures the main structure without chasing individual points.</desc>
+<rect fill="#fff" height="160" stroke="#d7dfeb" width="240" x="10" y="10"></rect>
+<g aria-hidden="true">
+<circle cx="50" cy="130" fill="#174ea6" r="6"></circle><circle cx="75" cy="115" fill="#174ea6" r="6"></circle>
+<circle cx="95" cy="135" fill="#174ea6" r="6"></circle><circle cx="115" cy="105" fill="#174ea6" r="6"></circle>
+<circle cx="150" cy="70" fill="#9d1717" r="6"></circle><circle cx="170" cy="90" fill="#9d1717" r="6"></circle>
+<circle cx="190" cy="55" fill="#9d1717" r="6"></circle><circle cx="205" cy="82" fill="#9d1717" r="6"></circle>
+</g>
+<path d="M25,145 C80,150 100,95 130,95 C165,95 180,35 235,45" fill="none" stroke="#172033" stroke-width="4"></path>
+</svg>
+<p class="small"><strong>Balanced:</strong> captures stable structure without unnecessary wiggles.</p>
+</div>
+<div class="mini-panel">
+<h3>Overfitting</h3>
+<svg aria-labelledby="overTitle overDesc" role="img" viewbox="0 0 260 190">
+<title id="overTitle">Overfitting boundary</title>
+<desc id="overDesc">Two classes are separated by a highly irregular boundary that bends around individual training points.</desc>
+<rect fill="#fff" height="160" stroke="#d7dfeb" width="240" x="10" y="10"></rect>
+<g aria-hidden="true">
+<circle cx="50" cy="130" fill="#174ea6" r="6"></circle><circle cx="75" cy="115" fill="#174ea6" r="6"></circle>
+<circle cx="95" cy="135" fill="#174ea6" r="6"></circle><circle cx="115" cy="105" fill="#174ea6" r="6"></circle>
+<circle cx="150" cy="70" fill="#9d1717" r="6"></circle><circle cx="170" cy="90" fill="#9d1717" r="6"></circle>
+<circle cx="190" cy="55" fill="#9d1717" r="6"></circle><circle cx="205" cy="82" fill="#9d1717" r="6"></circle>
+</g>
+<path d="M22,148 C45,120 58,160 82,128 C103,98 112,132 130,100 C147,70 151,106 168,79 C185,50 194,104 211,63 C222,40 230,58 238,42" fill="none" stroke="#172033" stroke-width="4"></path>
+</svg>
+<p class="small"><strong>High variance:</strong> boundary reacts to individual sample details.</p>
+</div>
+</div>
+<figcaption>This redraw captures the lecture's underfit/appropriate/overfit concept without reproducing the original slide image. The same training points can support very different decision boundaries depending on effective model capacity.</figcaption>
+</figure>
+<details class="deep"><summary>Click for the geometric interpretation</summary>
+<p>The lecture emphasizes that unregularized deep networks can develop large weights and highly curved decision boundaries. A very curved boundary can react strongly to small changes in the data—one geometric way to understand high variance.</p>
+</details>
+<details class="worked"><summary>Worked example + answer</summary>
+<p><strong>Problem.</strong> A classifier has training error 28% and validation error 31%. Is the dominant symptom underfitting or overfitting?</p>
+<p><strong>Answer:</strong> <strong>Underfitting</strong>. Both errors are high and close together. The model is not fitting even the training data well. Stronger regularization would likely make this worse.</p>
+</details>
+<div class="takeaway"><strong>Remember:</strong> underfitting is primarily a high-bias problem; overfitting is primarily a high-variance problem.</div>
+<label class="unit-complete"><input class="completeBox" data-id="4" type="checkbox"/> Mark Unit 4 complete</label>
+</section>
+<section data-unit="5" id="u5">
+<h2>5. Model capacity: what functions can the model represent?</h2>
+<div class="objectives"><strong>Goal:</strong> understand capacity beyond a vague idea of “big model.”</div>
+<p>The lecture defines <strong>model capacity</strong> as the set or richness of functions a model can represent. Capacity tends to increase with the number of parameters, depth/width, nonlinearity, and more formal complexity measures such as VC dimension or Rademacher complexity.</p>
+<div aria-label="Illustrative capacity comparison from the lecture, scrollable table" class="table-scroll" role="region" tabindex="0"><table>
+<caption>Illustrative capacity comparison from the lecture</caption>
+<tr><th scope="col">Model</th><th scope="col">Typical capacity</th></tr>
+<tr><td>Linear regression</td><td>Low</td></tr>
+<tr><td>High-degree polynomial</td><td>High</td></tr>
+<tr><td>Deep neural network</td><td>Very high</td></tr>
+</table></div>
+<h3>Parameter-count estimate for a one-hidden-layer network</h3>
+<p>For input dimension d, hidden width m, and output width k:</p>
+<div class="math">Parameters = (d+1)m + (m+1)k</div>
+<div class="grid3 interactive-only">
+<div><label for="capD">d: input features</label><input id="capD" min="1" type="number" value="20"/></div>
+<div><label for="capM">m: hidden units</label><input id="capM" min="1" type="number" value="10"/></div>
+<div><label for="capK">k: output units</label><input id="capK" min="1" type="number" value="3"/></div>
+</div>
+<button onclick="capacityCount()" type="button">Count parameters</button>
+<div aria-live="polite" class="output" id="capOut"></div>
+<details class="deep"><summary>Click for more: capacity is not only parameter count</summary>
+<p>Two models with the same number of parameters can behave differently because parameter values, architecture, optimization, smoothness, and constraints affect the functions that are effectively reachable. The lecture later connects effective capacity with ideas such as sharp versus flat minima and implicit biases of training.</p>
+</details>
+<div class="bridge" id="deepGeneralizationPerspective">
+<h3>Modern deep-learning perspective: capacity alone does not explain generalization</h3>
+<p>Deep networks are often <strong>overparameterized</strong>: they can have enough flexibility to fit the training set extremely well, even in settings where many different parameter solutions are possible. Therefore, parameter count by itself is not a reliable predictor of test performance.</p>
+<p><strong>Inductive bias</strong> means a preference built into the model, architecture, optimization procedure, regularizer, or data representation that makes some solutions easier to learn than others. Generalization depends not only on what a model <em>can</em> represent, but also on which solutions the learning process tends to select.</p>
+<div class="key"><strong>No-free-lunch intuition:</strong> no learning rule can be best for every possible data distribution. Good generalization requires assumptions or biases that happen to align with the structure of the real problem.</div>
+</div>
+<details class="worked"><summary>Worked example + answer</summary>
+<p><strong>Problem.</strong> A network has d=4 inputs, m=5 hidden units, and k=2 outputs. Count all weights and biases.</p>
+<div class="math">(4+1)×5 + (5+1)×2 = 25 + 12 = 37</div>
+<p><strong>Answer:</strong> <strong>37 trainable parameters</strong>.</p>
+</details>
+<div class="takeaway"><strong>Remember:</strong> parameter count is a useful capacity indicator within an architecture family, but it is not the whole story.</div>
+<label class="unit-complete"><input class="completeBox" data-id="5" type="checkbox"/> Mark Unit 5 complete</label>
+</section>
+<section data-unit="6" id="u6">
+<h2>6. Data complexity: how hard is the underlying learning problem?</h2>
+<div class="objectives"><strong>Goal:</strong> see why model capacity must be interpreted relative to the data.</div>
+<p>The lecture defines data complexity using several factors:</p>
+<ul>
+<li>how nonlinear the true relationship is;</li>
+<li>how noisy the labels are;</li>
+<li>how high-dimensional the input space is;</li>
+<li>how many modes or distinct patterns exist;</li>
+<li>the intrinsic dimension or structure of the data manifold;</li>
+<li>the number, diversity, and time/space structure of examples.</li>
+</ul>
+<div aria-label="Illustrative data-complexity comparison, scrollable table" class="table-scroll" role="region" tabindex="0"><table><caption>Illustrative data-complexity comparison</caption>
+<tr><th scope="col">Problem</th><th scope="col">Illustrative complexity</th></tr>
+<tr><td>Straight-line relationship</td><td>Low</td></tr>
+<tr><td>Spiral classification</td><td>High</td></tr>
+<tr><td>Noisy real-world images</td><td>Very high</td></tr>
+</table></div>
+<label for="dataComplex">Data complexity: <span id="dataComplexLabel">5</span></label>
+<input id="dataComplex" max="10" min="1" oninput="capacityDataDemo()" type="range" value="5"/>
+<label for="modelComplex">Model capacity: <span id="modelComplexLabel">5</span></label>
+<input id="modelComplex" max="10" min="1" oninput="capacityDataDemo()" type="range" value="5"/>
+<div class="output" id="capacityDataOut"></div>
+<details class="deep"><summary>Click for more: why “large network = overfitting” is too simple</summary>
+<p>A high-capacity network trained on a massive, diverse dataset can generalize well. The same network trained on a tiny, noisy dataset may overfit badly. Capacity matters <em>relative to the complexity, noise, and amount of available data</em>.</p>
+</details>
+<details class="worked"><summary>Worked example + answer</summary>
+<p><strong>Problem.</strong> Which setup has greater overfitting risk: (A) a deep network trained on 10 million diverse examples, or (B) the same network trained on 200 noisy examples?</p>
+<p><strong>Answer:</strong> <strong>B</strong> has much greater overfitting risk because effective capacity is enormous relative to the amount of evidence in the small noisy dataset.</p>
+</details>
+<div class="takeaway"><strong>Remember:</strong> overfitting is about capacity relative to data and noise, not model size alone.</div>
+<label class="unit-complete"><input class="completeBox" data-id="6" type="checkbox"/> Mark Unit 6 complete</label>
+</section>
+<section data-unit="7" id="u7">
+<h2>7. Matching model capacity to data complexity</h2>
+<div class="objectives"><strong>Goal:</strong> unify underfitting, good fit, and overfitting.</div>
+<div aria-label="Model capacity against data complexity, scrollable table" class="table-scroll" role="region" tabindex="0"><table>
+<caption>Model capacity against data complexity</caption>
+<tr><td></td><th scope="col">Simple data</th><th scope="col">Complex data</th></tr>
+<tr><th scope="row">Low capacity</th><td>Often adequate</td><td><strong>Underfitting risk</strong></td></tr>
+<tr><th scope="row">High capacity</th><td><strong>Overfitting risk</strong> if data are limited or noisy</td><td>Potentially appropriate with sufficient data</td></tr>
+</table></div>
+<div class="math">Test error ≈ Bias² + Variance + irreducible noise</div><figure class="figure-card" id="biasVarianceFigure">
+<div class="figure-title">Bias–variance–generalization tradeoff</div>
+<label for="bvFigSlider">Move model capacity: <span id="bvFigSliderLabel">5</span></label>
+<input id="bvFigSlider" max="10" min="1" oninput="updateBiasVarianceFigure()" type="range" value="5"/>
+<svg aria-labelledby="bvTitle bvDesc" id="bvSvg" role="img" viewbox="0 0 620 330">
+<title id="bvTitle">Bias variance and generalization error versus model capacity</title>
+<desc id="bvDesc">Bias squared decreases as model capacity increases, variance increases, and their sum plus irreducible noise forms a U-shaped generalization curve with a minimum at intermediate capacity. A movable vertical marker indicates the selected capacity, and the numbers below the figure report the three values.</desc>
+<line stroke="#526176" stroke-width="2" x1="65" x2="585" y1="280" y2="280"></line>
+<line stroke="#526176" stroke-width="2" x1="65" x2="65" y1="35" y2="280"></line>
+<polyline fill="none" id="bvBiasLine" points="" stroke="#174ea6" stroke-width="4"></polyline>
+<polyline fill="none" id="bvVarLine" points="" stroke="#65419a" stroke-dasharray="10 7" stroke-width="4"></polyline>
+<polyline fill="none" id="bvGenLine" points="" stroke="#7a4308" stroke-dasharray="3 7" stroke-width="4"></polyline>
+<circle fill="#0b6b4b" id="bvBestDot" r="7" stroke="#172033" stroke-width="1.5"></circle>
+<circle fill="#7a4308" id="bvGenDot" r="6" stroke="#172033" stroke-width="1.5"></circle>
+<line id="bvMarker" stroke="#172033" stroke-width="3" x1="0" x2="0" y1="45" y2="280"></line>
+<text font-size="14" x="480" y="315">capacity →</text>
+<text font-size="14" x="15" y="35">error</text>
+<text fill="#174ea6" font-size="13" id="bvBiasLabel" x="500" y="248">Bias²</text>
+<text fill="#65419a" font-size="13" id="bvVarLabel" x="500" y="85">Variance</text>
+<text fill="#7a4308" font-size="13" id="bvGenLabel" x="360" y="105">Generalization error</text>
+</svg>
+<div class="plot-legend">
+<span class="plot-key"><span class="line-sample"></span>Bias²</span>
+<span class="plot-key"><span class="line-sample dashed"></span>Variance</span>
+<span class="plot-key"><span class="line-sample dotted"></span>Generalization error</span>
+</div>
+<div class="output" id="bvFigOut"></div>
+<figcaption>As capacity rises, bias generally falls and variance tends to rise. The useful region is where their combined effect produces lower generalization error.</figcaption>
+</figure>
+<p>As capacity rises, bias generally falls while variance rises. Because generalization error is their sum plus irreducible noise, it must lie <em>above</em> both component curves at every capacity, and it traces a U: high at very low capacity where bias dominates, lowest in a useful middle region, and high again once variance dominates. The figure above is generated from that sum rather than sketched, so the three curves cannot disagree with each other.</p>
+<details class="deep"><summary>Click for more: what does “capacity aligned with data complexity” mean?</summary>
+<p>It means the model is expressive enough to represent the true relationship but does not have so much unconstrained flexibility—relative to sample size and noise—that fitting accidental training-set patterns becomes easier than learning stable structure.</p>
+</details>
+<details class="worked"><summary>Worked example + answer</summary>
+<p><strong>Problem.</strong> You fit a straight line to a clean sine wave. Training and validation errors are both high. What is the capacity relationship?</p>
+<p><strong>Answer:</strong> <strong>Model capacity &lt; data complexity</strong>. A straight line cannot represent the nonlinear sine pattern, so the model underfits.</p>
+</details>
+<div class="takeaway"><strong>Remember:</strong> the “sweet spot” balances bias and variance.</div>
+<label class="unit-complete"><input class="completeBox" data-id="7" type="checkbox"/> Mark Unit 7 complete</label>
+</section>
+<section data-unit="8" id="u8">
+<h2>8. Four broad ways to prevent overfitting</h2>
+<div class="objectives"><strong>Goal:</strong> understand that regularization is broader than L1/L2.</div>
+<div class="grid2">
+<div class="card"><h3>1. Get more data</h3><p>More representative examples make it harder to memorize accidental patterns. If natural data are limited, valid data augmentation may help.</p></div>
+<div class="card"><h3>2. Use appropriate capacity</h3><p>Enough to fit true regularities, not gratuitously more than the evidence can support.</p></div>
+<div class="card"><h3>3. Average models</h3><p>Combine predictions from different models or subsets. Averaging can reduce variance.</p></div>
+<div class="card"><h3>4. Use regularizing structures</h3><p>Examples include weight decay, dropout, early stopping, batch normalization's stochastic effect, and weight sharing.</p></div>
+</div>
+<details class="deep"><summary>Click for more: “regularization” has a broad and a narrow meaning</summary>
+<p>Broadly, regularization can refer to any method that improves generalization by constraining or stabilizing learning. Narrowly, the term often refers to explicit additional terms in the optimization objective, such as L1 or L2 penalties.</p>
+</details>
+<details class="worked"><summary>Worked example + answer</summary>
+<p><strong>Problem.</strong> A vision model overfits, and you know small image translations should not change the class. Which broad approach can encode that knowledge?</p>
+<p><strong>Answer:</strong> <strong>Data augmentation</strong>. Generate translated training images while preserving labels, thereby teaching the desired invariance and effectively increasing training variation.</p>
+</details>
+<div class="takeaway"><strong>Remember:</strong> regularization can act on data, parameters, activations, architecture, or training duration.</div>
+<label class="unit-complete"><input class="completeBox" data-id="8" type="checkbox"/> Mark Unit 8 complete</label>
+</section>
+<section class="checkpoint" id="cp1">
+<h2>Checkpoint A — Foundations</h2>
+<div id="cp1Questions"></div>
+<button onclick="gradeCheckpoint(1)" type="button">Grade Checkpoint A</button>
+<div aria-live="polite" class="output" id="cp1Result"></div>
+</section>
+<section data-unit="9" id="u9">
+<h2>9. The regularization objective: fit the data, but penalize complexity</h2>
+<div class="objectives"><strong>Goal:</strong> see how regularization changes the objective being minimized.</div>
+<div class="math">Regularized loss = Training/Data loss + λ × Complexity penalty</div>
+<div class="math">J(θ) = L_data(θ) + λ R(θ)</div>
+<p>λ controls how strongly the training procedure cares about the regularizer relative to fitting the data. If λ=0, there is no explicit penalty. If λ is too large, the model may underfit.</p>
+<label for="regLambda">λ: <span id="regLambdaLabel">0.50</span></label>
+<input id="regLambda" max="3" min="0" oninput="regObjDemo()" step=".05" type="range" value=".5"/>
+<div class="output" id="regObjOut"></div>
+<details class="deep"><summary>Click for more: what does regularization reduce?</summary>
+<p>The lecture describes regularization as reducing <strong>effective capacity</strong>. L2 shrinks weight magnitudes; dropout makes features robust to missing co-features; early stopping limits how far the function adapts to the training set; augmentation increases effective data variation.</p>
+</details>
+<div class="warning" id="regularizationModernCaveat">
+<strong>Important deep-learning nuance:</strong> it is useful to say that regularization reduces <em>effective</em> capacity, but modern neural networks can still be powerful enough to interpolate the training data even when common regularizers are present. 
+  In deep learning, regularization may help not only by restricting the size of the hypothesis class, but also by <strong>biasing learning toward solutions that generalize better</strong>.
+</div>
+<details class="worked"><summary>Worked example + answer</summary>
+<p><strong>Problem.</strong> Training loss is 0.40, complexity penalty is 2.0, and λ=0.1. What is the regularized objective?</p>
+<div class="math">J = 0.40 + 0.1×2.0 = 0.60</div>
+<p><strong>Answer:</strong> <strong>0.60</strong>.</p>
+</details>
+<div class="takeaway"><strong>Remember:</strong> regularization changes what counts as a “good” parameter solution.</div>
+<label class="unit-complete"><input class="completeBox" data-id="9" type="checkbox"/> Mark Unit 9 complete</label>
+</section>
+<section data-unit="10" id="u10">
+<h2>10. Dropout fundamentals: sample a random subnetwork</h2>
+<div class="objectives"><strong>Goal:</strong> understand the lecture's keep-probability formulation and the 2^H idea.</div>
+<p>Suppose a hidden layer has H units. Each unit can be <strong>kept</strong> or <strong>dropped</strong>. Therefore there are:</p>
+<div class="math">2^H possible keep/drop patterns</div><figure class="figure-card" id="dropoutNetworkFigure">
+<div class="figure-title">Dropout network: full model versus sampled training subnetwork</div>
+<div class="network-panels">
+<div class="network-box">
+<h3>Full network</h3>
+<svg aria-labelledby="fullNetTitle fullNetDesc" role="img" viewbox="0 0 330 260">
+<title id="fullNetTitle">Full feedforward network</title>
+<desc id="fullNetDesc">Three input nodes connect to four hidden nodes, which connect to one output node. All hidden nodes are active.</desc>
+<g stroke="#8793a5" stroke-width="2">
+<line x1="45" x2="160" y1="55" y2="45"></line><line x1="45" x2="160" y1="55" y2="90"></line><line x1="45" x2="160" y1="55" y2="135"></line><line x1="45" x2="160" y1="55" y2="180"></line>
+<line x1="45" x2="160" y1="125" y2="45"></line><line x1="45" x2="160" y1="125" y2="90"></line><line x1="45" x2="160" y1="125" y2="135"></line><line x1="45" x2="160" y1="125" y2="180"></line>
+<line x1="45" x2="160" y1="195" y2="45"></line><line x1="45" x2="160" y1="195" y2="90"></line><line x1="45" x2="160" y1="195" y2="135"></line><line x1="45" x2="160" y1="195" y2="180"></line>
+<line x1="160" x2="285" y1="45" y2="115"></line><line x1="160" x2="285" y1="90" y2="115"></line><line x1="160" x2="285" y1="135" y2="115"></line><line x1="160" x2="285" y1="180" y2="115"></line>
+</g>
+<g fill="#eef4ff" stroke="#174ea6" stroke-width="3">
+<circle cx="45" cy="55" r="18"></circle><circle cx="45" cy="125" r="18"></circle><circle cx="45" cy="195" r="18"></circle>
+<circle cx="160" cy="45" r="18"></circle><circle cx="160" cy="90" r="18"></circle><circle cx="160" cy="135" r="18"></circle><circle cx="160" cy="180" r="18"></circle>
+</g>
+<circle cx="285" cy="115" fill="#eefaf5" r="18" stroke="#0b6b4b" stroke-width="3"></circle>
+<g font-size="12" text-anchor="middle"><text x="45" y="59">x1</text><text x="45" y="129">x2</text><text x="45" y="199">x3</text><text x="160" y="49">K</text><text x="160" y="94">K</text><text x="160" y="139">K</text><text x="160" y="184">K</text><text x="285" y="119">y</text></g>
+</svg>
+<p class="small">K = kept/active.</p>
+</div>
+<div class="network-box">
+<h3>Sampled training subnetwork</h3>
+<svg aria-labelledby="dropNetTitle dropNetDesc" id="dropSvg" role="img" viewbox="0 0 330 260">
+<title id="dropNetTitle">Sampled dropout subnetwork</title>
+<desc id="dropNetDesc">Three input nodes connect to four hidden nodes, some of which are marked kept and some dropped. Connections to dropped nodes are removed.</desc>
+<g id="dropConnections" stroke="#8793a5" stroke-width="2"></g>
+<g fill="#eef4ff" stroke="#174ea6" stroke-width="3">
+<circle cx="45" cy="55" r="18"></circle><circle cx="45" cy="125" r="18"></circle><circle cx="45" cy="195" r="18"></circle>
+</g>
+<g id="dropHiddenNodes"></g>
+<circle cx="285" cy="115" fill="#eefaf5" r="18" stroke="#0b6b4b" stroke-width="3"></circle>
+<g font-size="12" text-anchor="middle"><text x="45" y="59">x1</text><text x="45" y="129">x2</text><text x="45" y="199">x3</text><text x="285" y="119">y</text></g>
+</svg>
+<p class="small">Each hidden node is explicitly labeled <strong>K</strong> (kept) or <strong>D</strong> (dropped), so the meaning does not depend on color.</p>
+</div>
+</div>
+<button onclick="sampleDropoutNetwork()" type="button">Sample a new network mask</button>
+<div aria-live="polite" class="output" id="dropNetOut"></div>
+<figcaption>Dropout training repeatedly samples thinned subnetworks while sharing the same underlying weights. At inference, the full deterministic network is used.</figcaption>
+</figure>
+<div class="grid2" id="dropoutPlacementBox">
+<div class="card">
+<h3>Where dropout is applied</h3>
+<p>In a standard MLP, dropout is commonly applied to the <strong>output of a hidden layer after its activation</strong>. Different hidden layers may use different dropout probabilities.</p>
+<p>A common heuristic is to use <strong>less dropout closer to the input</strong>, because aggressively deleting low-level information can remove useful signal. This is a tunable design choice, not a universal rule.</p>
+</div>
+<div class="card">
+<h3>What happens during backpropagation?</h3>
+<p>If a hidden activation is dropped for a particular training pass, its output is zero for that pass. The gradient through that dropped activation is also zero, so that unit does not contribute through that path on that sampled subnetwork.</p>
+<p>On the next training pass, a new mask is sampled and a different subnetwork may be active.</p>
+</div>
+</div>
+<p>The lecture uses <strong>p as the probability of keeping a unit active</strong>. To avoid ambiguity, this tutorial calls it <strong>p_keep</strong>.</p>
+<div class="math">m_j ~ Bernoulli(p_keep)<br/>h'_j = m_j h_j</div>
+<label for="keepProb">Keep probability p_keep: <span id="keepProbLabel">0.50</span></label>
+<input id="keepProb" max="1" min=".1" oninput="dropoutLabel()" step=".05" type="range" value=".5"/>
+<button onclick="sampleDropout()" type="button">Sample dropout mask</button>
+<div aria-label="Eight hidden units, each labelled as kept or dropped." class="neuron-grid" id="dropNeurons" role="img"></div>
+<div aria-live="polite" class="output" id="dropOut"></div>
+<details class="deep"><summary>Click for more: why does H units imply 2^H subnetworks?</summary>
+<p>Each hidden unit has two states: active or inactive. H independent binary choices produce 2×2×...×2 = 2^H possible masks. Training does not explicitly train all subnetworks separately; weight sharing allows many sampled subnetworks to reuse the same parameters.</p>
+</details>
+<details class="worked"><summary>Worked example + answer</summary>
+<p><strong>Problem.</strong> A hidden layer contains H=10 units. How many possible dropout subnetworks are represented by all keep/drop masks?</p>
+<div class="math">2^10 = 1024</div>
+<p><strong>Answer:</strong> <strong>1,024 possible masks/subnetworks</strong>.</p>
+</details>
+<div class="takeaway"><strong>Remember:</strong> dropout samples a different thinned network during training while sharing weights across those sampled networks.</div>
+<label class="unit-complete"><input class="completeBox" data-id="10" type="checkbox"/> Mark Unit 10 complete</label>
+</section>
+<section data-unit="11" id="u11">
+<h2>11. Dropout at training versus test time—and inverted dropout</h2>
+<div class="objectives"><strong>Goal:</strong> preserve expected activation magnitude correctly.</div>
+<p>If a unit has pre-dropout activation x and is kept with probability p_keep, ordinary dropout gives expected training output:</p>
+<div class="math">E[h'] = p_keep·x + (1−p_keep)·0 = p_keep·x</div>
+<p>Two equivalent conventions are common:</p>
+<div class="grid2">
+<div class="card"><h3>Classic scaling</h3><p>Training: drop without scaling.<br/>Test: use full network and multiply activations by p_keep.</p></div>
+<div class="card"><h3>Inverted dropout</h3><p>Training: divide surviving activations by p_keep.<br/>Test: use full network with no additional scaling.</p></div>
+</div>
+<div class="math">Inverted dropout: h'_j = m_j h_j / p_keep</div>
+<div class="grid2 interactive-only">
+<div><label for="dropX">Activation x</label><input id="dropX" step=".5" type="number" value="8"/></div>
+<div><label for="dropP">p_keep</label><input id="dropP" max="1" min=".01" step=".05" type="number" value=".5"/></div>
+</div>
+<button onclick="dropScaleDemo()" type="button">Compute expected values</button>
+<div aria-live="polite" class="output" id="dropScaleOut"></div><figure class="figure-card" id="invertedDropoutFigure">
+<div class="figure-title">Interactive dropout and inverted dropout</div>
+<div class="eq-grid">
+<div class="eq-card">
+<h3>Classic dropout</h3>
+<span class="small-math">m ~ Bernoulli(p_keep)</span>
+<span class="small-math">h' = m · h</span>
+<span class="small-math">E[h'] = p_keep · h</span>
+<p class="small">At inference, the full network is used and activations/weights are scaled to match the expected training-time magnitude.</p>
+</div>
+<div class="eq-card">
+<h3>Inverted dropout</h3>
+<span class="small-math">m ~ Bernoulli(p_keep)</span>
+<span class="small-math">h' = (m · h) / p_keep</span>
+<span class="small-math">E[h'] = h</span>
+<p class="small">The expectation is preserved during training, so no extra scaling is needed at test time.</p>
+</div>
+</div>
+<div class="grid3 interactive-only">
+<div><label for="invAct">Activation h</label><input id="invAct" oninput="updateInvDropout()" step="0.5" type="number" value="8"/></div>
+<div><label for="invKeep">Keep probability p_keep</label><input id="invKeep" max="1" min="0.1" oninput="updateInvDropout()" step="0.05" type="range" value="0.5"/><div class="small">Current p_keep = <span id="invKeepLabel">0.50</span></div></div>
+<div><label for="invMask">Sampled mask m</label><select id="invMask" onchange="updateInvDropout()"><option value="1">1 (unit kept)</option><option value="0">0 (unit dropped)</option></select></div>
+</div>
+<div class="stat-box">
+<div class="cardmini"><strong>Classic dropout output for this sample</strong><div class="big" id="classicDropVal">8.000</div></div>
+<div class="cardmini"><strong>Inverted dropout output for this sample</strong><div class="big" id="invDropVal">16.000</div></div>
+<div class="cardmini"><strong>Expected value under inverted dropout</strong><div class="big" id="invExpectedVal">8.000</div></div>
+</div>
+<div class="output" id="invDropExplain"></div>
+<figcaption>Move the keep probability and mask to see how the same activation behaves under classic and inverted dropout. This helps explain why most deep-learning libraries implement the inverted-dropout convention.</figcaption>
+</figure>
+<details class="deep"><summary>Click for more: why inverted dropout is convenient</summary>
+<p>Inverted dropout handles the expectation-preserving scale during training. As a result, inference uses the ordinary deterministic forward pass. Modern frameworks commonly implement dropout this way.</p>
+</details>
+<details class="worked"><summary>Worked example + answer</summary>
+<p><strong>Problem.</strong> A unit outputs x=8 and p_keep=0.5. Under classic dropout, what is its expected training output? Under inverted dropout, what value is used when the unit survives?</p>
+<div class="math">Classic expectation = 0.5×8 = 4<br/>Inverted surviving value = 8/0.5 = 16<br/>Expected inverted value = 0.5×16 + 0.5×0 = 8</div>
+<p><strong>Answer:</strong> classic expected output 4; inverted surviving output 16 so the expectation remains 8.</p>
+</details>
+<div class="takeaway"><strong>Remember:</strong> standard dropout is stochastic during training and deterministic at test time.</div>
+<label class="unit-complete"><input class="completeBox" data-id="11" type="checkbox"/> Mark Unit 11 complete</label>
+</section>
+<section data-unit="12" id="u12">
+<h2>12. What dropout is really doing: co-adaptation, robustness, and model averaging</h2>
+<div class="objectives"><strong>Goal:</strong> interpret dropout beyond “randomly turn off neurons.”</div>
+<p>The lecture gives two complementary interpretations:</p>
+<div class="grid2">
+<div class="card"><h3>Prevent co-adaptation</h3><p>A hidden unit cannot rely on the same set of neighbors always being present. Features must remain useful when some collaborators disappear.</p></div>
+<div class="card"><h3>Implicit model averaging</h3><p>Each mask defines a subnetwork. Shared weights allow training to sample many subnetworks, while test-time use of the full network approximates an ensemble-like prediction.</p></div>
+</div>
+<div class="key"><strong>Robust-feature idea:</strong> dropout encourages features that are useful on their own and robust to missing inputs.</div>
+<details class="deep"><summary>Click for more: the lecture's “co-adaptation” intuition</summary>
+<p>If units develop a fragile “conspiracy” that only works when specific other units are present, that coordinated pattern may fit the training set but fail on new data. Random omission disrupts these dependencies and pushes representations toward greater redundancy and robustness.</p>
+</details>
+<details class="deep"><summary>Click for more: practical dropout notes from the lecture</summary>
+<p>The slides note that dropout reduces effective capacity and adds noise to gradients. They also present heuristics such as increasing network size or changing optimization settings when dropout is strong. Treat such numerical tuning tips as <strong>heuristics to validate experimentally</strong>, not universal rules. The next Optimization chapter will explain how learning rate and momentum should actually be tuned.</p>
+</details>
+<div class="warning" id="dropoutInferenceNuance">
+<strong>Standard inference disables dropout.</strong>
+  The usual prediction uses the full deterministic network. Deliberately leaving dropout active and sampling many predictions is a separate technique sometimes used to probe predictive uncertainty; it should not be confused with ordinary test-time dropout behavior.
+</div>
+<details class="worked"><summary>Worked example + answer</summary>
+<p><strong>Problem.</strong> Why might a classifier become more robust if an important feature is represented by several independently useful hidden units rather than one fragile chain of co-dependent units?</p>
+<p><strong>Answer:</strong> if any one unit or pathway is unavailable/noisy, the representation still contains useful evidence. Dropout encourages this kind of distributed robustness by preventing units from assuming that the same collaborators will always be present.</p>
+</details>
+<div class="takeaway"><strong>Remember:</strong> dropout regularizes by stochastic subnetworks and reduced co-adaptation, not by shrinking weights directly.</div>
+<label class="unit-complete"><input class="completeBox" data-id="12" type="checkbox"/> Mark Unit 12 complete</label>
+</section>
+<section data-unit="13" id="u13">
+<h2>13. Batch normalization: why it was introduced</h2>
+<div class="objectives"><strong>Goal:</strong> understand BN primarily as a training-stability/normalization mechanism with possible regularizing side effects.</div>
+<p>The lecture motivates batch normalization (BN) using challenges in deep-network training: changing activation distributions across layers, exploding/vanishing gradients, slow training, and sensitivity to initialization.</p>
+<p>BN standardizes each feature dimension using statistics computed from a mini-batch, then restores learnable flexibility with a scale γ and shift β.</p>
+<div class="flow"><span>mini-batch activations</span><b>→</b><span>mean &amp; variance</span><b>→</b><span>normalize</span><b>→</b><span>scale γ</span><b>→</b><span>shift β</span></div>
+<div class="grid2" id="bnPlacementBox">
+<div class="card">
+<h3>Typical placement in a dense layer</h3>
+<div class="math">z = Wx+b → BN(z) → activation φ(·)</div>
+<p>A common arrangement places batch normalization after the affine transformation and before the nonlinear activation. Other placements exist, but this ordering is a useful default for understanding the mechanism.</p>
+</div>
+<div class="card">
+<h3>BN is not primarily an explicit penalty</h3>
+<p>Batch normalization changes the numerical distribution seen by later layers and often makes optimization more stable. Its mini-batch statistics also inject noise during training, which can have a secondary regularizing effect.</p>
+</div>
+</div>
+<details class="deep"><summary>Click for more: why normalize hidden-layer outputs?</summary>
+<p>A later layer can be viewed as learning from the previous layer's outputs. If those inputs change scale and location dramatically during training, optimization can become difficult. Standardizing the incoming activations gives later layers a more controlled numerical regime.</p>
+</details>
+<details class="worked"><summary>Worked example + answer</summary>
+<p><strong>Problem.</strong> Why would a hidden layer receiving values around 10,000 in one stage of training and around 0.01 later be difficult to optimize?</p>
+<p><strong>Answer:</strong> the scale of inputs—and therefore gradients and useful learning-rate ranges—changes drastically. BN reduces this scale instability by normalizing batch activations before applying learned scale/shift.</p>
+</details>
+<div class="takeaway"><strong>Remember:</strong> BN is not just “another penalty”; it changes activation statistics and optimization geometry.</div>
+<label class="unit-complete"><input class="completeBox" data-id="13" type="checkbox"/> Mark Unit 13 complete</label>
+</section>
+<section data-unit="14" id="u14">
+<h2>14. Batch normalization mathematics, step by step</h2>
+<div class="objectives"><strong>Goal:</strong> compute BN for one feature dimension.</div>
+<p>For a mini-batch B with m values x₁,...,x_m:</p>
+<div class="math">
+1. μ_B = (1/m) Σ x_i<br/>
+2. σ²_B = (1/m) Σ (x_i − μ_B)²<br/>
+3. x̂_i = (x_i − μ_B) / √(σ²_B + ε)<br/>
+4. y_i = γ x̂_i + β
+</div>
+<div class="grid2" id="bnAxesBox">
+<div class="card">
+<h3>Fully connected layer</h3>
+<p>For a feature vector, BN computes a separate mean and variance for each feature dimension using the examples in the mini-batch.</p>
+<div class="math">X shape: B × d → one μ and σ² per feature</div>
+</div>
+<div class="card">
+<h3>Convolutional layer</h3>
+<p>For an image-like tensor, BN is typically computed <strong>per channel</strong>, pooling statistics across the batch and spatial locations.</p>
+<div class="math">For one channel: statistics over B × H × W values</div>
+</div>
+</div>
+<figure class="figure-card" id="bnPipelineFigure">
+<div class="figure-title">Batch normalization: step-by-step pipeline</div>
+<div aria-label="Batch values flow through mean computation, variance computation, normalization, learned scale and shift, and then become output to the next layer." class="bn-pipeline" role="img">
+<div class="bn-step" id="bnStep0">Batch values<br/>x</div><div class="bn-arrow">→</div>
+<div class="bn-step" id="bnStep1">Mean<br/>μ_B</div><div class="bn-arrow">→</div>
+<div class="bn-step" id="bnStep2">Variance<br/>σ²_B</div><div class="bn-arrow">→</div>
+<div class="bn-step" id="bnStep3">Normalize<br/>x̂</div><div class="bn-arrow">→</div>
+<div class="bn-step" id="bnStep4">Scale + shift<br/>γx̂+β</div><div class="bn-arrow">→</div>
+<div class="bn-step" id="bnStep5">Output<br/>y</div>
+</div>
+<div class="topbar">
+<button onclick="bnPipeReset()" type="button">Reset</button>
+<button onclick="bnPipePrev()" type="button">Previous</button>
+<button class="primary" onclick="bnPipeNext()" type="button">Next step</button>
+</div>
+<div aria-live="polite" class="output" id="bnPipeOut"></div>
+<figcaption>This figure follows the same mathematical sequence as the lecture: compute batch statistics, normalize, then restore learned flexibility with γ and β.</figcaption>
+</figure>
+<div class="grid3 interactive-only">
+<div><label for="bnVals">Batch values (comma separated)</label><input id="bnVals" type="text" value="2,4,6,8"/></div>
+<div><label for="bnGamma">γ</label><input id="bnGamma" step=".1" type="number" value="1.5"/></div>
+<div><label for="bnBeta">β</label><input id="bnBeta" step=".1" type="number" value=".5"/></div>
+</div>
+<button onclick="bnDemo()" type="button">Compute BN</button>
+<div aria-live="polite" class="output" id="bnOut"></div><figure class="figure-card" id="bnVisualFigure">
+<div class="figure-title">Interactive Batch Normalization visual</div>
+<p>Enter a mini-batch and watch how batch normalization changes the values before the scale/shift step.</p>
+<div class="grid3 interactive-only">
+<div><label for="bnVals2">Mini-batch values</label><input id="bnVals2" type="text" value="2,4,6,8"/></div>
+<div><label for="bnGamma2">γ</label><input id="bnGamma2" step="0.1" type="number" value="1.5"/></div>
+<div><label for="bnBeta2">β</label><input id="bnBeta2" step="0.1" type="number" value="0.5"/></div>
+</div>
+<button onclick="updateBNVisual()" type="button">Update BN visual</button>
+<div class="eq-grid">
+<div class="eq-card">
+<h3>Before normalization</h3>
+<div aria-label="Mini-batch feature values before normalization." class="bn-bars" id="bnBeforeBars" role="img"></div>
+</div>
+<div class="eq-card">
+<h3>After normalization and γ/β transform</h3>
+<div aria-label="Mini-batch feature values after normalization and learned scale and shift." class="bn-bars" id="bnAfterBars" role="img"></div>
+</div>
+</div>
+<div aria-live="polite" class="output" id="bnVisualOut"></div>
+<figcaption>The bars help students see that BN first standardizes the feature across the batch and then applies learnable scale and shift.</figcaption>
+</figure>
+<details class="deep"><summary>Click for more: why add γ and β?</summary>
+<p>If we normalized and stopped there, every hidden feature would be forced to zero mean and unit variance. Learnable γ and β let the network re-scale and re-center the feature when that is useful, restoring representational flexibility.</p>
+</details>
+<details class="worked"><summary>Worked example + answer</summary>
+<p><strong>Problem.</strong> For batch [2,4,6,8], ignore ε for hand calculation. Find μ and σ².</p>
+<div class="math">μ=(2+4+6+8)/4=5<br/>σ²=[(−3)²+(−1)²+(1)²+(3)²]/4<br/>= (9+1+1+9)/4 = 5</div>
+<p><strong>Answer:</strong> μ=5 and variance=5. Normalized values are each centered by 5 and divided by √5.</p>
+</details>
+<div class="takeaway"><strong>Remember:</strong> BN normalizes per feature dimension across the mini-batch, then learns γ and β.</div>
+<label class="unit-complete"><input class="completeBox" data-id="14" type="checkbox"/> Mark Unit 14 complete</label>
+</section>
+<section data-unit="15" id="u15">
+<h2>15. What BN does to gradients, regularization, and train/test behavior</h2>
+<div class="objectives"><strong>Goal:</strong> connect the lecture's three BN perspectives.</div>
+<h3>A. Scale invariance intuition</h3>
+<p>If an activation vector is multiplied by a positive constant c, both its batch mean and standard deviation scale by c:</p>
+<div class="math">(cx − cμ)/(cσ) = (x − μ)/σ</div>
+<p>This helps make normalized outputs less sensitive to weight scale and can stabilize gradients.</p>
+<h3>B. Why BN can regularize mildly</h3>
+<p>Training uses mini-batch estimates μ_B and σ²_B. Different mini-batches produce slightly different statistics, introducing stochastic perturbation. The lecture describes this as a mild regularization effect, typically weaker than dropout.</p>
+<h3>C. Training versus test</h3>
+<div aria-label="Batch normalization statistics by mode, scrollable table" class="table-scroll" role="region" tabindex="0"><table><caption>Batch normalization statistics by mode</caption>
+<tr><th scope="col">Mode</th><th scope="col">Statistics used</th></tr>
+<tr><td>Training</td><td>Current mini-batch mean and variance</td></tr>
+<tr><td>Testing/inference</td><td>Running/estimated population mean and variance</td></tr>
+</table></div>
+<div class="warning" id="bnBatchSizeCaveat">
+<strong>Batch-size caveat.</strong>
+  In an ordinary fully connected layer, a training mini-batch of size 1 gives no meaningful across-example variance for BN—the centered feature value collapses to zero. 
+  Very small batches can also make the statistics noisy. Convolutional BN still has spatial locations available when the batch contains one image, but its behavior can still differ from larger-batch training.
+</div>
+<div class="key">
+<strong>Why inference uses stored statistics:</strong> a deployed model may receive one example at a time, and predictions should not depend on which unrelated examples happen to share the same inference batch. Therefore BN uses running/estimated population statistics at inference rather than recomputing noisy current-batch statistics.
+</div>
+<label for="batchSize">Batch size |B|: <span id="batchSizeLabel">32</span></label>
+<input id="batchSize" max="256" min="4" oninput="batchNoiseDemo()" step="4" type="range" value="32"/>
+<div class="output" id="batchNoiseOut"></div>
+<details class="deep"><summary>Click for more: why smaller batches are noisier</summary>
+<p>The lecture presents the idea that a mini-batch gradient is a random estimator of the full gradient. A simplified relationship is:</p>
+<div class="math">Var(g_B) ∝ 1/|B|</div>
+<p>Smaller batches therefore produce noisier estimates. BN statistics are also more variable with smaller batches, which can increase their stochastic regularization effect.</p>
+</details>
+<details class="worked"><summary>Worked example + answer</summary>
+<p><strong>Problem.</strong> If gradient-estimator variance is proportional to 1/|B|, how does changing batch size from 32 to 128 affect that variance?</p>
+<div class="math">(1/128)/(1/32)=32/128=1/4</div>
+<p><strong>Answer:</strong> the simplified variance becomes about <strong>one quarter as large</strong>.</p>
+</details>
+<div class="takeaway"><strong>Remember:</strong> BN's main role is stabilizing/reshaping training; batch-statistic noise can also provide mild regularization.</div>
+<label class="unit-complete"><input class="completeBox" data-id="15" type="checkbox"/> Mark Unit 15 complete</label>
+</section>
+<section class="checkpoint" id="cp2">
+<h2>Checkpoint B — Dropout and batch normalization</h2>
+<div id="cp2Questions"></div>
+<button onclick="gradeCheckpoint(2)" type="button">Grade Checkpoint B</button>
+<div aria-live="polite" class="output" id="cp2Result"></div>
+</section>
+<section data-unit="16" id="u16">
+<h2>16. Early stopping: stop near the best validation point</h2>
+<div class="objectives"><strong>Goal:</strong> understand training duration as an effective-capacity control.</div>
+<p>The lecture's pattern is:</p>
+<div class="flow"><span>training error ↓</span><b>while</b><span>validation error ↓ initially</span><b>then</b><span>validation error ↑</span></div>
+<p>Early stopping chooses a checkpoint near the minimum validation error rather than training indefinitely until training loss is fully minimized.</p>
+<figure class="figure-card" id="earlyStoppingFigure">
+<div class="figure-title">Early stopping: training keeps improving after validation stops improving</div>
+<svg aria-labelledby="earlyTitle earlyDesc" id="earlySvg" role="img" viewbox="0 0 620 330">
+<title id="earlyTitle">Training and validation loss versus epoch</title>
+<desc id="earlyDesc">Training loss decreases steadily across epochs. Validation loss first decreases, reaches a minimum, then rises. A vertical marker indicates the selected epoch.</desc>
+<line stroke="#526176" stroke-width="2" x1="65" x2="585" y1="280" y2="280"></line>
+<line stroke="#526176" stroke-width="2" x1="65" x2="65" y1="35" y2="280"></line>
+<polyline fill="none" id="earlyTrainLine" stroke="#174ea6" stroke-width="4"></polyline>
+<polyline fill="none" id="earlyValLine" stroke="#65419a" stroke-dasharray="10 7" stroke-width="4"></polyline>
+<line id="earlyMarker" stroke="#172033" stroke-width="3" x1="0" x2="0" y1="40" y2="280"></line>
+<circle fill="#0b6b4b" id="earlyBestDot" r="7" stroke="#172033" stroke-width="1.5"></circle>
+<text font-size="13" id="earlyBestLabel" x="0" y="0">best</text>
+<text font-size="14" x="500" y="315">epoch →</text>
+<text font-size="14" x="15" y="35">loss</text>
+<circle fill="#174ea6" id="earlyTrainDot" r="6" stroke="#172033" stroke-width="1.5"></circle><circle fill="#65419a" id="earlyValDot" r="6" stroke="#172033" stroke-width="1.5"></circle><text fill="#174ea6" font-size="12" id="earlyTrainDotLabel">train</text><text fill="#65419a" font-size="12" id="earlyValDotLabel">validation</text></svg>
+<div class="plot-legend">
+<span class="plot-key"><span class="line-sample"></span>Training loss</span>
+<span class="plot-key"><span class="line-sample dashed"></span>Validation loss</span>
+</div><div class="epoch-readout" id="earlyCurveReadout"></div>
+<figcaption>The preferred checkpoint is near the minimum validation loss—not necessarily the final epoch and not necessarily the epoch with the lowest training loss.</figcaption>
+</figure><div class="note-strip" id="earlyExplanationBox">
+<strong>How to read the figure:</strong> the <strong>blue curve</strong> is training loss and the <strong>purple dashed curve</strong> is validation loss. As the epoch slider moves, the figure shows the current point on each curve, the numerical losses, the generalization gap, and whether the selected epoch is before, at, or after the best validation checkpoint. This is the main visual reason early stopping works.
+</div><div class="legend"><span class="trainleg">Training loss</span><span class="valleg">Validation loss</span></div>
+<div aria-label="Illustrative training and validation loss bars by epoch" class="timeline" id="earlyTimeline" role="img"></div>
+<label for="epochSlider">Epoch: <span id="epochLabel">1</span></label>
+<input id="epochSlider" max="30" min="1" oninput="earlyDemo()" type="range" value="1"/>
+<div class="output" id="earlyOut"></div>
+<details class="deep"><summary>Click for more: patience and checkpoint restoration</summary>
+<p>Validation loss is noisy. A practical early-stopping rule often waits for several epochs without meaningful improvement (<strong>patience</strong>) and then restores the best saved checkpoint rather than keeping the final epoch.</p>
+</details>
+<div class="grid2" id="earlyStoppingNuance">
+<div class="card">
+<h3>Why label noise matters</h3>
+<p>Deep networks can eventually fit mislabeled or highly idiosyncratic training examples. In many noisy-label settings, useful structure is learned earlier and memorization of difficult/noisy examples emerges later. Early stopping can interrupt that later specialization.</p>
+</div>
+<div class="card">
+<h3>Early stopping is not guaranteed to help every dataset</h3>
+<p>When labels are essentially noise-free and the task is realizable, training longer may not create the same generalization penalty. Treat early stopping as a validation-driven tool, not a law that every model must stop early.</p>
+</div>
+</div>
+<div class="key">
+<strong>Additional benefit:</strong> early stopping can save substantial compute time because training ends once additional epochs no longer produce meaningful validation improvement.
+</div>
+<details class="worked"><summary>Worked example + answer</summary>
+<p><strong>Problem.</strong> Validation losses over epochs 1–6 are 0.40, 0.32, 0.27, 0.25, 0.26, 0.29. Which checkpoint should be preferred?</p>
+<p><strong>Answer:</strong> epoch <strong>4</strong>, where validation loss is lowest (0.25), even if training loss continued to fall afterward.</p>
+</details>
+<div class="takeaway"><strong>Remember:</strong> early stopping intentionally stops optimization before maximum training-set fit.</div>
+<label class="unit-complete"><input class="completeBox" data-id="16" type="checkbox"/> Mark Unit 16 complete</label>
+</section>
+<section data-unit="17" id="u17">
+<h2>17. L2 regularization and weight decay</h2>
+<div class="objectives"><strong>Goal:</strong> derive the L2 penalty, gradient, and shrinkage update.</div>
+<div class="math">J(w)=L(w)+(λ/2)||w||²₂</div>
+<div class="math">||w||²₂ = wᵀw = Σ_j w_j²</div>
+<div class="math">∇J(w)=∇L(w)+λw</div>
+<p>For ordinary gradient descent with learning rate η:</p>
+<div class="math">w_(t+1)=w_t−η[∇L(w_t)+λw_t]<br/>
+=(1−ηλ)w_t−η∇L(w_t)</div>
+<p>The factor <strong>(1−ηλ)</strong> shrinks the current weight before the data-gradient contribution. This is the lecture's weight-decay interpretation.</p>
+<div class="grid3 interactive-only">
+<div><label for="l2w">Current weight w</label><input id="l2w" type="number" value="2"/></div>
+<div><label for="l2eta">η</label><input id="l2eta" step=".01" type="number" value=".1"/></div>
+<div><label for="l2lambda">λ</label><input id="l2lambda" step=".01" type="number" value=".2"/></div>
+</div>
+<label for="l2grad">Data gradient ∂L/∂w</label><input id="l2grad" step=".1" type="number" value=".5"/>
+<button onclick="l2UpdateDemo()" type="button">Compute update</button>
+<div aria-live="polite" class="output" id="l2UpdateOut"></div>
+<details class="deep"><summary>Click for more: why use the squared norm?</summary>
+<p>The lecture highlights that the squared L2 norm is smooth, differentiable, convex as a penalty in w, rotationally invariant, and penalizes large weights quadratically. Its gradient is especially simple: λw.</p>
+</details>
+<details class="deep"><summary>Click for more: deep-learning interpretation</summary>
+<p>The lecture associates L2 with smaller weights, smoother decision boundaries, reduced sensitivity to input perturbations, reduced effective capacity, and less extreme curvature. A practical nuance for the next chapter: explicit L2 penalty and decoupled weight decay are not always equivalent for adaptive optimizers.</p>
+</details>
+<div class="grid2" id="l2ImplementationNuance">
+<div class="card">
+<h3>Which parameters are penalized?</h3>
+<p>Implementations often apply L2/weight decay to weight matrices but <strong>exclude some bias parameters</strong>. This is a modeling/implementation choice rather than a mathematical requirement.</p>
+</div>
+<div class="card">
+<h3>Probabilistic interpretation</h3>
+<p>In a simple maximum-a-posteriori view, an L2 penalty corresponds to preferring weights near zero in a way analogous to a zero-mean Gaussian prior. L1 is analogously related to a Laplace-like prior and encourages sharper concentration near zero.</p>
+</div>
+</div>
+<details class="worked"><summary>Worked example + answer</summary>
+<p><strong>Problem.</strong> Let w=2, η=0.1, λ=0.2, and data gradient=0.5. Compute one L2-regularized gradient-descent update.</p>
+<div class="math">(1−ηλ)w−ηg<br/>=(1−0.1×0.2)×2 − 0.1×0.5<br/>=0.98×2−0.05=1.96−0.05=1.91</div>
+<p><strong>Answer:</strong> new weight = <strong>1.91</strong>.</p>
+</details>
+<div class="takeaway"><strong>Remember:</strong> L2 continuously shrinks large weights; it usually does not create exact sparsity.</div>
+<label class="unit-complete"><input class="completeBox" data-id="17" type="checkbox"/> Mark Unit 17 complete</label>
+</section>
+<section data-unit="18" id="u18">
+<h2>18. L1 regularization: absolute-value penalty and sparsity</h2>
+<div class="objectives"><strong>Goal:</strong> understand why L1 can produce exact zeros.</div>
+<div class="math">J(w)=L(w)+λ||w||₁</div>
+<div class="math">||w||₁=Σ_j |w_j|</div>
+<p>For w&gt;0, d|w|/dw=+1. For w&lt;0, the derivative is −1. At w=0, ordinary differentiability fails, and we use a subgradient viewpoint. The sharp corner at zero is central to L1's sparsity behavior.</p>
+<h3>Soft-thresholding teaching example</h3>
+<div class="math">min_w ½(w−a)² + λ|w|<br/>
+w* = sign(a)·max(|a|−λ,0)</div>
+<div class="grid2 interactive-only">
+<div><label for="l1a">Unregularized target a</label><input id="l1a" step=".1" type="number" value=".7"/></div>
+<div><label for="l1lambda">λ</label><input id="l1lambda" step=".1" type="number" value=".5"/></div>
+</div>
+<button onclick="l1SoftDemo()" type="button">Soft-threshold</button>
+<div aria-live="polite" class="output" id="l1SoftOut"></div>
+<details class="deep"><summary>Click for more: why does L1 create sparsity but L2 usually does not?</summary>
+<p>For the one-dimensional teaching problem, L1 subtracts λ from the magnitude and clips at zero. Therefore any |a|≤λ becomes exactly zero. In contrast, the corresponding L2 solution is a smooth shrinkage such as a/(1+constant·λ), which remains nonzero whenever a is nonzero.</p>
+</details>
+<details class="deep"><summary>Click for more: when is L1 especially useful?</summary>
+<p>The lecture lists sparse true models, many irrelevant features, feature selection, and interpretability as settings where L1 can be attractive, including genomics, text classification, and high-dimensional statistics. In deep neural networks, L1 is less common than L2 but can support compression or sparse connections.</p>
+</details>
+<details class="worked"><summary>Worked example + answer</summary>
+<p><strong>Problem.</strong> In the soft-thresholding problem, let a=0.4 and λ=0.6. What is w*?</p>
+<div class="math">|a|−λ = 0.4−0.6 = −0.2<br/>max(−0.2,0)=0</div>
+<p><strong>Answer:</strong> <strong>w*=0</strong>.</p>
+</details>
+<div class="takeaway"><strong>Remember:</strong> L1 says “if the coefficient is not strongly useful, eliminate it.”</div>
+<label class="unit-complete"><input class="completeBox" data-id="18" type="checkbox"/> Mark Unit 18 complete</label>
+</section>
+<section data-unit="19" id="u19">
+<h2>19. L1 vs. L2 and Elastic Net</h2>
+<div class="objectives"><strong>Goal:</strong> choose between sparse selection, diffuse shrinkage, or a hybrid.</div>
+<div aria-label="L1, L2 and Elastic Net compared, scrollable table" class="table-scroll" role="region" tabindex="0"><table><caption>L1, L2 and Elastic Net compared</caption>
+<tr><th scope="col">Method</th><th scope="col">Penalty</th><th scope="col">Typical parameter effect</th></tr>
+<tr><td>L1</td><td>λ₁Σ|w|</td><td>Can drive small coefficients to zero; sparse solution.</td></tr>
+<tr><td>L2</td><td>(λ₂/2)Σw²</td><td>Smoothly shrinks coefficients; usually diffuse nonzero solution.</td></tr>
+<tr><td>Elastic Net</td><td>λ₁Σ|w| + (λ₂/2)Σw²</td><td>Combines sparsity pressure with smooth shrinkage.</td></tr>
+</table></div>
+<label for="pathLambda">Regularization amount: <span id="pathLambdaLabel">0.00</span></label>
+<input id="pathLambda" max="2" min="0" oninput="pathDemo()" step=".05" type="range" value="0"/><figure class="figure-card" id="l1l2PathFigure">
+<div class="figure-title">Coefficient path as regularization increases</div>
+<svg aria-labelledby="pathTitle pathDesc" id="pathSvg" role="img" viewbox="0 0 620 320">
+<title id="pathTitle">L1 and L2 coefficient magnitude versus regularization strength</title>
+<desc id="pathDesc">An L2 path decreases smoothly but remains above zero. An L1 path decreases linearly and reaches exactly zero. A vertical marker indicates the selected regularization amount.</desc>
+<line stroke="#526176" stroke-width="2" x1="65" x2="585" y1="270" y2="270"></line>
+<line stroke="#526176" stroke-width="2" x1="65" x2="65" y1="35" y2="270"></line>
+<polyline fill="none" id="l2PathLine" stroke="#174ea6" stroke-width="4"></polyline>
+<polyline fill="none" id="l1PathLine" stroke="#65419a" stroke-dasharray="10 7" stroke-width="4"></polyline>
+<line id="pathMarker" stroke="#172033" stroke-width="3" x1="65" x2="65" y1="40" y2="270"></line>
+<text font-size="14" x="440" y="305">regularization λ →</text>
+<text font-size="14" x="8" y="35">|w|</text>
+<text fill="#174ea6" font-size="13" x="470" y="100">L2</text>
+<text fill="#65419a" font-size="13" x="390" y="190">L1</text>
+</svg>
+<div class="plot-legend">
+<span class="plot-key"><span class="line-sample"></span>L2: smooth shrinkage</span>
+<span class="plot-key"><span class="line-sample dashed"></span>L1: reaches zero</span>
+</div>
+<div class="output" id="pathFigOut"></div><figcaption>This figure focuses on the lecture's central distinction: L2 typically keeps small nonzero coefficients, while L1 can set smaller coefficients exactly to zero.</figcaption>
+</figure>
+<figure class="figure-card" id="regularizationStrengthFigure">
+<div class="figure-title">Interactive regularization-strength intuition</div>
+<p>This figure gives a conceptual picture of what happens as regularization strength λ changes.</p>
+<label for="regStrengthSlider2">Regularization strength λ: <span id="regStrengthLabel2">0.00</span></label>
+<input id="regStrengthSlider2" max="2" min="0" oninput="updateRegStrengthFigure()" step="0.05" type="range" value="0"/>
+<svg aria-labelledby="regStrengthTitle regStrengthDesc" id="regStrengthSvg" role="img" viewbox="0 0 620 330">
+<title id="regStrengthTitle">Training and validation error versus regularization strength</title>
+<desc id="regStrengthDesc">Training error increases as regularization becomes stronger. Validation error can improve at first, then worsen again when regularization becomes too strong, leading to underfitting.</desc>
+<line stroke="#526176" stroke-width="2" x1="65" x2="585" y1="280" y2="280"></line>
+<line stroke="#526176" stroke-width="2" x1="65" x2="65" y1="35" y2="280"></line>
+<polyline fill="none" id="regTrainLine" stroke="#174ea6" stroke-width="4"></polyline>
+<polyline fill="none" id="regValLine" stroke="#65419a" stroke-dasharray="10 7" stroke-width="4"></polyline>
+<line id="regStrengthMarker" stroke="#172033" stroke-width="3" x1="65" x2="65" y1="40" y2="280"></line>
+<circle fill="#174ea6" id="regTrainDot" r="6" stroke="#172033" stroke-width="1.5"></circle>
+<circle fill="#65419a" id="regValDot" r="6" stroke="#172033" stroke-width="1.5"></circle>
+<text font-size="14" x="405" y="315">regularization strength λ →</text>
+<text font-size="14" x="15" y="35">error</text>
+</svg>
+<div class="plot-legend">
+<span class="plot-key"><span class="line-sample"></span>Training error</span>
+<span class="plot-key"><span class="line-sample dashed"></span>Validation error</span>
+</div>
+<div class="reg-stage">
+<div class="stage"><h3>Weak regularization</h3><p class="small">Very flexible model. Training error is very low, but overfitting risk can be high.</p></div>
+<div class="stage"><h3>Moderate regularization</h3><p class="small">Often a useful tradeoff region where validation error improves.</p></div>
+<div class="stage"><h3>Strong regularization</h3><p class="small">The model becomes too constrained and may underfit, increasing both training and validation error.</p></div>
+</div>
+<div class="output" id="regStrengthOut"></div>
+<figcaption>This is a conceptual regularization-tradeoff figure: training error usually rises with stronger regularization, while validation error may improve first and then deteriorate if λ becomes too large.</figcaption>
+</figure>
+<div class="grid2">
+<div class="card"><h3>L2-style shrinkage</h3><div class="coeff-wrap" id="l2Path"></div></div>
+<div class="card"><h3>L1-style soft-thresholding</h3><div class="coeff-wrap" id="l1Path"></div></div>
+</div>
+<details class="deep"><summary>Click for more: why combine L1 and L2?</summary>
+<p>Elastic Net can be useful when you want both sparsity and stabilization/shrinkage. It can retain groups of correlated useful features more gracefully than a pure L1 solution in some settings while still allowing irrelevant coefficients to disappear.</p>
+</details>
+<details class="worked"><summary>Worked example + answer</summary>
+<p><strong>Problem.</strong> You have 10,000 text features, many likely irrelevant, but useful words also appear in correlated groups. Which penalty family is a reasonable starting point?</p>
+<p><strong>Answer:</strong> L1 is attractive because sparsity is useful; Elastic Net is also a strong candidate because it combines feature elimination with L2-style shrinkage that can stabilize correlated groups.</p>
+</details>
+<div class="takeaway"><strong>Remember:</strong> L1 eliminates; L2 shrinks; Elastic Net combines both pressures.</div>
+<label class="unit-complete"><input class="completeBox" data-id="19" type="checkbox"/> Mark Unit 19 complete</label>
+</section>
+<section data-unit="20" id="u20">
+<h2>20. Regularization Design Studio: diagnose before treating</h2>
+<div class="objectives"><strong>Goal:</strong> convert learning-curve evidence into a defensible regularization strategy.</div>
+<div class="grid3 interactive-only">
+<div><label for="rsTrain">Training fit</label><select id="rsTrain" onchange="designStudio()"><option value="poor">Poor</option><option selected="" value="good">Good</option><option value="excellent">Excellent</option></select></div>
+<div><label for="rsVal">Validation fit</label><select id="rsVal" onchange="designStudio()"><option value="poor">Poor</option><option selected="" value="good">Good</option><option value="excellent">Excellent</option></select></div>
+<div><label for="rsData">Data amount</label><select id="rsData" onchange="designStudio()"><option value="small">Small</option><option selected="" value="medium">Medium</option><option value="large">Large</option></select></div>
+<div><label for="rsFeature">Feature situation</label><select id="rsFeature" onchange="designStudio()"><option value="dense">Most features useful</option><option value="sparse">Many irrelevant features</option><option selected="" value="unknown">Unknown</option></select></div>
+<div><label for="rsDomain">Data type</label><select id="rsDomain" onchange="designStudio()"><option value="tabular">Tabular/vector</option><option value="image">Image</option><option value="audio">Audio</option></select></div>
+<div><label for="rsGap">Generalization gap</label><select id="rsGap" onchange="designStudio()"><option selected="" value="small">Small</option><option value="moderate">Moderate</option><option value="large">Large</option></select></div>
+</div>
+<div aria-live="polite" class="output" id="designOut"></div>
+<h3>A disciplined design workflow</h3>
+<div class="flow"><span>check split/leakage</span><b>→</b><span>inspect train &amp; val</span><b>→</b><span>identify under/overfit</span><b>→</b><span>choose one remedy</span><b>→</b><span>validate</span></div>
+<details class="deep"><summary>Click for more: why not add every regularizer at once?</summary>
+<p>Strong L2, heavy dropout, aggressive augmentation, large label smoothing, and early stopping can collectively reduce effective capacity so much that the model underfits. Add methods because they address an observed problem, and preserve a reproducible baseline so you can tell which intervention helped.</p>
+</details>
+<details class="worked"><summary>Worked example + answer</summary>
+<p><strong>Problem.</strong> A network achieves 99% training accuracy and 78% validation accuracy on a small image dataset. What should you inspect and try first?</p>
+<p><strong>Answer:</strong> First verify the split and absence of leakage/distribution mismatch. If the gap is genuine overfitting, reasonable first experiments include valid image augmentation, moderate L2/weight decay, early stopping, and possibly dropout. Compare each against the same baseline using validation performance.</p>
+</details>
+<div class="takeaway"><strong>Remember:</strong> regularization is a response to evidence, not a checklist.</div>
+<label class="unit-complete"><input class="completeBox" data-id="20" type="checkbox"/> Mark Unit 20 complete</label>
+</section>
+<section class="checkpoint" id="cp3">
+<h2>Checkpoint C — Early stopping, L1/L2, and design decisions</h2>
+<div id="cp3Questions"></div>
+<button onclick="gradeCheckpoint(3)" type="button">Grade Checkpoint C</button>
+<div aria-live="polite" class="output" id="cp3Result"></div>
+</section>
+<section id="code">
+<h2>Code mapping: connect the concepts to implementation</h2>
+<h3>L2 penalty</h3>
+<pre aria-label="L2 penalty code, scrollable" class="codeblock" role="region" tabindex="0"><code>def l2_penalty(weights, lam):
+    return 0.5 * lam * sum((W**2).sum() for W in weights)</code></pre>
+<h3>L1 penalty</h3>
+<pre aria-label="L1 penalty code, scrollable" class="codeblock" role="region" tabindex="0"><code>def l1_penalty(weights, lam):
+    return lam * sum(abs(W).sum() for W in weights)</code></pre>
+<h3>Inverted dropout</h3>
+<pre aria-label="Inverted dropout code, scrollable" class="codeblock" role="region" tabindex="0"><code>def dropout_train(h, keep_prob, rng):
+    mask = rng.random(h.shape) &lt; keep_prob
+    return h * mask / keep_prob</code></pre>
+<h3>Batch normalization for one batch</h3>
+<pre aria-label="Batch normalization code, scrollable" class="codeblock" role="region" tabindex="0"><code>mu = x.mean(axis=0)
+var = x.var(axis=0)
+x_hat = (x - mu) / np.sqrt(var + eps)
+y = gamma * x_hat + beta</code></pre>
+<h3>Early stopping skeleton</h3>
+<pre aria-label="Early stopping code, scrollable" class="codeblock" role="region" tabindex="0"><code>if val_loss &lt; best_val_loss:
+    best_val_loss = val_loss
+    save_best_model()
+    wait = 0
+else:
+    wait += 1
+
+if wait &gt;= patience:
+    stop_training()</code></pre>
+<div id="modeCodeNote">
+<h3>Training mode versus evaluation mode</h3>
+<pre aria-label="PyTorch-style train and evaluation mode example, scrollable" class="codeblock" role="region" tabindex="0"><code># PyTorch-style behavior
+model.train()   # dropout active; BN uses current mini-batch statistics
+
+# ... training loop ...
+
+model.eval()    # dropout disabled; BN uses stored running statistics
+# evaluate under no-gradient context</code></pre>
+<div class="key"><strong>Important:</strong> switching to evaluation mode changes the behavior of layers such as dropout and batch normalization. Forgetting this can make validation/test measurements inconsistent.</div>
+</div>
+<div class="warning"><strong>Optimization boundary:</strong> optimizer-specific details—SGD, momentum, RMSProp, Adam, AdamW, learning-rate schedules, and the exact relationship between L2 penalty and decoupled weight decay—belong in the next chapter.</div>
+</section>
+<section id="mastery">
+<h2>Final mastery check</h2>
+<p>Suggested target: <strong>10/12</strong>.</p>
+<div class="scorecard"><strong>Score:</strong> <span class="big" id="masteryScore">0 / 12</span></div>
+<div id="masteryQuestions"></div>
+</section>
+<section id="summary">
+<h2>Final summary: the chapter in one page</h2>
+<div aria-label="Chapter summary: concept, meaning and diagnostic, scrollable table" class="table-scroll" role="region" tabindex="0"><table><caption>Chapter summary: concept, meaning and diagnostic</caption>
+<tr><th scope="col">Concept</th><th scope="col">What it means</th><th scope="col">Diagnostic / effect</th></tr>
+<tr><td>Training error</td><td>Error on fitted data</td><td>Can be optimistic</td></tr>
+<tr><td>Generalization error</td><td>Error on new data</td><td>Main predictive goal</td></tr>
+<tr><td>Underfitting</td><td>Capacity too low for problem</td><td>High train + high validation error</td></tr>
+<tr><td>Overfitting</td><td>Model too specific to training sample</td><td>Low train + relatively high validation error</td></tr>
+<tr><td>Capacity</td><td>Richness of representable functions</td><td>Depends on architecture/parameters and more</td></tr>
+<tr><td>Dropout</td><td>Randomly sample subnetworks</td><td>Robustness, reduced co-adaptation</td></tr>
+<tr><td>Batch normalization</td><td>Normalize batch features, then γ/β</td><td>Stabilizes training; mild stochastic regularization</td></tr>
+<tr><td>Early stopping</td><td>Stop near best validation epoch</td><td>Limits specialization</td></tr>
+<tr><td>L2</td><td>Squared-weight penalty</td><td>Smooth shrinkage / weight decay behavior</td></tr>
+<tr><td>L1</td><td>Absolute-weight penalty</td><td>Sparsity / exact zeros</td></tr>
+<tr><td>Elastic Net</td><td>L1 + L2</td><td>Sparsity + shrinkage</td></tr>
+<tr><td>IID assumption</td><td>Train/evaluation examples represent the same underlying distribution</td><td>Needed for ordinary holdout generalization claims</td></tr>
+<tr><td>Inductive bias</td><td>Preference for some solutions/functions over others</td><td>Helps explain why overparameterized models can still generalize</td></tr>
+<tr><td>Validation overuse</td><td>Repeated choices adapt to one holdout set</td><td>Can overfit validation; preserve a final test set</td></tr>
+</table></div>
+<div class="flow"><span>diagnose</span><b>→</b><span>choose regularizer</span><b>→</b><span>validate</span><b>→</b><span>retain only if it improves generalization</span></div>
+</section>
+<section id="cheat">
+<h2>Printable cheat sheet</h2>
+<div class="grid2">
+<div class="card">
+<h3>Core formulas</h3>
+<div class="math">
+J = L_data + λR<br/><br/>
+L2: R = ½||w||²₂<br/>
+∇ regularizer = λw<br/>
+w_new=(1−ηλ)w−η∇L<br/><br/>
+L1: R=||w||₁<br/>
+soft threshold: sign(a)max(|a|−λ,0)<br/><br/>
+BN: x̂=(x−μ_B)/√(σ²_B+ε)<br/>
+y=γx̂+β
+</div>
+</div>
+<div class="card">
+<h3>Diagnosis</h3>
+<ul>
+<li>Train poor + validation poor → underfitting/training problem.</li>
+<li>Train excellent + validation poor → overfitting or data mismatch/leakage.</li>
+<li>More capacity lowers bias but can raise variance.</li>
+<li>More representative data often reduces overfitting risk.</li>
+</ul>
+<h3>Method intuition</h3>
+<ul>
+<li>L2: shrink.</li>
+<li>L1: eliminate.</li>
+<li>Dropout: random subnetworks.</li>
+<li>BN: stabilize activations; mild noise.</li>
+<li>Early stopping: stop before specialization grows.</li>
+</ul>
+</div>
+</div>
+<div class="card" id="modernGeneralizationCheat">
+<h3>Modern generalization reminders</h3>
+<ul>
+<li>Holdout estimates assume evaluation data represent the deployment distribution.</li>
+<li>Repeated validation-driven model selection can overfit the validation set.</li>
+<li>Overparameterized networks can fit training data extremely well; parameter count alone does not explain generalization.</li>
+<li>Regularizers can act as <strong>inductive biases</strong>, not only as hard capacity restrictions.</li>
+<li>Dropout: active during training, normally disabled at inference.</li>
+<li>BN: current mini-batch statistics during training; stored/running statistics at inference.</li>
+<li>Early stopping is especially useful when continued training begins fitting noise; it is not guaranteed to improve every noiseless task.</li>
+</ul>
+</div>
+</section>
+<section id="accessibility">
+<h2>Accessibility of this tutorial</h2>
+<p>This page is <strong>designed to support WCAG 2.1 Level AA accessibility practices</strong>, including semantic structure, keyboard operation, text alternatives, responsive reflow, and non-color cues. It has not been formally certified for institutional compliance; the normal institutional accessibility review should still be completed before course publication.</p>
+<h3>What has been done</h3>
+<ul>
+<li><strong>Structure:</strong> one <code>h1</code>, headings in order, landmark regions, a skip link, captions and header scope on every data table, and every question set grouped with <code>fieldset</code> and <code>legend</code>.</li>
+<li><strong>Non-text content:</strong> every figure, diagram and bar chart carries a text alternative that is regenerated when the figure changes, and every plot is accompanied by a numeric readout of the same values. Decorative arrows are hidden from assistive technology.</li>
+<li><strong>Colour:</strong> body text exceeds 4.5:1 and controls, focus indicators and meaningful graphics exceed 3:1. Nothing depends on colour alone — the cross-validation dots are marked T and V, and dropout units are labelled kept or dropped.</li>
+<li><strong>Keyboard:</strong> every control, including scrollable tables and code samples, is reachable and operable by keyboard, with a two-tone focus indicator visible on light and dark panels.</li>
+<li><strong>Adaptation:</strong> the layout reflows to a 320 pixel viewport, the A+ and A− controls scale every element and persist, equations wrap rather than trapping a horizontal scroll, and reduced-motion and Windows High Contrast preferences are respected.</li>
+<li><strong>Status messages:</strong> results are announced once when computed. The sixteen sliders report their value through the control itself rather than firing a screen-reader announcement on every movement.</li>
+</ul>
+<h3>Known limits</h3>
+<p>The graphical figures are supported by equivalent numeric readouts, but a student using a screen reader will get more from those readouts than from the plots. If any part of this material is not usable, contact the instructor or the appropriate institutional accessibility/disability-support office for an alternative format.</p>
+<div class="warning"><strong>Before course publication:</strong> run the normal institutional review — UITS can produce a Siteimprove audit on request — plus a keyboard-only pass and a screen-reader spot check. Automated checking alone cannot verify conformance.</div>
+<p class="small">Progress and answers are stored only in this browser, under keys prefixed <code>regsc:</code>. Nothing is uploaded.</p>
+</section>
+</main>
+</div>
+<footer style="max-width:1000px;margin:auto;padding:1rem 2rem 3rem;color:#526176">
+<p><strong>Regularization and Generalization.</strong> Self-contained course tutorial based on the regularization lecture sequence.</p>
+<p class="small">Designed to support WCAG 2.1 Level AA accessibility practices. See <a href="#accessibility">Accessibility of this tutorial</a> for details and known limits.</p>
+<p class="small">Version 6.0, revised September 2026. Released for classroom use under a Creative Commons Attribution 4.0 International (CC BY 4.0) licence.</p>
+</footer>
+<script>
+/* =================================================================
+   Regularization and generalization — interactive tutorial
+   Every element is looked up with el(). The previous version relied
+   on implicit globals, which never covered SVG elements, so the
+   first figure threw and eight figures never initialised.
+==================================================================*/
+const STORE = 'regsc:';
+const get = k => { try { return localStorage.getItem(STORE + k); } catch (e) { return null; } };
+const put = (k, v) => { try { localStorage.setItem(STORE + k, v); } catch (e) {} };
+const el = id => document.getElementById(id);
+const fmt = (x, d = 3) => Number(x).toFixed(d);
+const setText = (id, t) => { const n = el(id); if (n) n.textContent = t; };
+const setHTML = (id, h) => { const n = el(id); if (n) n.innerHTML = h; };
+const describe = (id, t) => { const n = el(id); if (n) n.setAttribute('aria-valuetext', t); };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ---------------- Unit 1: data splits ---------------- */
+function splitDemo() {
+  const n = Math.max(1, +el('splitN').value), tr = +el('splitTrain').value, va = +el('splitVal').value;
+  const te = 100 - tr - va;
+  if (te < 0) { setHTML('splitOut', '<strong>Invalid:</strong> train plus validation exceeds 100%.'); return; }
+  const a = Math.round(n * tr / 100), b = Math.round(n * va / 100), c = n - a - b;
+  setHTML('splitOut', `Training: <strong>${a}</strong><br>Validation: <strong>${b}</strong><br>Test: <strong>${c}</strong> (${fmt(te, 1)}%).`);
+}
+
+/* ---------------- Unit 2: K-fold ---------------- */
+function kfoldDemo() {
+  const k = +el('kfoldK').value;
+  setText('kfoldLabel', k);
+  el('kfoldI').max = k;
+  if (+el('kfoldI').value > k) el('kfoldI').value = k;
+  const i = +el('kfoldI').value;
+  setText('kfoldILabel', i);
+  const vis = el('foldVisual');
+  vis.style.gridTemplateColumns = `repeat(${k},1fr)`;
+  vis.setAttribute('role', 'img');
+  vis.setAttribute('aria-label',
+    `Fold diagram: ${k} folds, with fold ${i} held out for validation and the other ${k - 1} used for training.`);
+  vis.innerHTML = Array.from({ length: k }, (_, j) =>
+    `<div class="fold ${j + 1 === i ? 'val' : ''}">Fold ${j + 1}<br><span class="small">${j + 1 === i ? 'VALIDATE' : 'TRAIN'}</span></div>`).join('');
+  setHTML('kfoldOut', `Iteration ${i}: train on <strong>${k - 1}</strong> folds and validate on fold <strong>${i}</strong>. `
+    + `Each fold is about <strong>${fmt(100 / k, 1)}%</strong> of the development data.`);
+  describe('kfoldK', `${k} folds; each fold is ${fmt(100 / k, 1)} percent of the data`);
+  describe('kfoldI', `validating on fold ${i} of ${k}`);
+}
+
+/* ---------------- Unit 3: generalization gap ---------------- */
+function genGapDemo() {
+  const tr = +el('trainErr').value, ge = +el('genErr').value;
+  setText('trainErrLabel', fmt(tr, 2)); setText('genErrLabel', fmt(ge, 2));
+  const gap = ge - tr;
+  const msg = gap > .12 ? 'Large gap: investigate overfitting, distribution mismatch, or leakage.'
+    : tr > .2 && ge > .2 ? 'Both errors are high: an underfitting or training problem is plausible.'
+    : gap < 0 ? 'Validation error is below training error. That usually means a lucky split, a very small validation set, or regularization such as dropout that is active only during training.'
+    : 'The gap is modest in this illustrative comparison.';
+  setHTML('gapOut', `Generalization gap = ${fmt(ge)} − ${fmt(tr)} = <strong>${fmt(gap)}</strong>.<br>${msg}`);
+  describe('trainErr', `training error ${fmt(tr, 2)}, gap ${fmt(gap, 2)}`);
+  describe('genErr', `validation error ${fmt(ge, 2)}, gap ${fmt(gap, 2)}`);
+}
+
+/* ---------------- shared bias/variance model ----------------
+   One set of formulas drives Unit 4, Unit 7 and the figure, so the
+   text and the picture can no longer disagree. Generalization is
+   computed as bias squared plus variance plus irreducible noise,
+   which forces the U shape instead of drawing it by hand.          */
+const BV_NOISE = 0.05;
+const bvBias2 = c => 0.65 * Math.exp(-0.45 * (c - 1)) + 0.02;
+const bvVar = c => 0.008 * (c - 1) ** 2 + 0.01;
+const bvGen = c => bvBias2(c) + bvVar(c) + BV_NOISE;
+function bvBestCapacity() {
+  let best = 1, v = Infinity;
+  for (let c = 1; c <= 10; c++) if (bvGen(c) < v) { v = bvGen(c); best = c; }
+  return best;
+}
+function bvRegion(c) {
+  const b = bvBestCapacity();
+  return c < b - 1 ? 'bias-dominated, underfitting region'
+    : c > b + 1 ? 'variance-dominated, overfitting-risk region'
+    : 'balanced region near the minimum of the generalization curve';
+}
+
+function biasVarDemo() {
+  const c = +el('capacitySlider').value;
+  setText('capacitySliderLabel', c);
+  setHTML('biasVarOut',
+    `At capacity ${c}: bias² ≈ <strong>${fmt(bvBias2(c), 3)}</strong>, variance ≈ <strong>${fmt(bvVar(c), 3)}</strong>, `
+    + `irreducible noise ${fmt(BV_NOISE, 2)}, so generalization error ≈ <strong>${fmt(bvGen(c), 3)}</strong>.<br>`
+    + `This is the ${bvRegion(c)}.`);
+  describe('capacitySlider', `capacity ${c}, generalization error ${fmt(bvGen(c), 3)}, ${bvRegion(c)}`);
+}
+
+const BV_X0 = 80, BV_X1 = 560, BV_YMAX = 0.80;
+const bvX = c => BV_X0 + (c - 1) / 9 * (BV_X1 - BV_X0);
+const bvY = v => 280 - v / BV_YMAX * 235;
+function buildBiasVarianceFigure() {
+  if (!el('bvBiasLine')) return;
+  const pts = f => Array.from({ length: 91 }, (_, i) => {
+    const c = 1 + i / 10;
+    return `${bvX(c).toFixed(1)},${bvY(f(c)).toFixed(1)}`;
+  }).join(' ');
+  el('bvBiasLine').setAttribute('points', pts(bvBias2));
+  el('bvVarLine').setAttribute('points', pts(bvVar));
+  el('bvGenLine').setAttribute('points', pts(bvGen));
+  const b = bvBestCapacity();
+  el('bvBestDot').setAttribute('cx', bvX(b));
+  el('bvBestDot').setAttribute('cy', bvY(bvGen(b)));
+  el('bvBiasLabel').setAttribute('x', bvX(8.2)); el('bvBiasLabel').setAttribute('y', bvY(bvBias2(8.2)) - 10);
+  el('bvVarLabel').setAttribute('x', bvX(8.2)); el('bvVarLabel').setAttribute('y', bvY(bvVar(8.2)) - 12);
+  el('bvGenLabel').setAttribute('x', bvX(2.1)); el('bvGenLabel').setAttribute('y', bvY(bvGen(2.1)) - 12);
+  updateBiasVarianceFigure();
+}
+function updateBiasVarianceFigure() {
+  if (!el('bvMarker')) return;
+  const c = +el('bvFigSlider').value;
+  setText('bvFigSliderLabel', c);
+  const x = bvX(c);
+  el('bvMarker').setAttribute('x1', x); el('bvMarker').setAttribute('x2', x);
+  el('bvGenDot').setAttribute('cx', x); el('bvGenDot').setAttribute('cy', bvY(bvGen(c)));
+  const b = bvBestCapacity();
+  setHTML('bvFigOut',
+    `Capacity <strong>${c}</strong>: bias² = <strong>${fmt(bvBias2(c), 3)}</strong>, variance = <strong>${fmt(bvVar(c), 3)}</strong>, `
+    + `noise = ${fmt(BV_NOISE, 2)}, total generalization error = <strong>${fmt(bvGen(c), 3)}</strong>.<br>`
+    + `This is the ${bvRegion(c)}. The curve is lowest at capacity ${b} (error ${fmt(bvGen(b), 3)}), not at maximum capacity. `
+    + `Because the total is the sum of its parts, it always sits above both component curves.`);
+  describe('bvFigSlider', `capacity ${c}, bias squared ${fmt(bvBias2(c), 3)}, variance ${fmt(bvVar(c), 3)}, total ${fmt(bvGen(c), 3)}`);
+}
+
+/* ---------------- Units 5 to 6 ---------------- */
+function capacityCount() {
+  const d = Math.max(1, +el('capD').value), m = Math.max(1, +el('capM').value), k = Math.max(1, +el('capK').value);
+  const first = (d + 1) * m, second = (m + 1) * k;
+  setHTML('capOut', `Input→hidden: (${d}+1)×${m} = ${first}<br>Hidden→output: (${m}+1)×${k} = ${second}<br>Total = <strong>${first + second}</strong> trainable parameters.`);
+}
+function capacityDataDemo() {
+  const d = +el('dataComplex').value, m = +el('modelComplex').value;
+  setText('dataComplexLabel', d); setText('modelComplexLabel', m);
+  const msg = m < d - 2 ? 'Model capacity is well below data complexity, so underfitting is the likely risk.'
+    : m > d + 2 ? 'Model capacity is much larger than this data-complexity setting, so overfitting risk rises unless the data are abundant and representative.'
+    : 'Capacity is roughly aligned with this illustrative data-complexity setting.';
+  setHTML('capacityDataOut', `<strong>${msg}</strong>`);
+  describe('dataComplex', `data complexity ${d}, model capacity ${m}`);
+  describe('modelComplex', `model capacity ${m}, data complexity ${d}`);
+}
+
+/* ---------------- Unit 9 ---------------- */
+function regObjDemo() {
+  const l = +el('regLambda').value;
+  setText('regLambdaLabel', fmt(l, 2));
+  const L = .4, R = 1.5;
+  setHTML('regObjOut', `Example: L_data = ${fmt(L)}, R = ${fmt(R)} → J = ${fmt(L)} + ${fmt(l, 2)}×${fmt(R)} = <strong>${fmt(L + l * R)}</strong>.`
+    + (l === 0 ? ' With λ = 0 the penalty is inactive and the objective is the data loss alone.' : ''));
+  describe('regLambda', `lambda ${fmt(l, 2)}, objective ${fmt(L + l * R, 3)}`);
+}
+
+/* ---------------- Unit 10: dropout masks ---------------- */
+function dropoutLabel() {
+  const p = +el('keepProb').value;
+  setText('keepProbLabel', fmt(p, 2));
+  describe('keepProb', `keep probability ${fmt(p, 2)}, so on average ${fmt(p * 8, 1)} of 8 units survive`);
+}
+function sampleDropout() {
+  const p = +el('keepProb').value;
+  dropoutLabel();
+  let kept = 0, html = '';
+  const roles = [];
+  for (let i = 0; i < 8; i++) {
+    const k = Math.random() < p;
+    if (k) kept++;
+    roles.push(`h${i + 1} ${k ? 'kept' : 'dropped'}`);
+    html += `<div class="neuron ${k ? '' : 'dropped'}">h${i + 1}<br><span class="small">${k ? 'kept' : 'dropped'}</span></div>`;
+  }
+  const grid = el('dropNeurons');
+  grid.setAttribute('role', 'img');
+  grid.setAttribute('aria-label', `Sampled dropout mask: ${roles.join(', ')}.`);
+  grid.innerHTML = html;
+  setHTML('dropOut', `Kept <strong>${kept} of 8</strong> units in this sample; expected number kept is ${fmt(p * 8, 1)}. `
+    + `With H = 8 there are 2⁸ = <strong>256</strong> possible masks.`);
+}
+
+/* ---------------- Unit 11: dropout scaling ---------------- */
+function dropScaleDemo() {
+  const x = +el('dropX').value, p = +el('dropP').value;
+  if (!(p > 0) || p > 1) { setHTML('dropScaleOut', 'p_keep must be greater than 0 and at most 1.'); return; }
+  setHTML('dropScaleOut',
+    `Classic dropout, expected training output: p_keep × x = ${fmt(p)} × ${fmt(x)} = <strong>${fmt(p * x)}</strong>.<br>`
+    + `Inverted dropout, value when the unit survives: x / p_keep = <strong>${fmt(x / p)}</strong>.<br>`
+    + `Expected inverted output = p_keep × (x / p_keep) = <strong>${fmt(x)}</strong>, which is the undropped activation.`);
+}
+function updateInvDropout() {
+  const h = +el('invAct').value, p = +el('invKeep').value, m = +el('invMask').value;
+  setText('invKeepLabel', fmt(p, 2));
+  const classic = m * h, inv = m * h / p;
+  setText('classicDropVal', fmt(classic, 3));
+  setText('invDropVal', Number.isFinite(inv) ? fmt(inv, 3) : '—');
+  setText('invExpectedVal', fmt(h, 3));
+  const msg = m === 1
+    ? `The unit is kept. Classic dropout passes h = ${fmt(h, 2)} unchanged. Inverted dropout passes h / p_keep = ${fmt(h, 2)} / ${fmt(p, 2)} = ${fmt(inv, 3)}, which is larger precisely so that the average over many masks comes back to h.`
+    : `The unit is dropped, so both conventions output 0 for this particular sample. They differ only in the expected value over many samples.`;
+  setHTML('invDropExplain', `<strong>Explanation:</strong> ${msg}<br>`
+    + `<span class="small-math">Classic expectation: E[h'] = p_keep · h = ${fmt(p, 2)} × ${fmt(h, 2)} = ${fmt(p * h, 3)}</span>`
+    + `<span class="small-math">Inverted expectation: E[h'] = p_keep · (h / p_keep) = h = ${fmt(h, 3)}</span>`);
+  describe('invKeep', `keep probability ${fmt(p, 2)}, inverted output ${Number.isFinite(inv) ? fmt(inv, 2) : 'undefined'} when kept`);
+}
+
+/* ---------------- Units 13 to 15: batch normalization ---------------- */
+function bnStats(vals) {
+  const mu = vals.reduce((a, x) => a + x, 0) / vals.length;
+  const variance = vals.reduce((a, x) => a + (x - mu) ** 2, 0) / vals.length;
+  return { mu, variance };
+}
+function bnDemo() {
+  const vals = el('bnVals').value.split(',').map(x => +x.trim()).filter(Number.isFinite);
+  if (vals.length < 2) { setHTML('bnOut', 'Enter at least two numeric batch values.'); return; }
+  const g = +el('bnGamma').value, b = +el('bnBeta').value;
+  const { mu, variance } = bnStats(vals);
+  const eps = 1e-5;
+  const hat = vals.map(x => (x - mu) / Math.sqrt(variance + eps));
+  const y = hat.map(x => g * x + b);
+  setHTML('bnOut', `μ_B = <strong>${fmt(mu)}</strong>; σ²_B = <strong>${fmt(variance)}</strong>.<br>`
+    + `x̂ = [${hat.map(x => fmt(x)).join(', ')}]<br>γx̂ + β = [<strong>${y.map(x => fmt(x)).join(', ')}</strong>]<br>`
+    + `The normalized values have mean 0 and variance 1; γ and β then move them to mean ${fmt(b, 2)} and standard deviation ${fmt(Math.abs(g), 2)}.`);
+}
+function batchNoiseDemo() {
+  const B = +el('batchSize').value;
+  setText('batchSizeLabel', B);
+  const relative = 32 / B;
+  setHTML('batchNoiseOut', `Taking batch size 32 as the reference, a simple 1/|B| relationship gives relative gradient-noise variance ≈ <strong>${fmt(relative, 2)}×</strong> the variance at batch size 32. `
+    + `Smaller batches are noisier; larger batches are less noisy, and batch-normalization statistics are correspondingly more or less stable.`);
+  describe('batchSize', `batch size ${B}, relative gradient noise ${fmt(relative, 2)} times the value at 32`);
+}
+const bnPipeText = [
+  'Start with the mini-batch feature values x.',
+  'Compute the mini-batch mean μ_B.',
+  'Compute the mini-batch variance σ²_B.',
+  'Normalize each value: x̂ = (x − μ_B) / √(σ²_B + ε).',
+  'Apply the learned scale and shift: γx̂ + β.',
+  'Pass the resulting y values to the next layer.'
+];
+let bnPipeIndex = -1;
+function bnPipeRender() {
+  document.querySelectorAll('#bnPipelineFigure .bn-step').forEach(e => { e.classList.remove('active'); e.removeAttribute('aria-current'); });
+  if (bnPipeIndex >= 0) {
+    const s = el(`bnStep${bnPipeIndex}`);
+    s.classList.add('active');
+    s.setAttribute('aria-current', 'step');
+    setHTML('bnPipeOut', `<strong>Step ${bnPipeIndex + 1} of 6:</strong> ${bnPipeText[bnPipeIndex]}`);
+  } else setHTML('bnPipeOut', 'Choose “Next step” to walk through batch normalization.');
+}
+function bnPipeReset() { bnPipeIndex = -1; bnPipeRender(); }
+function bnPipeNext() { bnPipeIndex = Math.min(5, bnPipeIndex + 1); bnPipeRender(); }
+function bnPipePrev() { bnPipeIndex = Math.max(-1, bnPipeIndex - 1); bnPipeRender(); }
+
+function barMarkup(vals, cls = '') {
+  if (!vals.length) return '';
+  const maxAbs = Math.max(1, ...vals.map(v => Math.abs(v)));
+  return vals.map((v, i) => {
+    const height = Math.max(6, Math.abs(v) / maxAbs * 130);
+    return `<div class="bn-bar-wrap"><div class="bn-bar ${cls}" style="height:${height}px"></div>`
+      + `<div class="small">${fmt(v, 2)}</div><div class="small">x${i + 1}</div></div>`;
+  }).join('');
+}
+function updateBNVisual() {
+  const vals = (el('bnVals2').value || '').split(',').map(x => parseFloat(x.trim())).filter(Number.isFinite);
+  if (vals.length < 2) {
+    setHTML('bnVisualOut', 'Enter at least two numeric batch values.');
+    setHTML('bnBeforeBars', ''); setHTML('bnAfterBars', '');
+    return;
+  }
+  const g = +el('bnGamma2').value, b = +el('bnBeta2').value, eps = 1e-5;
+  const { mu, variance } = bnStats(vals);
+  const xhat = vals.map(x => (x - mu) / Math.sqrt(variance + eps));
+  const y = xhat.map(x => g * x + b);
+  const before = el('bnBeforeBars'), after = el('bnAfterBars');
+  before.setAttribute('role', 'img');
+  before.setAttribute('aria-label', `Batch values before normalization: ${vals.map((v, i) => `x${i + 1} ${fmt(v, 2)}`).join(', ')}.`);
+  after.setAttribute('role', 'img');
+  after.setAttribute('aria-label', `Values after normalization, scale and shift: ${y.map((v, i) => `x${i + 1} ${fmt(v, 2)}`).join(', ')}.`);
+  before.innerHTML = barMarkup(vals, '');
+  after.innerHTML = barMarkup(y, 'after');
+  setHTML('bnVisualOut', `<strong>Batch statistics</strong><br>μ_B = <strong>${fmt(mu, 3)}</strong>, σ²_B = <strong>${fmt(variance, 3)}</strong><br>`
+    + `<span class="small-math">x̂ = [${xhat.map(v => fmt(v, 3)).join(', ')}]</span>`
+    + `<span class="small-math">y = γx̂ + β = [${y.map(v => fmt(v, 3)).join(', ')}]</span>`
+    + `Bar heights show magnitude, so a bar can be tall for a negative value; the number under each bar carries the sign.`);
+}
+
+/* ---------------- Unit 16: early stopping ----------------
+   Validation loss is now constructed as training loss plus a gap that
+   grows with epoch, so validation is above training at every epoch and
+   the generalization gap the unit is teaching is never negative.      */
+const trLoss = e => 0.70 * Math.exp(-0.13 * e) + 0.045;
+const gapAt = e => 0.03 + 0.00055 * e * e;
+const vaLoss = e => trLoss(e) + gapAt(e);
+function bestEpoch() {
+  let best = 1, v = Infinity;
+  for (let e = 1; e <= 30; e++) if (vaLoss(e) < v) { v = vaLoss(e); best = e; }
+  return best;
+}
+const EARLY_MAX = 0.80;
+function buildEarly() {
+  const host = el('earlyTimeline');
+  if (!host) return;
+  host.setAttribute('role', 'img');
+  host.setAttribute('aria-label',
+    `Bar chart of training and validation loss for 30 epochs. Training loss falls from ${fmt(trLoss(1), 2)} to ${fmt(trLoss(30), 2)}. `
+    + `Validation loss falls from ${fmt(vaLoss(1), 2)} to a minimum of ${fmt(vaLoss(bestEpoch()), 2)} at epoch ${bestEpoch()}, then rises to ${fmt(vaLoss(30), 2)}.`);
+  let html = '';
+  for (let e = 1; e <= 30; e++) {
+    html += `<div class="epochbar"><div class="train" style="height:${trLoss(e) / EARLY_MAX * 100}%"></div>`
+      + `<div class="val" style="height:${vaLoss(e) / EARLY_MAX * 100}%"></div></div>`;
+  }
+  host.innerHTML = html;
+}
+const earlyX = e => 75 + (e - 1) / 29 * 490;
+const earlyY = v => 270 - v / EARLY_MAX * 220;
+function buildEarlyLineFigure() {
+  if (!el('earlyTrainLine')) return;
+  const tr = [], va = [];
+  for (let e = 1; e <= 30; e++) { tr.push(`${earlyX(e)},${earlyY(trLoss(e))}`); va.push(`${earlyX(e)},${earlyY(vaLoss(e))}`); }
+  el('earlyTrainLine').setAttribute('points', tr.join(' '));
+  el('earlyValLine').setAttribute('points', va.join(' '));
+  const b = bestEpoch();
+  el('earlyBestDot').setAttribute('cx', earlyX(b));
+  el('earlyBestDot').setAttribute('cy', earlyY(vaLoss(b)));
+  el('earlyBestLabel').setAttribute('x', Math.min(520, earlyX(b) + 10));
+  el('earlyBestLabel').setAttribute('y', Math.max(22, earlyY(vaLoss(b)) - 12));
+  setText('earlyBestLabel', `best ≈ epoch ${b}`);
+  earlyDemo();
+}
+function earlyDemo() {
+  const e = +el('epochSlider').value, b = bestEpoch();
+  setText('epochLabel', e);
+  const msg = e < b ? 'Validation loss is still improving.'
+    : e === b ? 'This is the best validation epoch in the illustrative run.'
+    : 'Validation loss has moved past its minimum even though training loss keeps falling.';
+  setHTML('earlyOut', `Epoch ${e}: training = ${fmt(trLoss(e))}, validation = ${fmt(vaLoss(e))}. Best validation epoch ≈ <strong>${b}</strong>.<br>${msg}`);
+  if (el('earlyMarker')) {
+    const x = earlyX(e), ty = earlyY(trLoss(e)), vy = earlyY(vaLoss(e));
+    el('earlyMarker').setAttribute('x1', x); el('earlyMarker').setAttribute('x2', x);
+    el('earlyTrainDot').setAttribute('cx', x); el('earlyTrainDot').setAttribute('cy', ty);
+    el('earlyValDot').setAttribute('cx', x); el('earlyValDot').setAttribute('cy', vy);
+    el('earlyTrainDotLabel').setAttribute('x', Math.min(520, x + 9));
+    el('earlyTrainDotLabel').setAttribute('y', Math.min(272, ty + 20));
+    setText('earlyTrainDotLabel', `train ${fmt(trLoss(e), 3)}`);
+    el('earlyValDotLabel').setAttribute('x', Math.min(520, x + 9));
+    el('earlyValDotLabel').setAttribute('y', Math.max(24, vy - 12));
+    setText('earlyValDotLabel', `validation ${fmt(vaLoss(e), 3)}`);
+  }
+  const gap = vaLoss(e) - trLoss(e);
+  setHTML('earlyCurveReadout',
+    `<strong>Curve readout</strong><br>Epoch <strong>${e}</strong> of 30<br>`
+    + `Training loss = <strong>${fmt(trLoss(e), 3)}</strong><br>Validation loss = <strong>${fmt(vaLoss(e), 3)}</strong><br>`
+    + `Generalization gap = validation − training = <strong>${fmt(gap, 3)}</strong><br>`
+    + `Best validation epoch ≈ <strong>${b}</strong><br>${msg}`);
+  describe('epochSlider', `epoch ${e}, training loss ${fmt(trLoss(e), 3)}, validation loss ${fmt(vaLoss(e), 3)}, gap ${fmt(gap, 3)}`);
+}
+
+/* ---------------- Units 17 to 19 ---------------- */
+function l2UpdateDemo() {
+  const w = +el('l2w').value, eta = +el('l2eta').value, l = +el('l2lambda').value, g = +el('l2grad').value;
+  const shrink = (1 - eta * l) * w, next = shrink - eta * g;
+  setHTML('l2UpdateOut',
+    `Shrink part: (1 − ηλ)w = (1 − ${fmt(eta)}×${fmt(l)})×${fmt(w)} = <strong>${fmt(shrink)}</strong>.<br>`
+    + `Data-gradient step: −ηg = ${fmt(-eta * g)}.<br>New weight = <strong>${fmt(next)}</strong>.`
+    + (eta * l >= 1 ? '<br><strong>Note:</strong> ηλ ≥ 1 makes the shrink factor zero or negative, which is not a sensible weight-decay setting.' : ''));
+}
+function l1SoftDemo() {
+  const a = +el('l1a').value, l = +el('l1lambda').value;
+  const w = Math.sign(a) * Math.max(Math.abs(a) - l, 0);
+  setHTML('l1SoftOut', `w* = sign(${fmt(a)})·max(|${fmt(a)}| − ${fmt(l)}, 0) = <strong>${fmt(w)}</strong>. `
+    + (w === 0 ? 'The coefficient is eliminated exactly, because |a| ≤ λ.' : 'The coefficient survives with its magnitude reduced by λ.'));
+}
+const baseCoeffs = [2.5, -1.7, .9, -.4, .15];
+function coeffBars(id, vals, label) {
+  const node = el(id);
+  if (!node) return;
+  const max = 3;
+  node.setAttribute('role', 'img');
+  node.setAttribute('aria-label', `${label}: ${vals.map((v, i) => `w${i + 1} ${fmt(v, 2)}`).join(', ')}.`);
+  node.innerHTML = vals.map((v, i) => {
+    const pct = Math.abs(v) / max * 48, left = v >= 0 ? 50 : 50 - pct;
+    return `<div class="coeff-row"><span>w${i + 1}</span><div class="coeff-track"><div class="coeff-zero"></div>`
+      + `<div class="coeff-fill" style="left:${left}%;width:${pct}%"></div></div><strong>${fmt(v, 2)}</strong></div>`;
+  }).join('');
+}
+function pathDemo() {
+  const l = +el('pathLambda').value;
+  setText('pathLambdaLabel', fmt(l, 2));
+  const l2 = baseCoeffs.map(w => w / (1 + l));
+  const l1 = baseCoeffs.map(w => Math.sign(w) * Math.max(Math.abs(w) - l, 0));
+  coeffBars('l2Path', l2, 'L2-style shrinkage');
+  coeffBars('l1Path', l1, 'L1-style soft-thresholding');
+  const zeros = l1.filter(v => v === 0).length;
+  if (el('pathMarker')) {
+    const x = 75 + l / 2 * 490;
+    el('pathMarker').setAttribute('x1', x); el('pathMarker').setAttribute('x2', x);
+    const base = 1.6, w2 = base / (1 + l), w1 = Math.max(base - l, 0);
+    setHTML('pathFigOut', `At λ = ${fmt(l, 2)}, for an example coefficient starting at |w| = 1.6: `
+      + `L2-style magnitude ≈ <strong>${fmt(w2, 2)}</strong>; L1-style magnitude = <strong>${fmt(w1, 2)}</strong>${w1 === 0 ? ' (exactly zero)' : ''}.<br>`
+      + `In the five-coefficient panels below, L1 has eliminated <strong>${zeros} of 5</strong> coefficients while L2 has eliminated none.`);
+  }
+  describe('pathLambda', `lambda ${fmt(l, 2)}, L1 has zeroed ${zeros} of 5 coefficients, L2 none`);
+}
+function buildL1L2PathFigure() {
+  if (!el('l2PathLine')) return;
+  const base = 1.6, ptsL2 = [], ptsL1 = [];
+  for (let i = 0; i <= 100; i++) {
+    const l = 2 * i / 100, x = 75 + i / 100 * 490;
+    ptsL2.push(`${x},${270 - base / (1 + l) / 1.7 * 210}`);
+    ptsL1.push(`${x},${270 - Math.max(base - l, 0) / 1.7 * 210}`);
+  }
+  el('l2PathLine').setAttribute('points', ptsL2.join(' '));
+  el('l1PathLine').setAttribute('points', ptsL1.join(' '));
+  pathDemo();
+}
+
+const regTrainErr = l => 0.06 + 0.19 * Math.pow(l / 2, 1.25);
+const regValErr = l => 0.22 - 0.11 * l + 0.08 * l * l;
+function buildRegStrengthFigure() {
+  if (!el('regTrainLine')) return;
+  const tr = [], va = [];
+  for (let i = 0; i <= 100; i++) {
+    const l = 2 * i / 100, x = 75 + i / 100 * 490;
+    tr.push(`${x},${270 - regTrainErr(l) / 0.32 * 210}`);
+    va.push(`${x},${270 - regValErr(l) / 0.32 * 210}`);
+  }
+  el('regTrainLine').setAttribute('points', tr.join(' '));
+  el('regValLine').setAttribute('points', va.join(' '));
+  updateRegStrengthFigure();
+}
+function updateRegStrengthFigure() {
+  if (!el('regStrengthMarker')) return;
+  const l = +el('regStrengthSlider2').value;
+  setText('regStrengthLabel2', fmt(l, 2));
+  const x = 75 + l / 2 * 490, tr = regTrainErr(l), va = regValErr(l);
+  el('regStrengthMarker').setAttribute('x1', x); el('regStrengthMarker').setAttribute('x2', x);
+  el('regTrainDot').setAttribute('cx', x); el('regTrainDot').setAttribute('cy', 270 - tr / 0.32 * 210);
+  el('regValDot').setAttribute('cx', x); el('regValDot').setAttribute('cy', 270 - va / 0.32 * 210);
+  let bestL = 0, bestV = Infinity;
+  for (let i = 0; i <= 200; i++) { const t = 2 * i / 200; if (regValErr(t) < bestV) { bestV = regValErr(t); bestL = t; } }
+  const region = l < 0.45 ? 'weak-regularization region, where overfitting risk is higher'
+    : l <= 1.1 ? 'moderate region, near the best validation error'
+    : 'strong-regularization region, where the model starts to underfit';
+  setHTML('regStrengthOut', `At λ = <strong>${fmt(l, 2)}</strong>: conceptual training error ≈ <strong>${fmt(tr, 3)}</strong>, validation error ≈ <strong>${fmt(va, 3)}</strong>.<br>`
+    + `This is the ${region}. Validation error is lowest near λ ≈ ${fmt(bestL, 2)}. `
+    + `Training error only ever rises with λ, which is why it cannot be used to choose λ.`);
+  describe('regStrengthSlider2', `lambda ${fmt(l, 2)}, training error ${fmt(tr, 3)}, validation error ${fmt(va, 3)}`);
+}
+
+/* ---------------- dropout network figure ---------------- */
+function sampleDropoutNetwork() {
+  const p = +el('keepProb').value;
+  const hiddenY = [45, 90, 135, 180], inputs = [[45, 55], [45, 125], [45, 195]], output = [285, 115];
+  const kept = [];
+  let nodeMarkup = '', lineMarkup = '';
+  hiddenY.forEach((y, i) => {
+    const k = Math.random() < p;
+    kept.push(k);
+    nodeMarkup += `<circle cx="160" cy="${y}" r="18" fill="${k ? '#eef4ff' : '#f3f4f6'}" stroke="${k ? '#174ea6' : '#667085'}" stroke-width="3" ${k ? '' : 'stroke-dasharray="6 4"'}/>`
+      + `<text x="160" y="${y + 4}" text-anchor="middle" font-size="12">${k ? 'K' : 'D'}</text>`;
+    if (k) {
+      inputs.forEach(([x1, y1]) => { lineMarkup += `<line x1="${x1}" y1="${y1}" x2="160" y2="${y}" stroke="#8793a5" stroke-width="2"/>`; });
+      lineMarkup += `<line x1="160" y1="${y}" x2="${output[0]}" y2="${output[1]}" stroke="#8793a5" stroke-width="2"/>`;
+    }
+  });
+  el('dropHiddenNodes').innerHTML = nodeMarkup;
+  el('dropConnections').innerHTML = lineMarkup;
+  const n = kept.filter(Boolean).length;
+  setText('dropNetDesc', `Three input nodes connect to four hidden nodes. In this sampled mask, `
+    + kept.map((k, i) => `hidden unit ${i + 1} is ${k ? 'kept' : 'dropped'}`).join(', ')
+    + `. Connections to dropped units are removed, and the remaining ${n} units feed the output.`);
+  setHTML('dropNetOut', `This mask kept <strong>${n} of 4</strong> hidden units and dropped <strong>${4 - n} of 4</strong>. `
+    + `Keep probability is ${fmt(p, 2)}, so the expected number kept is ${fmt(p * 4, 1)}. A different training pass samples a different subnetwork from the same weights.`);
+}
+
+/* ---------------- K-fold figure ---------------- */
+function updateKFoldFigure() {
+  const K = +el('kfoldK2').value;
+  el('kfoldActive2').max = K;
+  const active = Math.max(1, Math.min(K, +el('kfoldActive2').value));
+  el('kfoldActive2').value = active;
+  setText('kfoldActiveLabel2', active);
+  const perFold = 4, total = K * perFold;
+  let errors = (el('kfoldErrs').value || '').split(',').map(x => parseFloat(x.trim())).filter(Number.isFinite);
+  const supplied = errors.length;
+  while (errors.length < K) errors.push(0.20);
+  if (errors.length > K) errors = errors.slice(0, K);
+
+  const rows = [];
+  for (let iter = 1; iter <= K; iter++) {
+    let dots = '';
+    for (let j = 0; j < total; j++) {
+      const isVal = Math.floor(j / perFold) + 1 === iter;
+      dots += `<span aria-hidden="true" class="kfold-dot${isVal ? ' validation' : ''}">${isVal ? 'V' : 'T'}</span>`;
+    }
+    rows.push(`<div class="kfold-row">
+      <div class="kfold-label" id="kfoldRowLabel${iter}">Iteration ${iter}${iter === active ? ' ← selected' : ''}</div>
+      <div class="kfold-dots" role="img" aria-label="Iteration ${iter}: fold ${iter} held out for validation, folds ${
+        Array.from({ length: K }, (_, z) => z + 1).filter(z => z !== iter).join(', ')} used for training."
+        style="grid-template-columns:repeat(${total},minmax(8px,1fr))">${dots}</div>
+    </div>`);
+  }
+  el('kfoldRows2').innerHTML = rows.join('');
+  el('kfoldBlockLabels2').style.gridTemplateColumns = `repeat(${K},1fr)`;
+  el('kfoldBlockLabels2').innerHTML = Array.from({ length: K }, (_, i) => `<div class="kfold-block-label">Fold ${i + 1}</div>`).join('');
+
+  const avg = errors.reduce((a, b) => a + b, 0) / K;
+  setHTML('kfoldFigureOut',
+    `<strong>Selected iteration ${active}</strong><br>`
+    + `Validation: <strong>Fold ${active}</strong> (${fmt(100 / K, 1)}% of development data).<br>`
+    + `Training: the other <strong>${K - 1}</strong> folds (${fmt((K - 1) / K * 100, 1)}%).<br>`
+    + `Validation error for this iteration: <strong>${fmt(errors[active - 1], 3)}</strong>.<br><br>`
+    + `Across all ${K} iterations:<span class="small-math">CV error = (${errors.map(x => fmt(x, 2)).join(' + ')}) / ${K} = <strong>${fmt(avg, 3)}</strong></span>`
+    + (supplied !== K ? `<br><strong>Note:</strong> you supplied ${supplied} error${supplied === 1 ? '' : 's'} for ${K} folds, so the list was padded with 0.20 to match K.` : '')
+    + `<br>Every example is used for training in ${K - 1} iterations and for validation in exactly 1.`);
+  describe('kfoldActive2', `iteration ${active} of ${K}, validating on fold ${active}`);
+}
+
+/* ---------------- Unit 20: design studio ---------------- */
+function designStudio() {
+  const tr = el('rsTrain').value, va = el('rsVal').value, data = el('rsData').value;
+  const feat = el('rsFeature').value, dom = el('rsDomain').value, gap = el('rsGap').value;
+  const items = [];
+  if (tr === 'poor' && va === 'poor') {
+    items.push('Primary diagnosis: underfitting, or a training and representation problem. Do not begin by increasing regularization; it would make this worse.');
+    items.push('First moves: check that the model is training at all, raise capacity, train longer, or improve features.');
+  }
+  if ((tr === 'excellent' || tr === 'good') && va === 'poor') {
+    items.push('Primary diagnosis: possible overfitting. First verify split validity, absence of leakage, and distribution match.');
+    items.push('If the gap is genuine, try moderate L2 or weight decay and early stopping.');
+    if (dom === 'image' || dom === 'audio') items.push('Add domain-valid data augmentation, which encodes an invariance you already know holds.');
+    if (data === 'small') items.push('More representative data would be especially valuable here, because the gap is driven by limited evidence.');
+    items.push('Consider dropout if hidden-layer capacity and co-adaptation are substantial.');
+  } else if (gap === 'large' && va !== 'poor') {
+    items.push('The gap is large even though validation is not poor. Confirm it is real across repeated runs before treating it.');
+  }
+  if (feat === 'sparse') items.push('L1 or Elastic Net is worth testing, because many features may be irrelevant and can be eliminated outright.');
+  if (feat === 'dense') items.push('With most features useful, prefer L2-style shrinkage over L1; eliminating coefficients would discard signal.');
+  if (gap === 'small' && (va === 'good' || va === 'excellent')) items.push('Generalization already looks healthy. Preserve the simple baseline unless a specific problem appears.');
+  if (!items.length) items.push('Evidence is mixed. Inspect learning curves, leakage, data quality, and run-to-run variability before selecting a stronger regularizer.');
+  setHTML('designOut', `<strong>Suggested reasoning</strong><ul>${items.map(x => `<li>${x}</li>`).join('')}</ul>`);
+}
+
+/* ---------------- quizzes ----------------
+   The correct answer was the first option in all 27 questions, so a
+   student choosing A every time scored full marks. Options are shuffled
+   from a fixed seed: stable across reloads, uninformative by position. */
+function seeded(s) { let x = s >>> 0 || 1; return () => (x = (x * 1664525 + 1013904223) >>> 0) / 4294967296; }
+function shuffle(list, rand) {
+  const o = list.map((v, i) => [v, i]);
+  for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
+  return o;
+}
+const cps = {
+ 1: [
+  ['Which set is used to fit the weights?', ['Training', 'Validation', 'Test'], 0, 'Only the training split drives gradient-based parameter fitting.'],
+  ['High training error together with high validation error usually indicates:', ['Underfitting', 'Overfitting', 'A perfect fit'], 0, 'Both errors high and close together means the model has not captured the structure at all.'],
+  ['High model capacity relative to small or noisy data increases the risk of:', ['Overfitting', 'Underfitting only', 'Zero variance'], 0, 'Capacity is only ever a risk relative to how much evidence the data provide.'],
+  ['K-fold cross-validation mainly helps when:', ['Validation data are limited', 'You want to tune on the test set', 'You need dropout'], 0, 'It reuses the same limited development data so every example serves as validation exactly once.'],
+  ['Model capacity means:', ['The richness of functions the model can represent', 'Only the number of classes', 'Only the number of training epochs'], 0, 'Capacity is about the function family, which parameter count only partly indicates.']
+ ],
+ 2: [
+  ['In the lecture notation, dropout p is primarily:', ['The keep probability', 'The learning rate', 'The L2 strength'], 0, 'This tutorial writes it as p_keep to remove the ambiguity.'],
+  ['2^H in dropout counts:', ['Possible keep/drop masks', 'Training examples', 'Output classes'], 0, 'Each of the H units is independently kept or dropped.'],
+  ['In inverted dropout, surviving activations are divided by:', ['p_keep', 'λ', 'The batch size'], 0, 'Dividing by p_keep preserves the expectation during training, so test time needs no rescaling.'],
+  ['Batch normalization adds which learnable parameters?', ['γ and β', 'Only λ', 'Only dropout masks'], 0, 'Normalizing alone would force every feature to mean 0 and variance 1; γ and β restore flexibility.'],
+  ['At batch-normalization test time, we typically use:', ['Running population statistics', 'A random new training batch', 'No statistics at all'], 0, 'Inference must be deterministic and must not depend on which other examples happen to be in the batch.']
+ ],
+ 3: [
+  ['Early stopping selects the model near:', ['Minimum validation error', 'Minimum training error only', 'Maximum λ'], 0, 'Training loss keeps falling, so it cannot tell you when to stop.'],
+  ['L2 tends to produce:', ['Smoothly shrunken weights', 'Many exact zeros', 'Random subnetworks'], 0, 'L2 shrinks toward zero without usually reaching it exactly.'],
+  ['L1 tends to encourage:', ['Sparsity', 'Larger weights', 'Batch-statistic noise'], 0, 'The corner of the absolute value at zero is what produces exact zeros.'],
+  ['Elastic Net combines:', ['L1 and L2', 'Dropout and batch normalization', 'The training and test sets'], 0, 'It applies both the sparsity pressure and the smooth shrinkage.'],
+  ['Strong regularization can cause:', ['Underfitting', 'Guaranteed better generalization', 'Data leakage'], 0, 'Past a point, reducing effective capacity costs more in bias than it saves in variance.']
+ ]
+};
+const cpOrder = {};
+function renderCheckpoints() {
+  [1, 2, 3].forEach(k => {
+    const host = el(`cp${k}Questions`);
+    if (!host) return;
+    const rand = seeded(700 + k);
+    cpOrder[k] = [];
+    host.innerHTML = cps[k].map((q, i) => {
+      const sh = shuffle(q[1], rand);
+      cpOrder[k][i] = sh.findIndex(([, orig]) => orig === q[2]);
+      return `<div class="card"><fieldset><legend>${i + 1}. ${esc(q[0])}</legend>`
+        + sh.map(([o], j) => `<label class="quizopt"><input type="radio" name="cp${k}q${i}" value="${j}"> ${esc(o)}</label>`).join('')
+        + `</fieldset><div class="small" id="cp${k}f${i}"></div></div>`;
+    }).join('');
+    cps[k].forEach((_, i) => {
+      const saved = get(`cp${k}q${i}`);
+      if (saved === null) return;
+      const r = document.querySelector(`input[name="cp${k}q${i}"][value="${saved}"]`);
+      if (r) r.checked = true;
+    });
+    if (get(`cp${k}graded`) === '1') gradeCheckpoint(k);
+  });
+}
+function gradeCheckpoint(k) {
+  let s = 0, answered = 0;
+  cps[k].forEach((q, i) => {
+    const x = document.querySelector(`input[name="cp${k}q${i}"]:checked`), fb = el(`cp${k}f${i}`);
+    if (x) { answered++; put(`cp${k}q${i}`, x.value); }
+    const ok = x && +x.value === cpOrder[k][i];
+    if (ok) s++;
+    fb.textContent = (x ? (ok ? 'Correct. ' : 'Review: ') : 'Not answered. ') + q[3];
+    fb.className = 'feedback ' + (ok ? 'good' : 'bad');
+  });
+  put(`cp${k}graded`, '1');
+  setHTML(`cp${k}Result`, `Score: <strong>${s}/5</strong>${answered < 5 ? ` (${5 - answered} unanswered)` : ''}. `
+    + (s >= 4 ? 'Ready to continue.' : 'Review the related units before moving on.'));
+}
+
+const mastery = [
+ ['Training error is measured on:', ['The data used to fit the model', 'Only future data', 'Only test data'], 0, 'That is exactly why it can be optimistic.'],
+ ['Overfitting is most closely associated with:', ['High variance', 'High bias only', 'No model capacity'], 0, 'Predictions swing with the particular training sample.'],
+ ['A high-capacity model can generalize well when:', ['The data are large and representative enough', 'Training loss reaches zero', 'No validation set is used'], 0, 'Capacity is only a problem relative to the evidence available.'],
+ ['Regularization primarily aims to improve:', ['Generalization', 'The parameter count', 'The input file size'], 0, 'It trades a little training fit for better performance on new data.'],
+ ['Dropout discourages:', ['Fragile co-adaptation between units', 'All nonlinearities', 'The use of hidden units'], 0, 'A unit cannot depend on specific collaborators always being present.'],
+ ['Batch normalization normalizes using mini-batch:', ['Mean and variance', 'Labels', 'Learning rate'], 0, 'Per feature dimension, across the examples in the batch.'],
+ ['Early stopping monitors:', ['Validation behaviour', 'Parameter count', 'Test accuracy every epoch'], 0, 'Watching the test set every epoch would turn it into a validation set.'],
+ ['The L2 penalty is based on:', ['Squared weight magnitude', 'Absolute value', 'Random masks'], 0, 'Its gradient is λw, which is what produces the shrink factor.'],
+ ['L1 can produce exact zeros because of:', ['The corner of the absolute value at zero', 'Softmax', 'Batch size'], 0, 'Soft-thresholding subtracts λ from the magnitude and clips at zero.'],
+ ['Elastic Net uses:', ['L1 plus L2', 'Batch normalization plus dropout', 'Training plus test loss'], 0, 'Sparsity pressure together with smooth shrinkage.'],
+ ['If training and validation are both poor, stronger regularization is:', ['Usually not the first remedy', 'Always required', 'Guaranteed to help'], 0, 'That pattern is underfitting; more constraint makes it worse.'],
+ ['Should the test set influence hyperparameter choice?', ['No', 'Yes, every epoch', 'Only for dropout'], 0, 'Once it influences a choice, it no longer estimates performance on untouched data.']
+];
+const mqOrder = [];
+function renderMastery() {
+  const host = el('masteryQuestions');
+  if (!host) return;
+  const rand = seeded(1337);
+  host.innerHTML = mastery.map((q, i) => {
+    const sh = shuffle(q[1], rand);
+    mqOrder[i] = sh.findIndex(([, orig]) => orig === q[2]);
+    return `<div class="card"><fieldset><legend><h3>${i + 1}. ${esc(q[0])}</h3></legend>`
+      + sh.map(([o], j) => `<label class="quizopt"><input type="radio" name="mq${i}" value="${j}"> ${esc(o)}</label>`).join('')
+      + `</fieldset><button type="button" onclick="checkMaster(${i})">Check answer</button>`
+      + `<div aria-live="polite" class="feedback" id="mf${i}"></div></div>`;
+  }).join('');
+  mastery.forEach((_, i) => {
+    const saved = get('mq-choice-' + i);
+    if (saved === null) return;
+    const r = document.querySelector(`input[name="mq${i}"][value="${saved}"]`);
+    if (r) r.checked = true;
+    checkMaster(i);
+  });
+}
+function checkMaster(i) {
+  const x = document.querySelector(`input[name="mq${i}"]:checked`), fb = el(`mf${i}`);
+  if (!x) { fb.textContent = 'Choose an answer first.'; fb.className = 'feedback bad'; return; }
+  const ok = +x.value === mqOrder[i];
+  put('master-' + i, ok ? '1' : '0');
+  put('mq-choice-' + i, x.value);
+  fb.textContent = (ok ? 'Correct. ' : 'Not yet. ') + mastery[i][3];
+  fb.className = 'feedback ' + (ok ? 'good' : 'bad');
+  updateMastery();
+}
+function updateMastery() {
+  let s = 0;
+  for (let i = 0; i < mastery.length; i++) if (get('master-' + i) === '1') s++;
+  setText('masteryScore', `${s} / ${mastery.length}`);
+}
+
+/* ---------------- progress, text size, printing ---------------- */
+function updateProgress() {
+  const bs = [...document.querySelectorAll('.completeBox')];
+  let c = 0;
+  bs.forEach(b => { const done = get('unit-' + b.dataset.id) === '1'; b.checked = done; if (done) c++; });
+  const p = bs.length ? Math.round(c / bs.length * 100) : 0;
+  el('progressBar').style.width = p + '%';
+  setText('progressText', `${c} of ${bs.length} units complete (${p}%)`);
+  const meter = el('progressMeter');
+  if (meter) { meter.setAttribute('aria-valuenow', p); meter.setAttribute('aria-valuetext', `${c} of ${bs.length} units complete`); }
+}
+document.querySelectorAll('.completeBox').forEach(b =>
+  b.addEventListener('change', () => { put('unit-' + b.dataset.id, b.checked ? '1' : '0'); updateProgress(); }));
+
+function applyFont(pct) { document.documentElement.style.setProperty('--font', pct + '%'); put('font', String(pct)); }
+const currentFont = () => parseFloat(get('font')) || 100;
+el('fontUp').addEventListener('click', () => applyFont(Math.min(140, currentFont() + 10)));
+el('fontDown').addEventListener('click', () => applyFont(Math.max(85, currentFont() - 10)));
+el('expandAll').addEventListener('click', () => document.querySelectorAll('main details').forEach(d => { d.open = true; }));
+el('collapseAll').addEventListener('click', () => document.querySelectorAll('main details').forEach(d => { d.open = false; }));
+el('resetProgress').addEventListener('click', () => {
+  if (!confirm('Reset unit progress, checkpoint answers and mastery answers stored in this browser?')) return;
+  try {
+    const doomed = [];
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(STORE)) doomed.push(k); }
+    doomed.forEach(k => localStorage.removeItem(k));
+  } catch (e) {}
+  document.querySelectorAll('.quizopt input[type="radio"]').forEach(r => { r.checked = false; });
+  document.querySelectorAll('.feedback, [id^="cp1f"], [id^="cp2f"], [id^="cp3f"]').forEach(f => { f.textContent = ''; f.className = f.className.replace(/\b(good|bad)\b/g, ''); });
+  [1, 2, 3].forEach(k => setHTML(`cp${k}Result`, ''));
+  updateProgress(); updateMastery();
+});
+
+let reopened = [];
+window.addEventListener('beforeprint', () => {
+  reopened = [];
+  document.querySelectorAll('details').forEach(d => { if (!d.open) { d.open = true; reopened.push(d); } });
+});
+window.addEventListener('afterprint', () => { reopened.forEach(d => { d.open = false; }); reopened = []; });
+
+/* ---------------- start-up ---------------- */
+applyFont(currentFont());
+try {
+  if (window.matchMedia && window.matchMedia('(max-width:900px)').matches) {
+    const nl = document.querySelector('nav details');
+    if (nl) nl.removeAttribute('open');
+  }
+} catch (e) {}
+splitDemo(); kfoldDemo(); genGapDemo(); biasVarDemo(); capacityCount(); capacityDataDemo();
+regObjDemo(); dropoutLabel(); sampleDropout(); dropScaleDemo(); bnDemo(); batchNoiseDemo();
+buildEarly(); buildEarlyLineFigure(); l2UpdateDemo(); l1SoftDemo(); buildL1L2PathFigure();
+designStudio(); renderCheckpoints(); renderMastery(); updateProgress(); updateMastery();
+buildBiasVarianceFigure(); sampleDropoutNetwork(); bnPipeReset();
+updateKFoldFigure(); updateInvDropout(); updateBNVisual(); buildRegStrengthFigure();
+
+window.REG = { bvBias2, bvVar, bvGen, bvBestCapacity, trLoss, vaLoss, bestEpoch, cps, mastery, cpOrder, mqOrder, get, put };
+</script>
+</body>
+</html>

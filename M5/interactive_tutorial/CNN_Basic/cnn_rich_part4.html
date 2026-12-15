@@ -1,0 +1,396 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Convolutional Neural Networks — Part 4: Receptive Fields, Pooling and the Complete CNN</title><style>
+:root{
+ --bg:#f6f8fb;--surface:#fff;--text:#172033;--muted:#556176;--line:#cbd5e1;
+ --accent:#174ea6;--green:#0b6b4b;--red:#a61b1b;--purple:#65419a;--amber:#7a4308;
+ --blueSoft:#eef4ff;--greenSoft:#eefaf5;--purpleSoft:#faf7ff;--amberSoft:#fff7e8;--redSoft:#fff2f2;
+ --focus:#ffbf47;--header1:#123a75;--header2:#175a9b;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;line-height:1.62}
+button,input,select,textarea{font:inherit}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{
+ outline:3px solid #0b3d91;outline-offset:2px;box-shadow:0 0 0 5px var(--focus)
+}
+.skip{position:absolute;left:-9999px;top:0;background:#fff;padding:.7rem 1rem;z-index:999}
+.skip:focus{left:1rem;top:1rem}
+header{background:linear-gradient(135deg,var(--header1),var(--header2));color:#fff;padding:2.15rem max(1rem,calc((100vw - 1240px)/2))}
+header h1{margin:.12rem 0 .55rem;font-size:clamp(2rem,4vw,3.15rem);line-height:1.08}
+header .lead{max-width:1030px;font-size:1.04rem;margin:.25rem 0}
+.eyebrow{font-size:.82rem;text-transform:uppercase;letter-spacing:.1em;font-weight:700;opacity:.9}
+.series{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:1rem}
+.series a,.series span{border:1px solid rgba(255,255,255,.48);border-radius:999px;padding:.28rem .65rem;color:#fff;text-decoration:none;background:rgba(255,255,255,.08);font-size:.88rem}
+.series .current{background:#fff;color:var(--header1);font-weight:700}
+nav{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.97);border-bottom:1px solid var(--line)}
+nav .inner{max-width:1240px;margin:auto;padding:.58rem 1rem;display:flex;gap:.32rem;overflow-x:auto}
+nav a{white-space:nowrap;text-decoration:none;color:#17345e;font-weight:700;font-size:.86rem;padding:.42rem .63rem;border-radius:8px}
+nav a:hover{background:var(--blueSoft)}
+main{max-width:1240px;margin:auto;padding:1.2rem}
+.panel,.card,.activity,.quiz{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:clamp(1rem,2.2vw,1.6rem);margin:1rem 0;box-shadow:0 4px 16px rgba(23,32,51,.06)}
+.card h2,.panel h2,.activity h2{font-size:clamp(1.45rem,3vw,2.05rem);margin:.2rem 0 .75rem}
+h3{margin:1.25rem 0 .45rem}
+h4{margin:.75rem 0 .35rem}
+p{margin:.5rem 0 .88rem}
+ul,ol{padding-left:1.35rem}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem}
+@media(max-width:900px){.grid2,.grid3,.grid4{grid-template-columns:1fr}}
+.pill,.slidebadge{display:inline-block;border:1px solid #b9c5d5;border-radius:999px;padding:.14rem .48rem;background:#f8fafc;font-size:.78rem;font-weight:700;color:#17345e;margin-right:.28rem}
+.slidebadge{background:var(--blueSoft);border-color:#b4c9ea}
+.notice,.key,.purple,.danger{padding:.82rem .95rem;border-radius:10px;margin:.75rem 0}
+.notice{border-left:5px solid var(--amber);background:var(--amberSoft)}
+.key{border-left:5px solid var(--green);background:var(--greenSoft)}
+.purple{border-left:5px solid var(--purple);background:var(--purpleSoft)}
+.danger{border-left:5px solid var(--red);background:var(--redSoft)}
+.guidance{padding:.65rem .8rem;background:var(--blueSoft);border-left:4px solid var(--accent);border-radius:8px;margin:.65rem 0}
+.eq{overflow:auto;background:#f8fafc;border:1px solid var(--line);border-left:5px solid var(--accent);padding:.9rem 1rem;border-radius:10px;font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:.93rem;line-height:1.58;white-space:pre-wrap}
+code{background:#eef2f7;padding:.08rem .3rem;border-radius:5px}
+.metric{border:1px solid var(--line);border-radius:10px;padding:.72rem;background:#fbfdff}
+.metric strong,.metric b{display:block;font-size:1.28rem;color:var(--header1)}
+.small{font-size:.9rem;color:var(--muted)}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem}
+@media(max-width:800px){.kpi{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;margin:.8rem 0}
+th,td{border:1px solid var(--line);padding:.65rem;text-align:left;vertical-align:top}
+th{background:#f2f6fb}
+button,.btn{border:1px solid #9fb2cf;border-radius:9px;padding:.55rem .78rem;background:#fff;color:#17345e;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+button.primary,.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+button:hover,.btn:hover{background:#eef4ff}
+button.primary:hover,.btn.primary:hover{background:#123f87}
+.controls{display:flex;flex-wrap:wrap;align-items:end;gap:.68rem;margin:.75rem 0}
+.control{display:flex;flex-direction:column;gap:.22rem}
+label{font-weight:700;font-size:.91rem}
+select,input[type=number],input[type=text],textarea{padding:.5rem;border:1px solid #657084;border-radius:8px;background:#fff;color:var(--text)}
+input[type=range]{min-width:150px}
+.diagram{background:#fbfdff;border:1px solid var(--line);border-radius:12px;padding:.9rem;overflow:auto}
+svg{max-width:100%;height:auto}
+.matrix{display:grid;gap:3px;width:max-content;background:#cbd5e1;padding:3px;border-radius:7px}
+.cell{display:flex;align-items:center;justify-content:center;width:42px;height:42px;background:#fff;border-radius:3px;font-variant-numeric:tabular-nums;font-size:.88rem}
+.cell.patch{background:#fff3bf;border:2px solid var(--amber)}
+.cell.outsel{background:#dff4eb;border:2px solid var(--green);font-weight:700}
+.cell.pad{background:#edf1f6;color:#6b7280}
+.cell.kpos{background:#eef4ff;border:2px solid var(--accent)}
+.matrix.compact .cell{width:34px;height:34px;font-size:.8rem}
+.vizrow{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.arrow{font-size:1.9rem;font-weight:700;color:var(--muted)}
+details{border:1px solid var(--line);border-radius:10px;padding:.63rem .8rem;margin:.65rem 0;background:#fff}
+summary{font-weight:700;cursor:pointer}
+.quiz{background:#fbfdff}
+.answer{display:none;border-top:1px solid var(--line);margin-top:.65rem;padding-top:.65rem}
+.answer.show{display:block}
+.step{display:grid;grid-template-columns:36px 1fr;gap:.72rem;margin:.8rem 0}
+.stepnum{width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.progressbar{height:12px;background:#dbe4f2;border-radius:99px;overflow:hidden}
+.progressbar>div{height:100%;background:var(--accent);width:0}
+.rf-stage{display:flex;gap:.35rem;align-items:flex-end;flex-wrap:wrap}
+.rfbox{border:2px solid var(--accent);background:var(--blueSoft);padding:.5rem .65rem;border-radius:8px;text-align:center}
+.heat{display:grid;gap:2px;width:max-content;padding:3px;background:#cbd5e1;border-radius:8px}
+.heat div{width:30px;height:30px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:.68rem}
+.legend{display:flex;gap:.75rem;flex-wrap:wrap;font-size:.88rem;color:var(--muted)}
+.swatch{width:13px;height:13px;display:inline-block;border-radius:2px;vertical-align:-2px;margin-right:.3rem}
+.callout-title{font-size:.84rem;text-transform:uppercase;letter-spacing:.05em;font-weight:700;color:var(--muted)}
+footer{padding:2rem 1rem 3rem;text-align:center;color:var(--muted)}
+@media print{nav,.series,.controls,.reveal,.no-print{display:none!important}body{background:#fff}main{max-width:none;padding:0}.panel,.card,.activity,.quiz{box-shadow:none;break-inside:avoid}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<header><div class="eyebrow">Deep Learning • Convolutional Neural Networks • Interactive Tutorial</div>
+<h1>Convolutional Neural Networks — Part 4: Receptive Fields, Pooling and the Complete CNN</h1><p class="lead">Finish the lecture from the neuron viewpoint through pooling, fully connected output, receptive-field growth, architecture tracing, classical CNN patterns, and integrated mastery questions.</p><div class="series"><a href="cnn_rich_part1.html">Part 1</a><a href="cnn_rich_part2.html">Part 2</a><a href="cnn_rich_part3.html">Part 3</a><span class="current">Part 4</span></div></header>
+<nav><div class="inner"><a href="#map">Roadmap</a><a href="#neuron">Neuron view</a><a href="#rf">Receptive field</a><a href="#pool">Pooling</a><a href="#fc">FC layer</a><a href="#trace">Architecture tracer</a><a href="#trends">Summary & trends</a><a href="#mastery">Mastery</a></div></nav>
+<main id="main">
+<section id="map" class="panel">
+ <span class="pill">Part 4</span><span class="slidebadge">Lecture slides 47–63</span>
+ <h2>The neuron view, pooling, fully connected output, and the complete CNN</h2>
+ <p>The final third of the deck returns to the neuron interpretation, then introduces pooling and the final fully connected stage. It closes with the classical ConvNet pattern, architecture trends, and links for demos/applications.</p>
+</section>
+
+<section id="neuron" class="card">
+ <span class="slidebadge">Slides 47–51</span>
+ <h2>1. The “brain/neuron view”: local connectivity + shared parameters</h2>
+ <p>The lecture makes an important conceptual bridge: a convolutional activation is “just a neuron with local connectivity.” For a 32×32×3 input and 5×5×3 filter, each neuron sees one local 5×5 receptive field across all three channels.</p>
+ <div class="grid2">
+  <div>
+   <h3>Activation-map view</h3>
+   <div class="eq">One filter, valid 5×5 on 32×32:
+28×28 neuron outputs
+
+Each neuron:
+• sees a 5×5×3 local region
+• uses the SAME 5×5×3 weights
+• has a different spatial input patch</div>
+  </div>
+  <div>
+   <h3>Many-filter view</h3>
+   <div class="eq">Five filters:
+28×28×5 output grid
+
+At one (i,j) location:
+5 different neurons inspect the same input region,
+but each neuron uses a different filter.</div>
+  </div>
+ </div>
+
+ <h3>Interactive local-vs-global connectivity</h3>
+ <h3>Static diagram: shared weights across an activation map</h3>
+ <div class="diagram">
+ <h3>Static diagram: from feature tensor to class scores</h3>
+ <div class="diagram">
+  <svg viewBox="0 0 1000 260" role="img" aria-label="Flatten feature tensor then feed fully connected layer">
+   <g font-family="Arial">
+    <rect x="40" y="55" width="180" height="135" rx="12" fill="#eef4ff" stroke="#174ea6" stroke-width="3"/>
+    <rect x="57" y="40" width="180" height="135" rx="12" fill="#eefaf5" stroke="#0b6b4b" stroke-width="3"/>
+    <rect x="74" y="25" width="180" height="135" rx="12" fill="#faf7ff" stroke="#65419a" stroke-width="3"/>
+    <text x="150" y="225" text-anchor="middle" font-size="18" font-weight="700">final feature tensor</text>
+    <text x="315" y="120" text-anchor="middle" font-size="38" fill="#556176">→</text>
+    <rect x="375" y="95" width="200" height="45" rx="10" fill="#fff7e8" stroke="#7a4308" stroke-width="3"/>
+    <text x="475" y="123" text-anchor="middle" font-size="17" font-weight="700">flattened feature vector</text>
+    <text x="645" y="120" text-anchor="middle" font-size="38" fill="#556176">→</text>
+    <circle cx="760" cy="118" r="24" fill="#fff2f2" stroke="#a61b1b" stroke-width="3"/>
+    <circle cx="815" cy="118" r="24" fill="#fff2f2" stroke="#a61b1b" stroke-width="3"/>
+    <circle cx="870" cy="118" r="24" fill="#fff2f2" stroke="#a61b1b" stroke-width="3"/>
+    <text x="815" y="225" text-anchor="middle" font-size="18" font-weight="700">class logits / scores</text>
+   </g>
+  </svg>
+ </div>
+
+  <svg viewBox="0 0 1000 290" role="img" aria-label="Each position uses the same filter weights">
+   <g font-family="Arial">
+    <rect x="40" y="55" width="220" height="170" rx="12" fill="#eef4ff" stroke="#174ea6" stroke-width="3"/>
+    <rect x="75" y="90" width="55" height="55" rx="8" fill="#fff7e8" stroke="#7a4308" stroke-width="3"/>
+    <rect x="150" y="120" width="55" height="55" rx="8" fill="#fff7e8" stroke="#7a4308" stroke-width="3"/>
+    <text x="150" y="250" text-anchor="middle" font-size="18" font-weight="700">same filter visits many locations</text>
+    <text x="335" y="140" text-anchor="middle" font-size="40" fill="#556176">→</text>
+    <rect x="430" y="60" width="170" height="160" rx="12" fill="#eefaf5" stroke="#0b6b4b" stroke-width="3"/>
+    <g fill="#0b6b4b">
+      <circle cx="470" cy="100" r="10"/><circle cx="520" cy="100" r="10"/><circle cx="570" cy="100" r="10"/>
+      <circle cx="470" cy="150" r="10"/><circle cx="520" cy="150" r="10"/><circle cx="570" cy="150" r="10"/>
+      <circle cx="470" cy="200" r="10"/><circle cx="520" cy="200" r="10"/><circle cx="570" cy="200" r="10"/>
+    </g>
+    <text x="515" y="250" text-anchor="middle" font-size="18" font-weight="700">one shared-weight map</text>
+    <rect x="690" y="60" width="255" height="160" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3"/>
+    <text x="817" y="102" text-anchor="middle" font-size="20" font-weight="700">Parameter sharing means</text>
+    <text x="817" y="132" text-anchor="middle" font-size="17">all circles in the map use</text>
+    <text x="817" y="158" text-anchor="middle" font-size="17">exactly the same weights & bias</text>
+    <text x="817" y="184" text-anchor="middle" font-size="17">but different local input patches</text>
+   </g>
+  </svg>
+ </div>
+
+ <div class="controls">
+  <div class="control"><label for="connMode">Neuron type</label><select id="connMode"><option value="conv">Convolutional neuron</option><option value="fc">Fully connected neuron</option></select></div>
+  <div class="control"><label for="connR">Conv patch row</label><input id="connR" type="range" min="0" max="4" value="1"></div>
+  <div class="control"><label for="connC">Conv patch col</label><input id="connC" type="range" min="0" max="4" value="2"></div>
+ </div>
+ <div class="vizrow"><div><div id="connGrid" class="matrix compact"></div></div><div class="metric"><span class="small">Inputs seen by neuron</span><b id="connCount"></b><span id="connText"></span></div></div>
+</section>
+
+<section id="rf" class="activity">
+ <span class="slidebadge">Slides 49–50 + D2L receptive-field enrichment</span>
+ <h2>2. Receptive field grows as layers are stacked</h2>
+ <p>The slide directly names the local 5×5 region as the neuron’s receptive field. In deeper networks, a later unit depends on neighborhoods of earlier units, so its receptive field in the original image grows.</p>
+ <div class="eq">Start: receptive field r₀ = 1, jump j₀ = 1
+ <h3>Static diagram: receptive field growth across layers</h3>
+ <div class="diagram">
+  <svg viewBox="0 0 980 260" role="img" aria-label="Receptive field grows across stacked layers">
+   <g font-family="Arial" text-anchor="middle">
+    <rect x="45" y="65" width="170" height="105" rx="12" fill="#eef4ff" stroke="#174ea6" stroke-width="3"/>
+    <text x="130" y="100" font-size="18" font-weight="700">Layer 1 unit</text>
+    <text x="130" y="130" font-size="16">looks at 3×3</text>
+    <rect x="285" y="65" width="170" height="105" rx="12" fill="#eefaf5" stroke="#0b6b4b" stroke-width="3"/>
+    <text x="370" y="100" font-size="18" font-weight="700">Layer 2 unit</text>
+    <text x="370" y="130" font-size="16">depends on 5×5</text>
+    <rect x="525" y="65" width="170" height="105" rx="12" fill="#faf7ff" stroke="#65419a" stroke-width="3"/>
+    <text x="610" y="100" font-size="18" font-weight="700">Layer 3 unit</text>
+    <text x="610" y="130" font-size="16">depends on 7×7</text>
+    <rect x="765" y="65" width="170" height="105" rx="12" fill="#fff7e8" stroke="#7a4308" stroke-width="3"/>
+    <text x="850" y="100" font-size="18" font-weight="700">Deeper unit</text>
+    <text x="850" y="130" font-size="16">sees larger context</text>
+    <g fill="#556176" font-size="30"><text x="250" y="125">→</text><text x="490" y="125">→</text><text x="730" y="125">→</text></g>
+   </g>
+  </svg>
+ </div>
+
+
+For layer ℓ with kernel kℓ and stride sℓ:
+rℓ = rℓ₋₁ + (kℓ − 1)jℓ₋₁
+jℓ = jℓ₋₁ sℓ</div>
+ <div class="controls"><button id="rfConv" class="primary">Add 3×3 conv, s=1</button><button id="rfPool">Add 2×2, s=2</button><button id="rfReset">Reset</button></div>
+ <div id="rfFlow" class="rf-stage"></div>
+ <div class="kpi"><div class="metric"><span class="small">Receptive field</span><b id="rfSize"></b></div><div class="metric"><span class="small">Jump</span><b id="rfJump"></b></div><div class="metric"><span class="small">Meaning</span><b id="rfMeaning"></b></div></div>
+</section>
+
+<section id="pool" class="activity">
+ <span class="slidebadge">Slides 52–56</span>
+ <h2>3. Pooling: make feature maps smaller and more manageable</h2>
+ <p>The lecture’s pooling layer operates on each activation map independently. For example, a 224×224×64 representation may become 112×112×64. Spatial size decreases; depth stays 64.</p>
+ <div class="eq">Pooling input: W₁ × H₁ × D₁
+Window size: F
+Stride: S
+
+W₂ = floor((W₁ − F)/S) + 1
+H₂ = floor((H₁ − F)/S) + 1
+D₂ = D₁
+
+Trainable parameters = 0</div>
+ <div class="grid2">
+  <div><h3>Max pooling</h3><p>Return the maximum value from each pooling window. It keeps the strongest local activation.</p></div>
+  <div><h3>Average pooling</h3><p>Return the average value from each pooling window. It summarizes local activity.</p></div>
+ </div>
+ <h3>Interactive lecture example</h3>
+ <h3>Static diagram: pooling acts independently on each channel</h3>
+ <div class="diagram">
+  <svg viewBox="0 0 980 280" role="img" aria-label="Pooling reduces width and height but preserves depth">
+   <g font-family="Arial">
+    <rect x="35" y="65" width="175" height="135" rx="12" fill="#eef4ff" stroke="#174ea6" stroke-width="3"/>
+    <rect x="53" y="50" width="175" height="135" rx="12" fill="#eefaf5" stroke="#0b6b4b" stroke-width="3"/>
+    <rect x="71" y="35" width="175" height="135" rx="12" fill="#faf7ff" stroke="#65419a" stroke-width="3"/>
+    <text x="145" y="240" text-anchor="middle" font-size="18" font-weight="700">224×224×64</text>
+    <text x="330" y="125" text-anchor="middle" font-size="40" fill="#556176">POOL</text>
+    <rect x="470" y="85" width="120" height="95" rx="12" fill="#eef4ff" stroke="#174ea6" stroke-width="3"/>
+    <rect x="484" y="71" width="120" height="95" rx="12" fill="#eefaf5" stroke="#0b6b4b" stroke-width="3"/>
+    <rect x="498" y="57" width="120" height="95" rx="12" fill="#faf7ff" stroke="#65419a" stroke-width="3"/>
+    <text x="545" y="240" text-anchor="middle" font-size="18" font-weight="700">112×112×64</text>
+    <rect x="690" y="55" width="240" height="140" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3"/>
+    <text x="810" y="94" text-anchor="middle" font-size="18" font-weight="700">Key effect</text>
+    <text x="810" y="122" text-anchor="middle" font-size="17">width and height shrink</text>
+    <text x="810" y="148" text-anchor="middle" font-size="17">depth stays the same</text>
+    <text x="810" y="174" text-anchor="middle" font-size="17">no trainable parameters</text>
+   </g>
+  </svg>
+ </div>
+
+ <p>The deck uses the 4×4 slice below and a 2×2, stride-2 max pool to obtain [[6,8],[3,4]]. Toggle between max and average pooling.</p>
+ <div class="controls"><div class="control"><label for="poolMode">Pool operation</label><select id="poolMode"><option value="max">Max</option><option value="avg">Average</option></select></div></div>
+ <div class="vizrow"><div><h4>Input depth slice</h4><div id="poolIn" class="matrix"></div></div><div class="arrow">→</div><div><h4>Output</h4><div id="poolOut" class="matrix"></div></div></div>
+ <div id="poolCalc" class="eq"></div>
+ <div class="notice"><strong>Common settings in the slides:</strong> F=2,S=2 and F=3,S=2. The slides also note that zero-padding is not commonly used for classical pooling layers.</div>
+</section>
+
+<section id="fc" class="card">
+ <span class="slidebadge">Slide 57</span>
+ <h2>4. Fully connected layer at the end of the classical CNN</h2>
+ <p>The lecture returns to ordinary neural-network connectivity: FC neurons connect to the entire preceding input volume. By this point, however, convolution and pooling have transformed the raw image into learned features.</p>
+ <div class="diagram">
+  <svg viewBox="0 0 1060 250" role="img" aria-label="Classical CNN pipeline">
+   <g font-family="Arial" text-anchor="middle">
+    <rect x="15" y="65" width="125" height="90" rx="12" fill="#eef4ff" stroke="#174ea6" stroke-width="3"/><text x="77" y="105" font-size="19" font-weight="700">Image</text><text x="77" y="130" font-size="14">pixels</text>
+    <rect x="180" y="65" width="145" height="90" rx="12" fill="#eefaf5" stroke="#0b6b4b" stroke-width="3"/><text x="252" y="102" font-size="18" font-weight="700">CONV + ReLU</text><text x="252" y="130" font-size="14">feature maps</text>
+    <rect x="365" y="65" width="125" height="90" rx="12" fill="#fff7e8" stroke="#7a4308" stroke-width="3"/><text x="427" y="105" font-size="19" font-weight="700">POOL</text><text x="427" y="130" font-size="14">downsample</text>
+    <rect x="530" y="65" width="155" height="90" rx="12" fill="#faf7ff" stroke="#65419a" stroke-width="3"/><text x="607" y="102" font-size="18" font-weight="700">More blocks</text><text x="607" y="130" font-size="14">larger context</text>
+    <rect x="725" y="65" width="125" height="90" rx="12" fill="#eef4ff" stroke="#174ea6" stroke-width="3"/><text x="787" y="105" font-size="19" font-weight="700">FC</text><text x="787" y="130" font-size="14">global mixing</text>
+    <rect x="890" y="65" width="145" height="90" rx="12" fill="#fff2f2" stroke="#a61b1b" stroke-width="3"/><text x="962" y="102" font-size="18" font-weight="700">Class scores</text><text x="962" y="130" font-size="14">car, truck, ...</text>
+    <g fill="#556176" font-size="28"><text x="160" y="120">→</text><text x="345" y="120">→</text><text x="510" y="120">→</text><text x="705" y="120">→</text><text x="870" y="120">→</text></g>
+   </g>
+  </svg>
+ </div>
+</section>
+
+<section id="trace" class="activity">
+ <span class="slidebadge">Slides 52, 57, 59</span>
+ <h2>5. Interactive CNN architecture tracer</h2>
+ <p>Use the classical pattern from the lecture—CONV, ReLU, POOL, then FC—to track spatial size, depth, and trainable parameters.</p>
+ <div class="controls">
+  <div class="control"><label for="traceInput">Input</label><select id="traceInput"><option value="32,32,3">32×32×3</option><option value="64,64,3">64×64×3</option><option value="28,28,1">28×28×1</option></select></div>
+  <div class="control"><label for="tracePad">3×3 conv padding</label><select id="tracePad"><option value="1" selected>same (P=1)</option><option value="0">valid (P=0)</option></select></div>
+ </div>
+ <div id="traceTable"></div>
+</section>
+
+<section id="trends" class="card">
+ <span class="slidebadge">Slides 58–63</span>
+ <h2>6. What the lecture’s final summary is telling you</h2>
+ <p>The deck summarizes a classical architecture as repeated convolution/activation blocks, optional pooling, then a small number of fully connected layers and softmax. It also explicitly notes two architectural trends: smaller filters with deeper networks, and reducing/removing POOL/FC stages in favor of more convolutional processing.</p>
+ <div class="eq">Classical template from the slide:
+[(CONV–RELU)×N – POOL?]×M – (FC–RELU)×K – SOFTMAX</div>
+ <div class="grid3">
+  <div class="metric"><strong>Trend 1</strong>smaller filters, deeper architectures</div>
+  <div class="metric"><strong>Trend 2</strong>less dependence on large FC stages</div>
+  <div class="metric"><strong>Trend 3</strong>modern architectures challenge the old template</div>
+ </div>
+ <h3>Lecture resources</h3>
+ <ul>
+  <li>ConvNetJS CIFAR-10 training demo (slide 58)</li>
+  <li>CNN Explainer (slide 61)</li>
+  <li>Different types of convolutions and CNN application links (slides 62–63)</li>
+ </ul>
+ <div class="guidance"><strong>For this foundations tutorial:</strong> these links are best used after students can already predict shapes, parameter counts, and local computations. The separate case-study tutorial can then focus on an actual architecture and training workflow.</div>
+</section>
+
+<section id="mastery" class="card">
+ <h2>7. Mastery check: integrate the whole lecture</h2>
+ <div class="quiz"><strong>Q1.</strong> Explain in one chain why CNNs need fewer parameters than an equally wide dense image layer.
+  <button class="reveal">Show answer</button><div class="answer">A convolutional neuron connects only to a local K×K×C patch, and the same K×K×C weights are shared across all spatial positions. A dense neuron instead has a separate weight for every input value.</div></div>
+ <div class="quiz"><strong>Q2.</strong> What happens to width, height, and depth under a 2×2 max pool with stride 2?
+  <button class="reveal">Show answer</button><div class="answer">Width and height are approximately halved (exactly halved for even dimensions under the usual valid setup). Depth stays unchanged because pooling acts independently on each activation map.</div></div>
+ <div class="quiz"><strong>Q3.</strong> Why does deeper processing increase the effective receptive field?
+  <button class="reveal">Show answer</button><div class="answer">Each deeper unit depends on a neighborhood of previous-layer units, and each of those already depends on a neighborhood in the layer before. These dependencies compose, so the region of the original image that can influence one unit grows with depth.</div></div>
+ <div class="quiz"><strong>Q4.</strong> Distinguish trainable parameters from MACs in a convolution.
+  <button class="reveal">Show answer</button><div class="answer">Parameters count the learned kernel weights/biases and do not scale with image width/height. MACs count how often those weights are applied across output positions, so compute grows with spatial dimensions.</div></div>
+ <div class="quiz"><strong>Q5.</strong> A 32×32×3 input uses 10 filters of 5×5, stride 1, pad 2. Give output shape and parameters.
+  <button class="reveal">Show answer</button><div class="answer">Output = 32×32×10. Parameters = (5×5×3 + 1)×10 = 760.</div></div>
+ <div class="key"><strong>Foundations complete.</strong> The next separate tutorial can now be an architecture/case-study tutorial: data → model → layer-by-layer shape trace → training → activation visualization → failure analysis.</div>
+ <p><a class="btn" href="cnn_rich_part3.html">← Part 3</a></p>
+</section>
+</main>
+<footer>CNN Interactive Tutorial Series • visual theme aligned with the Feedforward Neural Network course materials</footer>
+<script>
+const fmt=n=>Math.round(n).toLocaleString();
+function renderMatrix(el,data,highlight=[],outSel=null,padMask=[]){
+ el.innerHTML=''; el.style.gridTemplateColumns=`repeat(${data[0].length},42px)`;
+ data.forEach((row,r)=>row.forEach((v,c)=>{
+   const d=document.createElement('div'); d.className='cell';
+   if(highlight.some(([a,b])=>a===r&&b===c))d.classList.add('patch');
+   if(outSel&&outSel[0]===r&&outSel[1]===c)d.classList.add('outsel');
+   if(padMask.some(([a,b])=>a===r&&b===c))d.classList.add('pad');
+   d.textContent=Number.isInteger(v)?v:(Math.round(v*100)/100);
+   el.appendChild(d);
+ }));
+}
+function renderHeat(el,data){
+ const flat=data.flat(); const max=Math.max(...flat.map(x=>Math.abs(x)),1);
+ el.innerHTML=''; el.style.gridTemplateColumns=`repeat(${data[0].length},30px)`;
+ data.forEach(row=>row.forEach(v=>{
+   const n=Math.max(-1,Math.min(1,v/max));
+   const a=Math.abs(n);
+   const bg=n>=0?`rgba(23,78,166,${0.12+0.78*a})`:`rgba(166,27,27,${0.12+0.78*a})`;
+   const d=document.createElement('div'); d.style.background=bg; d.style.color=a>.58?'#fff':'#172033';
+   d.textContent=Math.round(v*10)/10; el.appendChild(d);
+ }));
+}
+document.querySelectorAll('.reveal').forEach(btn=>btn.addEventListener('click',()=>{
+ const ans=btn.nextElementSibling,shown=ans.classList.toggle('show');
+ btn.textContent=shown?'Hide answer':'Show answer'; btn.setAttribute('aria-expanded',shown?'true':'false');
+}));
+
+function updConn(){
+ const mode=document.getElementById('connMode').value,r0=+document.getElementById('connR').value,c0=+document.getElementById('connC').value,A=Array.from({length:7},()=>Array(7).fill('•')),hi=[];
+ if(mode==='fc'){for(let r=0;r<7;r++)for(let c=0;c<7;c++)hi.push([r,c]);document.getElementById('connCount').textContent='49 spatial cells';document.getElementById('connText').textContent='Every location contributes.'}
+ else{for(let r=r0;r<r0+3;r++)for(let c=c0;c<c0+3;c++)hi.push([r,c]);document.getElementById('connCount').textContent='9 spatial cells';document.getElementById('connText').textContent='Only a local 3×3 region contributes (toy 2D view).'}
+ renderMatrix(document.getElementById('connGrid'),A,hi);
+}
+['connMode','connR','connC'].forEach(id=>document.getElementById(id).addEventListener('input',updConn));updConn();
+
+let rfl=[];
+function updRF(){let r=1,j=1;const f=document.getElementById('rfFlow');f.innerHTML='<div class="rfbox"><strong>Input</strong><br>r=1, j=1</div>';rfl.forEach(L=>{r=r+(L.k-1)*j;j*=L.s;const d=document.createElement('div');d.className='rfbox';d.innerHTML=`<strong>${L.name}</strong><br>r=${r}, j=${j}`;f.appendChild(d)});document.getElementById('rfSize').textContent=`${r}×${r}`;document.getElementById('rfJump').textContent=j;document.getElementById('rfMeaning').textContent=`one unit can depend on ${r}×${r} input region`}
+document.getElementById('rfConv').onclick=()=>{rfl.push({k:3,s:1,name:'3×3 conv'});updRF()};document.getElementById('rfPool').onclick=()=>{rfl.push({k:2,s:2,name:'2×2 s2'});updRF()};document.getElementById('rfReset').onclick=()=>{rfl=[];updRF()};updRF();
+
+const PA=[[1,1,2,4],[5,6,7,8],[3,2,1,0],[1,2,3,4]];
+function updPool(){
+ const m=document.getElementById('poolMode').value,O=[],lines=[];
+ for(let i=0;i<4;i+=2){let row=[];for(let j=0;j<4;j+=2){const vals=[PA[i][j],PA[i][j+1],PA[i+1][j],PA[i+1][j+1]],v=m==='max'?Math.max(...vals):vals.reduce((a,b)=>a+b,0)/4;row.push(v);lines.push(`[${vals.join(', ')}] → ${m==='max'?'max':'mean'} = ${v}`)}O.push(row)}
+ renderMatrix(document.getElementById('poolIn'),PA);renderMatrix(document.getElementById('poolOut'),O);document.getElementById('poolCalc').textContent=lines.join('\n');
+}
+document.getElementById('poolMode').addEventListener('input',updPool);updPool();
+
+function updTrace(){
+ let [H,W,C]=document.getElementById('traceInput').value.split(',').map(Number),P=+document.getElementById('tracePad').value,rows=[['Input',`${H}×${W}×${C}`,'—']];
+ function conv(co){const Ho=Math.floor((H+2*P-3)/1)+1,Wo=Math.floor((W+2*P-3)/1)+1,par=(3*3*C+1)*co;H=Ho;W=Wo;C=co;rows.push([`3×3 Conv → ${co} ch + ReLU`,`${H}×${W}×${C}`,fmt(par)])}
+ function pool(){H=Math.floor((H-2)/2)+1;W=Math.floor((W-2)/2)+1;rows.push(['2×2 max pool, s=2',`${H}×${W}×${C}`,'0'])}
+ conv(16);pool();conv(32);pool();const flat=H*W*C;rows.push(['Flatten',`${flat}`,'0']);const fc=flat*10+10;rows.push(['FC → 10 classes','10',fmt(fc)]);
+ let t='<table><thead><tr><th>Stage</th><th>Output shape</th><th>Trainable parameters</th></tr></thead><tbody>';rows.forEach(r=>t+=`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`);t+='</tbody></table>';document.getElementById('traceTable').innerHTML=t;
+}
+['traceInput','tracePad'].forEach(id=>document.getElementById(id).addEventListener('input',updTrace));updTrace();
+</script></body></html>
