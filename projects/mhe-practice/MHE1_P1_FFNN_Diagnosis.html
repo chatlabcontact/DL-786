@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="MHE-1 Practice 1 — Build and Diagnose a Feedforward Neural Network — Deep Learning MHE practice tutorial."><title>MHE-1 Practice 1 — Build and Diagnose a Feedforward Neural Network | DL-786</title>
+<meta name="description" content="MHE-1 Practice 1 — Build and Diagnose a Feedforward Neural Network — Deep Learning Mini Hands-On Exercise (MHE) project practice tutorial."><title>MHE-1 Practice 1 — Build and Diagnose a Feedforward Neural Network | DL-786</title>
 <style>
 :root{--navy:#123a75;--blue:#174ea6;--bg:#f7f9fc;--text:#172033;--muted:#526078;--border:#cbd5e1;--focus:#ffbf47}
 *{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;line-height:1.65;color:var(--text);background:var(--bg)}
@@ -18,8 +18,8 @@ footer{padding:1rem;border-top:1px solid var(--border);color:var(--muted)}.skip{
 @media(max-width:700px){table{font-size:.92rem}nav{position:static}}
 </style></head><body>
 <a class="skip" href="#main">Skip to main content</a>
-<header><div class="eyebrow">MHE-1 · Guided Practice</div><h1>MHE-1 Practice 1 — Build and Diagnose a Feedforward Neural Network</h1><p class="lead">Learn the investigation pattern behind an MHE: build a baseline, compare capacity and regularization, inspect learning curves, diagnose underfitting/overfitting, and support conclusions with evidence.</p></header>
-<nav aria-label="Tutorial navigation"><div class="inner"><a class="btn" href="./">MHE Practice Hub</a><a class="btn" href="../">Project Folder</a><a class="btn" href="../../">Course Home</a></div></nav>
+<header><div class="eyebrow">MHE-1 · Guided Practice</div><h1>MHE-1 Practice 1 — Build and Diagnose a Feedforward Neural Network</h1><p class="lead">Learn the hands-on project workflow used in a Mini Hands-On Exercise: build a baseline, compare capacity and regularization, inspect learning curves, diagnose underfitting/overfitting, and support conclusions with evidence.</p></header>
+<nav aria-label="Tutorial navigation"><div class="inner"><a class="btn" href="./">MHE Project Practice Hub</a><a class="btn" href="../">Project Folder</a><a class="btn" href="../../">Course Home</a></div></nav>
 <main id="main"><section class="card"><h2>1. Learning goals</h2><ul><li>Build a reproducible FFNN classifier.</li><li>Relate parameter count to model capacity.</li><li>Diagnose underfitting and overfitting from train/validation behavior.</li><li>Run a controlled dropout experiment.</li><li>Perform evidence-based failure analysis.</li></ul></section>
 <section class="card"><h2>2. Task and dataset</h2><p>Use <strong>Fashion-MNIST</strong> (28×28 grayscale, 10 classes). Flatten each image to 784 inputs and compare:</p><table><tr><th>Model</th><th>Architecture</th><th>Purpose</th></tr><tr><td>A</td><td>784 → 128 → 10</td><td>Baseline</td></tr><tr><td>B</td><td>784 → 256 → 128 → 10</td><td>Higher capacity</td></tr><tr><td>C</td><td>Model B + dropout</td><td>Regularized model</td></tr></table><p class="callout">Keep optimizer, learning rate, batch size, epochs, data split, and random seed fixed unless the experiment explicitly changes them.</p></section>
 <section class="card"><h2>3. Worked parameter-count example</h2><p>For Model A:</p><div class="formula">Layer 1: 784×128 + 128 = 100,480<br>Output: 128×10 + 10 = 1,290<br>Total = 101,770 trainable parameters</div><p>The count is not just bookkeeping: it helps explain why a larger model may fit the training set more easily yet generalize worse.</p></section>
@@ -30,4 +30,4 @@ footer{padding:1rem;border-top:1px solid var(--border);color:var(--muted)}.skip{
 <section class="card"><h2>Try it yourself</h2><p>Repeat the same investigation while changing exactly one meaningful factor. State your hypothesis first, keep the remaining conditions fixed, and explain whether the evidence supports your hypothesis.</p>
 <details><summary>Self-check before you finish</summary><ul><li>Did I change only the intended factor?</li><li>Did I compare validation/test behavior rather than training accuracy alone?</li><li>Did I explain at least one failure?</li><li>Could another student reproduce my experiment from my notes?</li></ul></details></section>
 <p><a class="btn" href="MHE1_P2_MLP_vs_CNN.html">Continue to MHE-1 Practice 2 →</a></p>
-</main><footer>DL-786 · Deep Learning Open Educational Resources · MHE Practice Series</footer></body></html>
+</main><footer>DL-786 · Deep Learning Open Educational Resources · Mini Hands-On Exercise (MHE) Project Practice Series</footer></body></html>
