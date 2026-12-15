@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="MHE-2 Practice 3 — Autoencoder vs. Variational Autoencoder — Deep Learning MHE practice tutorial."><title>MHE-2 Practice 3 — Autoencoder vs. Variational Autoencoder | DL-786</title>
+<meta name="description" content="MHE-2 Practice 3 — Autoencoder vs. Variational Autoencoder — Deep Learning Mini Hands-On Exercise (MHE) project practice tutorial."><title>MHE-2 Practice 3 — Autoencoder vs. Variational Autoencoder | DL-786</title>
 <style>
 :root{--navy:#123a75;--blue:#174ea6;--bg:#f7f9fc;--text:#172033;--muted:#526078;--border:#cbd5e1;--focus:#ffbf47}
 *{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;line-height:1.65;color:var(--text);background:var(--bg)}
@@ -19,7 +19,7 @@ footer{padding:1rem;border-top:1px solid var(--border);color:var(--muted)}.skip{
 </style></head><body>
 <a class="skip" href="#main">Skip to main content</a>
 <header><div class="eyebrow">MHE-2 · Investigation Practice</div><h1>MHE-2 Practice 3 — Autoencoder vs. Variational Autoencoder</h1><p class="lead">Analyze the tradeoff between reconstruction fidelity and a structured probabilistic latent space, moving beyond classification accuracy as the only notion of success.</p></header>
-<nav aria-label="Tutorial navigation"><div class="inner"><a class="btn" href="./">MHE Practice Hub</a><a class="btn" href="../">Project Folder</a><a class="btn" href="../../">Course Home</a></div></nav>
+<nav aria-label="Tutorial navigation"><div class="inner"><a class="btn" href="./">MHE Project Practice Hub</a><a class="btn" href="../">Project Folder</a><a class="btn" href="../../">Course Home</a></div></nav>
 <main id="main"><section class="card"><h2>1. Research question</h2><p><strong>What is gained and lost when a model learns a probabilistic latent representation rather than only a deterministic compressed code?</strong></p></section>
 <section class="card"><h2>2. Autoencoder baseline</h2><div class="formula">z = fθ(x)<br>x̂ = gφ(z)<br>L_AE = ||x − x̂||²</div><p>Vary latent dimension and determine when compression begins to destroy important structure.</p></section>
 <section class="card"><h2>3. Variational Autoencoder</h2><div class="formula">μ, log σ² = Encoder(x)<br>z = μ + σ ⊙ ε, &nbsp; ε ~ N(0,I)<br>L_VAE = L_reconstruction + β · KL(q(z|x) || p(z))</div><p>The KL term encourages the learned latent distribution to remain close to a prior, making sampling and interpolation more meaningful.</p></section>
@@ -29,5 +29,5 @@ footer{padding:1rem;border-top:1px solid var(--border);color:var(--muted)}.skip{
 <section class="card"><h2>What to submit for practice</h2><ul class="check"><li>One results table with all compared systems or conditions.</li><li>At least one learning/behavior plot.</li><li>A short interpretation that uses evidence rather than only reporting scores.</li><li>At least three representative failures or surprising cases.</li><li>A reproducibility note: seed, split, epochs, batch size, optimizer, learning rate, and hardware/runtime.</li></ul></section>
 <section class="card"><h2>Try it yourself</h2><p>Repeat the same investigation while changing exactly one meaningful factor. State your hypothesis first, keep the remaining conditions fixed, and explain whether the evidence supports your hypothesis.</p>
 <details><summary>Self-check before you finish</summary><ul><li>Did I change only the intended factor?</li><li>Did I compare validation/test behavior rather than training accuracy alone?</li><li>Did I explain at least one failure?</li><li>Could another student reproduce my experiment from my notes?</li></ul></details></section>
-<p><a class="btn" href="./">Return to MHE Practice Hub</a></p>
-</main><footer>DL-786 · Deep Learning Open Educational Resources · MHE Practice Series</footer></body></html>
+<p><a class="btn" href="./">Return to MHE Project Practice Hub</a></p>
+</main><footer>DL-786 · Deep Learning Open Educational Resources · Mini Hands-On Exercise (MHE) Project Practice Series</footer></body></html>
