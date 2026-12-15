@@ -35,6 +35,11 @@ Materials may include:
 
 Topics include foundations of artificial intelligence and machine learning, data manipulation, mathematical preliminaries, linear models, feedforward neural networks, regularization and generalization, optimization, convolutional neural networks, sequence models, attention, Transformers, and additional deep learning methods.
 
+## Course Syllabus
+
+- **[CS 7357 — Neural Networks and Deep Learning Syllabus](https://github.com/chatlabcontact/DL-786/blob/main/Syllabus_OER_DL.docx)**
+- [Download / View the syllabus from the repository](https://github.com/chatlabcontact/DL-786/raw/main/Syllabus_OER_DL.docx)
+
 ## Learning Modules and Interactive Resources
 
 ### Module 1 — Introduction and Preliminaries
