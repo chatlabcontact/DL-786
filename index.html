@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Deep Learning Course Open Educational Resources developed with support from Affordable Learning Georgia (ALG), Grant #786.">
+<title>DL-786 | Deep Learning Open Educational Resources</title>
+<style>
+:root{
+  --bg:#f7f9fc;
+  --surface:#ffffff;
+  --surface-alt:#eef4fb;
+  --text:#172033;
+  --muted:#526078;
+  --border:#cbd5e1;
+  --brand:#123a75;
+  --brand-2:#175a9b;
+  --accent:#174ea6;
+  --success:#0b6b4b;
+  --focus:#ffbf47;
+  --max:1180px;
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:Arial,Helvetica,sans-serif;
+  line-height:1.65;
+  color:var(--text);
+  background:var(--bg);
+}
+a{
+  color:var(--accent);
+  text-decoration-thickness:2px;
+  text-underline-offset:2px;
+}
+a:hover{text-decoration-thickness:3px}
+a:focus-visible,button:focus-visible{
+  outline:3px solid #0b3d91;
+  outline-offset:3px;
+  box-shadow:0 0 0 6px var(--focus);
+}
+.skip-link{
+  position:absolute;
+  left:-9999px;
+  top:0;
+  background:#fff;
+  color:#000;
+  padding:.75rem 1rem;
+  z-index:1000;
+}
+.skip-link:focus{
+  left:1rem;
+  top:1rem;
+}
+.hero{
+  background:linear-gradient(135deg,var(--brand),var(--brand-2));
+  color:#fff;
+}
+.hero-inner,
+main,
+footer .footer-inner{
+  max-width:var(--max);
+  margin:auto;
+}
+.hero-inner{
+  padding:2.5rem 1rem 2rem;
+}
+.eyebrow{
+  font-size:.9rem;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  font-weight:700;
+  opacity:.95;
+}
+h1{
+  margin:.25rem 0 .75rem;
+  font-size:clamp(2.1rem,5vw,3.8rem);
+  line-height:1.08;
+}
+.hero p{
+  max-width:850px;
+  font-size:1.08rem;
+  margin:.55rem 0;
+}
+.hero-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.7rem;
+  margin-top:1.2rem;
+}
+.btn{
+  display:inline-block;
+  min-height:44px;
+  padding:.65rem 1rem;
+  border-radius:10px;
+  border:2px solid #fff;
+  font-weight:700;
+  text-decoration:none;
+}
+.btn.primary{
+  background:#fff;
+  color:var(--brand);
+}
+.btn.secondary{
+  color:#fff;
+  background:transparent;
+}
+.topnav{
+  background:#fff;
+  border-bottom:1px solid var(--border);
+}
+.topnav-inner{
+  max-width:var(--max);
+  margin:auto;
+  padding:.7rem 1rem;
+  display:flex;
+  gap:.5rem;
+  flex-wrap:wrap;
+}
+.topnav a{
+  display:inline-block;
+  padding:.4rem .65rem;
+  border-radius:8px;
+  font-weight:700;
+  text-decoration:none;
+}
+.topnav a:hover{
+  background:var(--surface-alt);
+}
+main{
+  padding:1rem;
+}
+section{
+  scroll-margin-top:1rem;
+}
+.panel{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:1rem 1.15rem;
+  margin:1rem 0;
+}
+.panel h2{
+  color:var(--brand);
+  margin-top:.1rem;
+}
+.project-grid,
+.module-grid,
+.resource-grid{
+  display:grid;
+  gap:1rem;
+}
+.project-grid{
+  grid-template-columns:repeat(4,minmax(0,1fr));
+}
+.module-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+.resource-grid{
+  grid-template-columns:repeat(3,minmax(0,1fr));
+}
+.stat{
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:.8rem;
+  background:#fbfdff;
+}
+.stat strong{
+  display:block;
+  color:var(--brand);
+  font-size:1.1rem;
+}
+.module{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:1rem;
+  min-width:0;
+}
+.module h3{
+  color:var(--brand);
+  margin:.1rem 0 .35rem;
+}
+.module .module-number{
+  font-size:.82rem;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  font-weight:700;
+  color:var(--muted);
+}
+.resource{
+  border:1px solid var(--border);
+  border-radius:11px;
+  padding:.75rem;
+  background:#fbfdff;
+}
+.resource h4{
+  margin:.1rem 0 .4rem;
+}
+.resource p{
+  margin:.35rem 0;
+  color:var(--muted);
+}
+.links{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.45rem;
+  margin-top:.65rem;
+}
+.linkbtn{
+  display:inline-block;
+  padding:.48rem .65rem;
+  border:1px solid #9fb2cf;
+  border-radius:8px;
+  background:#fff;
+  font-weight:700;
+  text-decoration:none;
+}
+.linkbtn:hover{
+  background:#eef4ff;
+}
+.callout{
+  border-left:5px solid var(--accent);
+  background:var(--surface-alt);
+  border-radius:10px;
+  padding:.8rem .95rem;
+  margin:.8rem 0;
+}
+.callout.success{
+  border-left-color:var(--success);
+  background:#eefaf5;
+}
+.sequence{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.45rem;
+  align-items:center;
+}
+.sequence span{
+  display:inline-block;
+  border:1px solid var(--border);
+  background:#fff;
+  border-radius:999px;
+  padding:.35rem .6rem;
+  font-weight:700;
+}
+.sequence .arrow{
+  border:0;
+  background:transparent;
+  padding:.1rem;
+  color:var(--muted);
+}
+ul.compact li{margin:.25rem 0}
+footer{
+  border-top:1px solid var(--border);
+  background:#fff;
+  margin-top:2rem;
+}
+.footer-inner{
+  padding:1.3rem 1rem 2rem;
+}
+.small{
+  font-size:.92rem;
+  color:var(--muted);
+}
+@media(max-width:900px){
+  .project-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .module-grid,.resource-grid{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+  .project-grid{grid-template-columns:1fr}
+  .hero-inner{padding-top:1.8rem}
+  .topnav-inner{display:block}
+  .topnav a{display:block;margin:.2rem 0}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+}
+@media print{
+  body{background:#fff}
+  .topnav,.hero-actions{display:none}
+  .panel,.module,.resource{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow">Affordable Learning Georgia · Grant #786</div>
+    <h1>Deep Learning Course — Open Educational Resources</h1>
+    <p>
+      Interactive tutorials, exercises, worked examples, lecture materials, and practice resources
+      developed to support accessible and affordable learning in Deep Learning.
+    </p>
+    <div class="hero-actions">
+      <a class="btn primary" href="#modules">Explore Learning Modules</a>
+      <a class="btn secondary" href="https://github.com/chatlabcontact/DL-786">View GitHub Repository</a>
+    </div>
+  </div>
+</header>
+
+<nav class="topnav" aria-label="Primary navigation">
+  <div class="topnav-inner">
+    <a href="#about">About</a>
+    <a href="#modules">Modules</a>
+    <a href="#sequence">Learning Sequence</a>
+    <a href="#accessibility">Accessibility</a>
+    <a href="#license">License</a>
+    <a href="#acknowledgment">Acknowledgment</a>
+  </div>
+</nav>
+
+<main id="main">
+  <section class="panel" id="about">
+    <h2>About the Project</h2>
+    <p>
+      These instructional materials were developed as part of an
+      <strong>Affordable Learning Georgia (ALG) Affordable Materials Grant</strong>
+      supporting the development and adoption of accessible, affordable, and openly licensed
+      learning resources for a Deep Learning course.
+    </p>
+
+    <div class="project-grid" aria-label="Project information">
+      <div class="stat"><strong>ALG Grant</strong>#786</div>
+      <div class="stat"><strong>Project Lead</strong>Md Abdullah Al Hafiz Khan</div>
+      <div class="stat"><strong>Institution</strong>Kennesaw State University</div>
+      <div class="stat"><strong>Program</strong>Affordable Learning Georgia</div>
+    </div>
+
+    <div class="callout success">
+      <strong>How to use this site:</strong> start with the interactive tutorial for a topic,
+      work through the examples, then complete the corresponding exercise or question bank.
+    </div>
+  </section>
+
+  <section id="modules" aria-labelledby="modules-title">
+    <div class="panel">
+      <h2 id="modules-title">Learning Modules and Interactive Resources</h2>
+      <p>
+        Module numbering follows the current organization of the ALG project repository.
+        Each section below links directly to the available GitHub Pages resources.
+      </p>
+    </div>
+
+    <div class="module-grid">
+
+      <article class="module">
+        <div class="module-number">Module 1</div>
+        <h3>Introduction and Preliminaries</h3>
+        <p>Foundations of AI, machine learning, deep learning, data manipulation, linear algebra, calculus, and automatic differentiation.</p>
+
+        <div class="resource">
+          <h4>Introduction to AI, Machine Learning, and Deep Learning</h4>
+          <p>AI → ML → DL, applications, representation learning, learning settings, and the deep-learning workflow.</p>
+          <div class="links">
+            <a class="linkbtn" href="M1/Interactive_tutorial/Introduction_to_AI_ML_Deep_Learning_Interactive_Tutorial_WCAG_Aligned.html">Interactive Tutorial</a>
+            <a class="linkbtn" href="M1/exercise/Introduction_AI_ML_DL_Interactive_Exercise_Bank_60.html">Exercise Bank</a>
+            <a class="linkbtn" href="M1/introduction.pptx">Lecture Slides</a>
+          </div>
+        </div>
+
+        <div class="resource">
+          <h4>Preliminaries and Data Manipulation</h4>
+          <p>Tensors, vectors, matrices, rank, basis, derivatives, gradients, chain rule, autodiff, and preprocessing.</p>
+          <div class="links">
+            <a class="linkbtn" href="M1/Interactive_tutorial/Preliminaries_Data_Manipulation_Interactive_Tutorial_WCAG_Aligned.html">Interactive Tutorial</a>
+            <a class="linkbtn" href="M1/exercise/Preliminaries_Data_Manipulation_Interactive_Exercise_Bank_70.html">Exercise Bank</a>
+            <a class="linkbtn" href="M1/preliminary_data_manipulation.pptx">Lecture Slides</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="module">
+        <div class="module-number">Module 2</div>
+        <h3>Linear and Logistic Regression</h3>
+        <p>Linear predictive models, regression objectives, sigmoid classification, and the transition toward neural models.</p>
+
+        <div class="resource">
+          <h4>Logistic Regression</h4>
+          <div class="links">
+            <a class="linkbtn" href="M2/interactive_tutorial/Interactive_Logistic_Regression_Tutorial.html">Interactive Tutorial</a>
+            <a class="linkbtn" href="M2/interactive_tutorial/Interactive_Logistic_Regression_Practice_Set.html">Practice Set</a>
+            <a class="linkbtn" href="M2/logistic_regression_updated.pptx">Lecture Slides</a>
+            <a class="linkbtn" href="M2/Logistic_regression_exercise.docx">Exercise</a>
+          </div>
+        </div>
+
+        <div class="resource">
+          <h4>Linear Regression</h4>
+          <div class="links">
+            <a class="linkbtn" href="M2/linear-regression_long%20copy.pptx">Lecture Slides</a>
+            <a class="linkbtn" href="M2/linear-regression_exercise.pptx">Exercise Slides</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="module">
+        <div class="module-number">Module 3</div>
+        <h3>Feedforward Neural Networks, Regularization, and Optimization</h3>
+        <p>Multilayer networks, backpropagation, generalization, regularization methods, and modern optimization algorithms.</p>
+
+        <div class="resource">
+          <h4>Feedforward Neural Networks</h4>
+          <div class="links">
+            <a class="linkbtn" href="M3/interactive_tutorial/Interactive_Feedforward_Neural_Network_Tutorial.html">Interactive Tutorial</a>
+            <a class="linkbtn" href="M3/interactive_tutorial/exercise/Feedforward_Neural_Network_Interactive_Exam_Assignment_Question_Bank_V2_Proper_Questions.html">Question Bank</a>
+            <a class="linkbtn" href="M3/feedforward_neural_network.pptx">Lecture Slides</a>
+          </div>
+        </div>
+
+        <div class="resource">
+          <h4>Regularization and Generalization</h4>
+          <div class="links">
+            <a class="linkbtn" href="M3/interactive_tutorial/Regularization_Generalization.html">Interactive Tutorial</a>
+            <a class="linkbtn" href="M3/interactive_tutorial/exercise/Regularization_Generalization_Interactive_Exam_Assignment_Question_Bank_120.html">Question Bank</a>
+            <a class="linkbtn" href="M3/regularization.pptx">Lecture Slides</a>
+          </div>
+        </div>
+
+        <div class="resource">
+          <h4>Optimization Algorithms</h4>
+          <div class="links">
+            <a class="linkbtn" href="M3/interactive_tutorial/Optimization_Algorithms_Interactive_Tutorial_Accessible_V5_Dynamic_Optimizer_Selection.html">Interactive Tutorial</a>
+            <a class="linkbtn" href="M3/interactive_tutorial/exercise/Optimization_Algorithms_Interactive_Exam_Assignment_Question_Bank_120.html">Question Bank</a>
+            <a class="linkbtn" href="M3/optimization_algorithm.pptx">Lecture Slides</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="module">
+        <div class="module-number">Module 5</div>
+        <h3>Convolutional Neural Networks</h3>
+        <p>Convolution, kernels, padding, stride, pooling, receptive fields, channels, and major CNN architectures.</p>
+
+        <div class="resource">
+          <h4>CNN Fundamentals</h4>
+          <div class="links">
+            <a class="linkbtn" href="M5/interactive_tutorial/CNN_Basic/cnn_rich_index.html">Interactive Tutorial</a>
+            <a class="linkbtn" href="M5/exercise/cnn_exam_assignment_question_bank_interactive.html">Question Bank</a>
+            <a class="linkbtn" href="M5/convolutional_network.pptx">Lecture Slides</a>
+          </div>
+        </div>
+
+        <div class="resource">
+          <h4>CNN Architecture Case Studies</h4>
+          <div class="links">
+            <a class="linkbtn" href="M5/interactive_tutorial/case_study/cnn_case_index.html">Interactive Case Study</a>
+            <a class="linkbtn" href="M5/exercise/cnn_case_study_exercises_interactive.html">Case Study Exercises</a>
+            <a class="linkbtn" href="M5/cnn_case_study.pptx">Lecture Slides</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="module">
+        <div class="module-number">Module 6</div>
+        <h3>Recurrent Neural Networks and Sequence Models</h3>
+        <p>RNNs, hidden states, Backpropagation Through Time, GRU, LSTM, bidirectional models, and encoder–decoder architectures.</p>
+
+        <div class="resource">
+          <h4>RNN Fundamentals</h4>
+          <div class="links">
+            <a class="linkbtn" href="M6/interactive_tutorial/rnn_interactive_self_contained_tutorial.html">Interactive Tutorial — Part 1</a>
+            <a class="linkbtn" href="M6/RNN_part1.pptx">Lecture Slides — Part 1</a>
+          </div>
+        </div>
+
+        <div class="resource">
+          <h4>Modern Recurrent Networks</h4>
+          <div class="links">
+            <a class="linkbtn" href="M6/interactive_tutorial/rnn_part2_modern_recurrent_networks_interactive_tutorial.html">Interactive Tutorial — Part 2</a>
+            <a class="linkbtn" href="M6/RNN_part2.pptx">Lecture Slides — Part 2</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="module">
+        <div class="module-number">Module 7</div>
+        <h3>Attention and Transformers</h3>
+        <p>Attention scoring, query/key/value representations, self-attention, multi-head attention, positional encoding, and Transformer architecture.</p>
+
+        <div class="resource">
+          <h4>Attention and Transformer</h4>
+          <div class="links">
+            <a class="linkbtn" href="M7/interactive_tutorial/attention_transformer_interactive_tutorial_v3_deep_interactive.html">Interactive Tutorial</a>
+            <a class="linkbtn" href="M7/attension_transformer.pptx">Lecture Slides</a>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <section class="panel" id="sequence">
+    <h2>Recommended Learning Sequence</h2>
+    <p>The conceptual sequence is:</p>
+    <div class="sequence" aria-label="Recommended learning sequence">
+      <span>Introduction</span><span class="arrow" aria-hidden="true">→</span>
+      <span>Preliminaries</span><span class="arrow" aria-hidden="true">→</span>
+      <span>Linear Regression</span><span class="arrow" aria-hidden="true">→</span>
+      <span>Logistic Regression</span><span class="arrow" aria-hidden="true">→</span>
+      <span>Feedforward Networks</span><span class="arrow" aria-hidden="true">→</span>
+      <span>Regularization</span><span class="arrow" aria-hidden="true">→</span>
+      <span>Optimization</span><span class="arrow" aria-hidden="true">→</span>
+      <span>CNNs</span><span class="arrow" aria-hidden="true">→</span>
+      <span>RNNs</span><span class="arrow" aria-hidden="true">→</span>
+      <span>Attention & Transformers</span>
+    </div>
+  </section>
+
+  <section class="panel" id="accessibility">
+    <h2>Accessibility</h2>
+    <p>
+      The interactive resources were designed to support accessible learning practices, including
+      semantic document structure, keyboard-accessible controls, visible keyboard focus, responsive
+      layouts, text resizing, high-contrast viewing options, text alternatives for meaningful visuals,
+      and avoidance of color-only instructional information.
+    </p>
+    <div class="callout">
+      The materials are designed to support <strong>WCAG 2.1 Level AA practices</strong>.
+      This statement is not a formal accessibility certification. Materials should also be reviewed
+      using the applicable institutional accessibility-review process before formal deployment.
+    </div>
+  </section>
+
+  <section class="panel" id="license">
+    <h2>Open License</h2>
+    <p>
+      Except where otherwise indicated, original materials in this collection are licensed under the
+      <strong>Creative Commons Attribution 4.0 International License (CC BY 4.0)</strong>.
+    </p>
+    <p>
+      <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International</a>
+    </p>
+    <h3>Suggested Attribution</h3>
+    <blockquote>
+      <em>Deep Learning Course Open Educational Resources</em>, Md Abdullah Al Hafiz Khan,
+      developed with support from Affordable Learning Georgia, ALG Grant #786,
+      licensed under CC BY 4.0.
+    </blockquote>
+    <p class="small">
+      Third-party images, figures, datasets, software, quotations, or other incorporated materials
+      may be subject to separate copyright or license terms and are not automatically relicensed
+      under CC BY 4.0.
+    </p>
+  </section>
+
+  <section class="panel" id="acknowledgment">
+    <h2>Acknowledgment</h2>
+    <p>
+      Development of these materials was supported by
+      <strong>Affordable Learning Georgia (ALG), Grant #786</strong>.
+    </p>
+    <ul class="compact">
+      <li><strong>Project Lead:</strong> Md Abdullah Al Hafiz Khan</li>
+      <li><strong>Institution:</strong> Kennesaw State University</li>
+      <li><strong>Repository:</strong> <a href="https://github.com/chatlabcontact/DL-786">github.com/chatlabcontact/DL-786</a></li>
+    </ul>
+    <p class="small">
+      The contents and interpretations presented in these instructional resources are those of the
+      author(s) and do not necessarily represent the official views of Affordable Learning Georgia
+      or affiliated institutions.
+    </p>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <strong>DL-786 · Deep Learning Open Educational Resources</strong>
+    <div class="small">Affordable Learning Georgia (ALG) Grant #786 · CC BY 4.0 except where otherwise indicated.</div>
+  </div>
+</footer>
+</body>
+</html>
