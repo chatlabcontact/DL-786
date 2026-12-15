@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="MHE-2 Practice 1 — RNN vs. GRU vs. LSTM — Deep Learning MHE practice tutorial."><title>MHE-2 Practice 1 — RNN vs. GRU vs. LSTM | DL-786</title>
+<meta name="description" content="MHE-2 Practice 1 — RNN vs. GRU vs. LSTM — Deep Learning Mini Hands-On Exercise (MHE) project practice tutorial."><title>MHE-2 Practice 1 — RNN vs. GRU vs. LSTM | DL-786</title>
 <style>
 :root{--navy:#123a75;--blue:#174ea6;--bg:#f7f9fc;--text:#172033;--muted:#526078;--border:#cbd5e1;--focus:#ffbf47}
 *{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;line-height:1.65;color:var(--text);background:var(--bg)}
@@ -19,7 +19,7 @@ footer{padding:1rem;border-top:1px solid var(--border);color:var(--muted)}.skip{
 </style></head><body>
 <a class="skip" href="#main">Skip to main content</a>
 <header><div class="eyebrow">MHE-2 · Guided Investigation</div><h1>MHE-2 Practice 1 — RNN vs. GRU vs. LSTM</h1><p class="lead">Study sequence memory and gradient behavior by comparing recurrent architectures under controlled sequence-length changes.</p></header>
-<nav aria-label="Tutorial navigation"><div class="inner"><a class="btn" href="./">MHE Practice Hub</a><a class="btn" href="../">Project Folder</a><a class="btn" href="../../">Course Home</a></div></nav>
+<nav aria-label="Tutorial navigation"><div class="inner"><a class="btn" href="./">MHE Project Practice Hub</a><a class="btn" href="../">Project Folder</a><a class="btn" href="../../">Course Home</a></div></nav>
 <main id="main"><section class="card"><h2>1. Research question</h2><p><strong>How does recurrent architecture affect learning as the dependency length of a sequence increases?</strong></p></section>
 <section class="card"><h2>2. Core recurrence</h2><div class="formula">h_t = f(x_t, h_{t−1})</div><p>A vanilla RNN repeatedly transforms the hidden state. GRU and LSTM introduce gates that regulate information flow and can help preserve useful signals across longer spans.</p></section>
 <section class="card"><h2>3. Compare architectures fairly</h2><table><tr><th>Architecture</th><th>Parameters</th><th>Train metric</th><th>Validation metric</th><th>Test metric</th><th>Time/epoch</th></tr><tr><td>RNN</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>GRU</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>LSTM</td><td></td><td></td><td></td><td></td><td></td></tr></table><p>Use matched hidden size where appropriate, but also report parameter counts because GRU/LSTM cells contain more gates.</p></section>
@@ -30,4 +30,4 @@ footer{padding:1rem;border-top:1px solid var(--border);color:var(--muted)}.skip{
 <section class="card"><h2>Try it yourself</h2><p>Repeat the same investigation while changing exactly one meaningful factor. State your hypothesis first, keep the remaining conditions fixed, and explain whether the evidence supports your hypothesis.</p>
 <details><summary>Self-check before you finish</summary><ul><li>Did I change only the intended factor?</li><li>Did I compare validation/test behavior rather than training accuracy alone?</li><li>Did I explain at least one failure?</li><li>Could another student reproduce my experiment from my notes?</li></ul></details></section>
 <p><a class="btn" href="MHE2_P2_Attention_vs_Recurrence.html">Continue to MHE-2 Practice 2 →</a></p>
-</main><footer>DL-786 · Deep Learning Open Educational Resources · MHE Practice Series</footer></body></html>
+</main><footer>DL-786 · Deep Learning Open Educational Resources · Mini Hands-On Exercise (MHE) Project Practice Series</footer></body></html>
