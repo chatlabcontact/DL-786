@@ -1,5 +1,5 @@
 # DL-786
-# Deep Learning Course — Open Educational Resources
+# Neural Networks and Deep Learning — Open Educational Resources
 
 ## Project Information
 
@@ -282,7 +282,7 @@ See [LICENSE.md](LICENSE.md) for original educational-content licensing, [LICENS
 
 ### Suggested Attribution
 
-> *Deep Learning Course Open Educational Resources*, Md Abdullah Al Hafiz Khan, developed with support from Affordable Learning Georgia, ALG Grant #786, licensed under CC BY 4.0.
+> *Neural Networks and Deep Learning Open Educational Resources*, Md Abdullah Al Hafiz Khan, developed with support from Affordable Learning Georgia, ALG Grant #786, licensed under CC BY 4.0.
 
 ## Technical Requirements
 
