@@ -13,15 +13,13 @@ These instructional materials were developed as part of an **Affordable Learning
 
 Affordable Learning Georgia supports the adoption, adaptation, and creation of affordable and open educational resources for students.
 
-## ALG Project Team
+## Course Attribution
 
-All three faculty members are part of the Affordable Learning Georgia project team.
+The **Neural Networks and Deep Learning OER in this repository was developed and organized by Md Abdullah Al Hafiz Khan, PhD**, who serves as the lead for this course and as Project Lead for ALG Grant #786.
 
-- **Md Abdullah Al Hafiz Khan, PhD** — Project Lead; Neural Networks and Deep Learning OER development
-- **Kazi Aminul Islam, PhD** — Machine Learning OER development and organization
-- **Sahidul Islam, PhD** — Project collaboration; hands-on material preparation and organization; final report preparation
+Kazi Aminul Islam and Sahidul Islam are members of the **overall ALG project team**, but they are not attributed as contributors to the Neural Networks and Deep Learning course materials in `DL-786`.
 
-The grant-level project portal is available at: https://chatlabcontact.github.io/ALG-786-OER/
+For grant-level team roles and contributions across the full project, see: https://chatlabcontact.github.io/ALG-786-OER/
 
 ### Project Links
 
