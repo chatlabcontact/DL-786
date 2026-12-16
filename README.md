@@ -6,11 +6,22 @@
 These instructional materials were developed as part of an **Affordable Learning Georgia (ALG) Affordable Materials Grant** supporting the development and adoption of accessible, affordable, and openly licensed learning resources for a Deep Learning course.
 
 **ALG Grant Number:** 786  
-**Project Lead:** Md Abdullah Al Hafiz Khan  
+**Project Title:** Affordable and Inclusive Transformation of Machine Learning and Deep Learning Courses for the MSAI Program  
+**Project Lead:** Md Abdullah Al Hafiz Khan, PhD  
 **Institution:** Kennesaw State University  
 **Program:** Affordable Learning Georgia (ALG)
 
 Affordable Learning Georgia supports the adoption, adaptation, and creation of affordable and open educational resources for students.
+
+## ALG Project Team
+
+All three faculty members are part of the Affordable Learning Georgia project team.
+
+- **Md Abdullah Al Hafiz Khan, PhD** — Project Lead; Neural Networks and Deep Learning OER development
+- **Kazi Aminul Islam, PhD** — Machine Learning OER development and organization
+- **Sahidul Islam, PhD** — Project collaboration; hands-on material preparation and organization; final report preparation
+
+The grant-level project portal is available at: https://chatlabcontact.github.io/ALG-786-OER/
 
 ### Project Links
 
